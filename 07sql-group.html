@@ -1815,7 +1815,7 @@
 <ol>
 <li>¿Cómo puedo saber cuántos registros tiene una tabla?</li>
 <li>¿Y cuántos valores diferentes tiene un campo?</li>
-<li>¿Es posible averiguar cuántos campos nulos tiene un campo?</li>
+<li>¿Es posible averiguar cuántos valores nulos tiene un campo?</li>
 <li>¿Qué operadores puedo utilizar a la hora de agrupar filas?</li>
 <li>En una consulta con <code>GROUP BY</code>, ¿podemos poner más campos en la proyección que en la agrupación?</li>
 <li>¿Para qué sirve la cláusula <code>WITH ROLLUP</code>?</li>
@@ -1936,7 +1936,7 @@
 <span class="linenos" data-linenos="14 "></span><span class="c1">-- |     10 | NULL     | Mosc Amuerta, Mario         |     0 | 1300000.00 |</span>
 <span class="linenos" data-linenos="15 "></span><span class="c1">-- +--------+----------+-----------------------------+-------+------------+</span>
 </code></pre></div>
-<p>Por ejemplo, podemos obtener la cantidad que gasta la empresa en salarios de los empleados utilizaremos la función <code>SUM</code>:</p>
+<p>Por ejemplo, para obtener la cantidad que gasta la empresa en salarios de los empleados utilizaremos la función <code>SUM</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">SalEmp</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
 <span class="linenos" data-linenos="2 "></span><span class="c1">-- +-------------+</span>
 <span class="linenos" data-linenos="3 "></span><span class="c1">-- | SUM(SalEmp) |</span>
@@ -1944,7 +1944,7 @@
 <span class="linenos" data-linenos="5 "></span><span class="c1">-- | 38900000.00 |</span>
 <span class="linenos" data-linenos="6 "></span><span class="c1">-- +-------------+</span>
 </code></pre></div>
-<p>En el caso de <code>COUNT(expr)</code> es muy común emplear <code>COUNT(*)</code> para indicar todos los elementos de la consulta resultante. Dicho esto, también podemos hacerlo sobre una determinada columna, obteniendo cuantos de dichos elementos contienen valor. Si la columna contiene valores nulos, los obviará y no formarán parte del cálculo.</p>
+<p>En el caso de <code>COUNT(expr)</code> es muy común emplear <code>COUNT(*)</code> para indicar todos los elementos de la consulta resultante. Dicho esto, también podemos hacerlo sobre una determinada columna, obteniendo cuántos de dichos elementos contienen valor. Si la columna contiene valores nulos, los obviará y no formarán parte del cálculo.</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">),</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">CodEmp</span><span class="p">),</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">ExTelEmp</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
 <span class="linenos" data-linenos="2 "></span><span class="c1">-- +----------+---------------+-----------------+</span>
 <span class="linenos" data-linenos="3 "></span><span class="c1">-- | COUNT(*) | COUNT(CodEmp) | COUNT(ExTelEmp) |</span>
@@ -2058,7 +2058,7 @@
 <span class="linenos" data-linenos="11 "></span><span class="c1">-- |      8 | Mascullas Alto, Eloísa      | FONTA  |      8 |      7 |</span>
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- +--------+-----------------------------+--------+--------+--------+</span>
 </code></pre></div>
-<p>Si queremos calcular cuantas habilidades tiene un empleado haremos:</p>
+<p>Si queremos calcular cuántas habilidades tiene un empleado haremos:</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">he</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span>
 </span><span class="linenos" data-linenos=" 2 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">inner</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">habemp</span><span class="w"> </span><span class="n">he</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">he</span><span class="p">.</span><span class="n">CodEmp</span>
 <span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">;</span>
@@ -2140,7 +2140,7 @@
 </code></pre></div>
 <h4 id="rollup"><code>ROLLUP</code><a class="headerlink" href="#rollup" title="Permanent link">&para;</a></h4>
 <p>Cuando hacemos una consulta con una agregación, podemos emplear la cláusula <a href="https://mariadb.com/kb/en/select-with-rollup/">SELECT ... WITH ROLLUP</a> para que añada filas extras con totales de la agregación.</p>
-<p>Si recuperamos la consulta que obteníamos el presupuesto anual de cada centro, pero le añadimos <code>WITH ROLLUP</code> podemos observar cómo añade al resultado una nueva fila agrupada por <code>NULL</code> y que suma todos los otros valores:</p>
+<p>Si recuperamos la consulta con la que obteníamos el presupuesto anual de cada centro, pero le añadimos <code>WITH ROLLUP</code> podemos observar cómo añade al resultado una nueva fila agrupada por <code>NULL</code> y que suma todos los otros valores:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodCen</span><span class="p">,</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">PreAnu</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodCen</span>
 <span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="k">WITH</span><span class="w"> </span><span class="k">ROLLUP</span><span class="p">;</span>
@@ -2210,13 +2210,18 @@
 <span class="linenos" data-linenos="8 "></span><span class="c1">-- | Fábrica Zona Sur  | 114200000.00 |</span>
 <span class="linenos" data-linenos="9 "></span><span class="c1">-- +-------------------+--------------+</span>
 </code></pre></div>
-<p>Por supuesto, también podemos incluir un filtrado previo a la ejecución. Por ejemplo, para obtener el centro y presupuesto anual de aquellos centros con más de 100.000.000 de presupuesto y que sus departamentos tengan un presupuesto anual superior a 20.000.000, haríamos:</p>
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="p">)</span>
-<span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodCen</span><span class="o">=</span><span class="k">c</span><span class="p">.</span><span class="n">CodCen</span>
-<span class="hll"><span class="linenos" data-linenos="3 "></span><span class="k">where</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">20000000</span>
-</span><span class="linenos" data-linenos="4 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span>
-<span class="hll"><span class="linenos" data-linenos="5 "></span><span class="k">HAVING</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100000000</span><span class="p">;</span>
-</span></code></pre></div>
+<p>Por supuesto, también podemos incluir un filtrado previo a la agrupación. Por ejemplo, para sumar por centro únicamente los departamentos con un presupuesto anual superior a 20.000.000, y quedarnos con aquellos centros donde dicha suma supere los 100.000.000, haríamos:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="p">)</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodCen</span><span class="o">=</span><span class="k">c</span><span class="p">.</span><span class="n">CodCen</span>
+<span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="k">where</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">20000000</span>
+</span><span class="linenos" data-linenos=" 4 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span>
+<span class="hll"><span class="linenos" data-linenos=" 5 "></span><span class="k">HAVING</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100000000</span><span class="p">;</span>
+</span><span class="linenos" data-linenos=" 6 "></span><span class="c1">-- +-------------------+---------------+</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | NomCen            | SUM(d.PreAnu) |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- +-------------------+---------------+</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Fábrica Zona Sur  |  108000000.00 |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- +-------------------+---------------+</span>
+</code></pre></div>
 <p>Hagamos otro ejemplo. Supongamos que queremos recuperar el número de empleados que tiene cada departamento, pero sólo aquellos departamentos que tengan justo 2 empleados. Para ello, primero necesitamos hacer un <code>join</code> entre las tablas de departamento y empleado, luego agrupar por el nombre del departamento y contar el número de empleados. Finalmente, filtramos por aquellos departamentos que tengan exactamente 2 empleados:</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumEmp</span>
 </span><span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span>
@@ -2233,9 +2238,9 @@
 <p>En cambio, si intentamos hacerlo con <code>WHERE</code>, obtendremos un error:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumEmp</span>
 <span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span>
-<span class="linenos" data-linenos="3 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span>
-<span class="linenos" data-linenos="4 "></span><span class="k">WHERE</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
-<span class="hll"><span class="linenos" data-linenos="5 "></span><span class="c1">-- ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near &#39;WHERE COUNT(e.CodEmp) = 2&#39; at line 4</span>
+<span class="hll"><span class="linenos" data-linenos="3 "></span><span class="k">WHERE</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span>
+</span><span class="linenos" data-linenos="4 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span><span class="p">;</span>
+<span class="hll"><span class="linenos" data-linenos="5 "></span><span class="c1">-- ERROR 1111 (HY000): Invalid use of group function</span>
 </span></code></pre></div>
 <div class="admonition info">
 <p class="admonition-title">Recuerda</p>
@@ -2280,24 +2285,25 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <li>
 <p>Confundir la comparación de valores nulos, utilizando el operador de igualdad (<code>=</code>) en vez del operador <code>IS NULL</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="c1">-- Incorrecto</span>
-<span class="linenos" data-linenos="2 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ExTelEmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">NULL</span>
+<span class="linenos" data-linenos="2 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ExTelEmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
 <span class="linenos" data-linenos="3 "></span><span class="c1">-- Correcto</span>
-<span class="linenos" data-linenos="4 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ExTelEmp</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">NULL</span>
+<span class="linenos" data-linenos="4 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">ExTelEmp</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
 </code></pre></div>
 </li>
 <li>
 <p>No comprobar la existencia de uno o más valores en las subconsultas. Si la subconsulta devuelve un único registro, podemos usar <code>=</code>. Si no, deberemos utilizar <code>IN</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="c1">-- Incorrecto si la subconsulta retorna más de una fila</span>
 <span class="linenos" data-linenos="2 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span>
-<span class="linenos" data-linenos="3 "></span><span class="k">where</span><span class="w"> </span><span class="n">PreAnu</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="k">Max</span><span class="p">(</span><span class="n">PreAnu</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="p">);</span>
-<span class="linenos" data-linenos="4 "></span>
-<span class="linenos" data-linenos="5 "></span><span class="c1">-- Mejor, ya que podemos tener dos departamentos con el mismo presupuesto máximo</span>
-<span class="linenos" data-linenos="6 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span>
-<span class="linenos" data-linenos="7 "></span><span class="k">where</span><span class="w"> </span><span class="n">PreAnu</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="k">Max</span><span class="p">(</span><span class="n">PreAnu</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="p">);</span>
+<span class="linenos" data-linenos="3 "></span><span class="k">where</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">PobCen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Cartagena&#39;</span><span class="p">);</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- ERROR 1242 (21000): Subquery returns more than 1 row</span>
+<span class="linenos" data-linenos="5 "></span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- Correcto, ya que tenemos dos centros en Cartagena</span>
+<span class="linenos" data-linenos="7 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span>
+<span class="linenos" data-linenos="8 "></span><span class="k">where</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">PobCen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Cartagena&#39;</span><span class="p">);</span>
 </code></pre></div>
 </li>
 <li>
-<p>Utilizar <code>HAVING</code> para filtrar filas en lugar de <code>WHERE</code>: La cláusula <code>HAVING</code> se ejecuta después de <code>GROUP BY</code> y está pensada para filtrar datos agregados. Si estás filtrando datos no agregados, pertenece a la cláusula <code>WHERE</code>. Conocer la diferencia en el orden de ejecución entre WHERE y HAVING te ayuda a determinar dónde debe colocarse cada condición.</p>
+<p>Confundir <code>WHERE</code> con <code>HAVING</code>: La cláusula <code>HAVING</code> se ejecuta después de <code>GROUP BY</code> y está pensada para filtrar datos agregados. Si estás filtrando datos no agregados, pertenece a la cláusula <code>WHERE</code>. Conocer la diferencia en el orden de ejecución entre WHERE y HAVING te ayuda a determinar dónde debe colocarse cada condición.</p>
 <p>Si quiero obtener los departamentos que tienen más de 5 empleados:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="c1">-- Incorrecto</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">total</span>
@@ -2312,7 +2318,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 </code></pre></div>
 </li>
 <li>
-<p>Uso incorrecto de agregaciones en <code>SELECT</code> sin <code>GROUP BY</code>: Puesto que <code>GROUP BY</code> se ejecuta antes que <code>HAVING</code> o <code>SELECT</code>, si no agrupas tus datos antes de aplicar una función de agregado, se producirán resultados incorrectos o errores. Comprender el orden de ejecución aclara por qué estas dos cláusulas deben ir juntas.</p>
+<p>Mezclar en el <code>SELECT</code> columnas y funciones agregadas sin <code>GROUP BY</code>: Una función agregada sin <code>GROUP BY</code> es correcta y se calcula sobre todas las filas (por ejemplo, <code>select SUM(SalEmp) from empleado</code>). Pero si además mostramos una columna sin agregar, como en <code>select NomEmp, MIN(SalEmp) from empleado</code>, obtendremos un resultado incorrecto (<em>MariaDB</em> muestra el nombre de un empleado cualquiera junto al salario mínimo) o un error (<em>PostgreSQL</em>).</p>
 </li>
 </ul>
 <h2 id="funciones-ventana">Funciones ventana<a class="headerlink" href="#funciones-ventana" title="Permanent link">&para;</a></h2>
@@ -2322,8 +2328,8 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
     <figcaption>Funciones Ventana - https://learnsql.com</figcaption>
 </figure>
 
-<p>Vamos a realizar un ejemplo para entender mejor qué podemos obtener mediante su uso. Para ello, vamos a recuperar para cada empleado, cuantos empleados trabajan en su mismo departamento, es decir, cuantos compañeros tiene.</p>
-<p>Nuestra primera idea, para obtener cuantas personas trabajan en un departamento, es agrupar por el código del departamento y contar cuantas personas trabajan.</p>
+<p>Vamos a realizar un ejemplo para entender mejor qué podemos obtener mediante su uso. Para ello, vamos a recuperar para cada empleado, cuántos empleados trabajan en su mismo departamento (incluyéndose a sí mismo).</p>
+<p>Nuestra primera idea, para obtener cuántas personas trabajan en un departamento, es agrupar por el código del departamento y contar cuántas personas trabajan.</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodDep</span><span class="p">;</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="c1">-- +--------+----------+</span>
 <span class="linenos" data-linenos=" 3 "></span><span class="c1">-- | CodDep | count(*) |</span>
@@ -2336,7 +2342,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- | VENZS  |        2 |</span>
 <span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------+----------+</span>
 </code></pre></div>
-<p>Pero realmente queremos saber para cada empleado, cuantas personas trabajan con él, y por lo tanto, necesitamos obtener, por ejemplo, su nombre. Si intentamos seleccionar la columna <code>NomEmp</code> sin agrupar por ella, recuperaremos unos datos que no son los esperados (o en algunos SGBD incluso un error), ya que nos muestra el primer empleado de cada departamento:</p>
+<p>Pero realmente queremos saber para cada empleado, cuántas personas trabajan en su departamento, y por lo tanto, necesitamos obtener, por ejemplo, su nombre. Si intentamos seleccionar la columna <code>NomEmp</code> sin agrupar por ella, recuperaremos unos datos que no son los esperados (o en algunos SGBD incluso un error), ya que nos muestra un empleado cualquiera de cada departamento:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodDep</span><span class="p">;</span>
 <span class="linenos" data-linenos=" 3 "></span><span class="c1">-- +-----------------------------+--------+----------+</span>
@@ -2351,12 +2357,12 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- +-----------------------------+--------+----------+</span>
 </code></pre></div>
 <p>Mientras que una cláusula <code>group by</code> devolverá un registro por cada valor de grupo coincidente, una función de ventana, la cual no contrae los resultados por grupo, puede devolver un registro distinto para cada fila.</p>
-<p>Así que, si quisiéramos obtener el nombre de todos los empleados, y además, cuantos compañeros tiene, podemos realizar una partición por el código del departamento. Para ello, hemos de utilizar la cláusula <strong><code>OVER (PARTITION BY campo)</code></strong> precedida de la función ventana que queramos emplear; en este caso, contaremos:</p>
+<p>Así que, si quisiéramos obtener el nombre de todos los empleados, y además, cuántas personas trabajan en su departamento, podemos realizar una partición por el código del departamento. Para ello, hemos de utilizar la cláusula <strong><code>OVER (PARTITION BY campo)</code></strong> precedida de la función ventana que queramos emplear; en este caso, contaremos:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span>
-<span class="hll"><span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">CodDep</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">companyeros</span>
+<span class="hll"><span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">CodDep</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">totalEmpDep</span>
 </span><span class="linenos" data-linenos=" 3 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
 <span class="linenos" data-linenos=" 4 "></span><span class="c1">-- +-----------------------------+--------+-------------+</span>
-<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- | NomEmp                      | CodDep | companyeros |</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- | NomEmp                      | CodDep | totalEmpDep |</span>
 <span class="linenos" data-linenos=" 6 "></span><span class="c1">-- +-----------------------------+--------+-------------+</span>
 <span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | Alada Veraz, Juana          | ADMZS  |           1 |</span>
 <span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Saladino Mandamás, Augusto  | DIRGE  |           1 |</span>
@@ -2377,18 +2383,18 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="3 "></span><span class="k">FROM</span><span class="w"> </span><span class="n">tabla</span><span class="p">;</span>
 </code></pre></div>
 <p>Las consultas que utilizan funciones ventana dividen los datos en grupos (ventanas) con la cláusula <code>OVER</code> y luego aplican una función a cada ventana. La cláusula <code>PARTITION BY</code> dentro de <code>OVER</code> define cómo se dividen los datos en esas ventanas.</p>
-<p>Podemos pensar en <code>PARTITION BY</code> como algo parecido a <code>GROUP BY</code>, pero en lugar de agrupar los resultados, lo hacemos fuera de la lista de atributos <code>SELECT</code>, y por lo tanto, combina los resultados en menos filas y devuelve los valores agrupados como cualquier otro campo (calculando sobre la variable agrupada pero, por lo demás, como un atributo más).</p>
+<p>Podemos pensar en <code>PARTITION BY</code> como algo parecido a <code>GROUP BY</code>, pero en lugar de combinar los resultados en menos filas, mantiene todas las filas de la consulta y añade a cada una el valor calculado sobre su partición, como un atributo más.</p>
 <p>Respecto a las funciones ventana que podemos utilizar, se pueden dividir en tres tipos:</p>
 <ol>
-<li>Agregadas, con los operadores ya vistos, como <code>SUM</code>, <code>COUNT</code>, <code>AVG</code>, etc...</li>
-<li><em>Ranking</em> o clasificación, como <a href="https://mariadb.com/kb/en/row_number/"><code>ROW_NUMBER()</code></a>, <a href="https://mariadb.com/kb/en/rank/"><code>RANK()</code></a>, <a href="https://mariadb.com/kb/en/ntile/"><code>NTILE()</code></a>, etc...</li>
-<li>De valor, como <a href="https://mariadb.com/kb/en/lag/"><code>LAG()</code></a>, <a href="https://mariadb.com/kb/en/lead/"><code>LEAD()</code></a>, <a href="https://mariadb.com/kb/en/first_value/"><code>FIRST_VALUE()</code></a>, <a href="https://mariadb.com/kb/en/last_value/"><code>LAST_VALUE()</code></a>, etc...</li>
+<li>Agregadas, con los operadores ya vistos, como <code>SUM</code>, <code>COUNT</code>, <code>AVG</code>, etc.</li>
+<li><em>Ranking</em> o clasificación, como <a href="https://mariadb.com/kb/en/row_number/"><code>ROW_NUMBER()</code></a>, <a href="https://mariadb.com/kb/en/rank/"><code>RANK()</code></a>, <a href="https://mariadb.com/kb/en/ntile/"><code>NTILE()</code></a>, etc.</li>
+<li>De valor, como <a href="https://mariadb.com/kb/en/lag/"><code>LAG()</code></a>, <a href="https://mariadb.com/kb/en/lead/"><code>LEAD()</code></a>, <a href="https://mariadb.com/kb/en/first_value/"><code>FIRST_VALUE()</code></a>, <a href="https://mariadb.com/kb/en/last_value/"><code>LAST_VALUE()</code></a>, etc.</li>
 </ol>
 <p>Otros ejemplos de consultas con funciones ventana, utilizando operadores y funciones específicas, pueden ser:</p>
 <ul>
 <li>
 <p>Número de empleado en cada departamento (mediante <a href="https://mariadb.com/kb/en/row_number/"><code>ROW_NUMBER()</code></a>)</p>
-<div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">ROW_NUMBER</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">CodDep</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumEmp</span><span class="p">,</span>
+<div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">ROW_NUMBER</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumEmp</span><span class="p">,</span>
 </span><span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span>
 <span class="linenos" data-linenos=" 3 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
 <span class="linenos" data-linenos=" 4 "></span><span class="c1">-- +--------+--------+-----------------------------+--------+</span>
@@ -2402,8 +2408,8 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- |      2 |      9 | Mando Correa, Rosa          | PROZS  |</span>
 <span class="linenos" data-linenos="13 "></span><span class="c1">-- |      3 |      8 | Mascullas Alto, Eloísa      | PROZS  |</span>
 <span class="linenos" data-linenos="14 "></span><span class="c1">-- |      4 |     10 | Mosc Amuerta, Mario         | PROZS  |</span>
-<span class="linenos" data-linenos="15 "></span><span class="c1">-- |      1 |      4 | Topaz Illán, Carlos         | VENZS  |</span>
-<span class="linenos" data-linenos="16 "></span><span class="c1">-- |      2 |      3 | Monforte Cid, Roldán        | VENZS  |</span>
+<span class="linenos" data-linenos="15 "></span><span class="c1">-- |      1 |      3 | Monforte Cid, Roldán        | VENZS  |</span>
+<span class="linenos" data-linenos="16 "></span><span class="c1">-- |      2 |      4 | Topaz Illán, Carlos         | VENZS  |</span>
 <span class="linenos" data-linenos="17 "></span><span class="c1">-- +--------+--------+-----------------------------+--------+</span>
 </code></pre></div>
 </li>
@@ -2451,7 +2457,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 </code></pre></div>
 </li>
 <li>
-<p>Para cada empleado, mostrar su salario y cuanto cobra de más y de menos respecto a sus compañeros más inmediatos del departamento (utilizando las funciones para obtener el anterior, con <a href="https://mariadb.com/kb/en/lag/"><code>LAG</code></a> y el siguiente mediante <a href="https://mariadb.com/kb/en/lead/"><code>LEAD</code></a>).</p>
+<p>Para cada empleado, mostrar su salario y cuánto cobra de más y de menos respecto a sus compañeros más inmediatos del departamento (utilizando las funciones para obtener el anterior, con <a href="https://mariadb.com/kb/en/lag/"><code>LAG</code></a> y el siguiente mediante <a href="https://mariadb.com/kb/en/lead/"><code>LEAD</code></a>).</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span>
 <span class="hll"><span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="n">LAG</span><span class="p">(</span><span class="n">SalEmp</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">SalAnt</span><span class="p">,</span>
 </span><span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="n">LEAD</span><span class="p">(</span><span class="n">SalEmp</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">SalSig</span><span class="p">,</span>
@@ -2475,7 +2481,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 </code></pre></div>
 </li>
 </ul>
-<p>Las funciones ventana son un aspecto avanzado a la hora de realizar consultas. Si quieres profundizar más en su aprendizaje, te recomiendo comenzar por el siguiente artículo: <a href="https://hackernoon.com/lang/es/una-guia-para-principiantes-para-comprender-las-funciones-de-ventana-sql-y-sus-capacidades"><em>Una guía para principiantes para comprender las funciones de la ventana SQL y sus capacidades</em></a>, así como a modificar el <a href="https://mariadb.com/kb/en/window-frames/">tamaño de la ventana</a>.</p>
+<p>Las funciones ventana son un aspecto avanzado a la hora de realizar consultas. Si quieres profundizar más en su aprendizaje, te recomiendo comenzar por el siguiente artículo: <a href="https://hackernoon.com/lang/es/a-beginners-guide-to-understanding-sql-window-functions-and-their-capabilities"><em>Una guía para principiantes para comprender las funciones de la ventana SQL y sus capacidades</em></a>, así como a modificar el <a href="https://mariadb.com/kb/en/window-frames/">tamaño de la ventana</a>.</p>
 <h2 id="vistas">Vistas<a class="headerlink" href="#vistas" title="Permanent link">&para;</a></h2>
 <p>Si retomamos la <a href="01intro.html#arquitectura-de-3-niveles">arquitectura de tres niveles</a> que estudiamos en la primera unidad, un esquema externo, que es a lo que accede el usuario final, se compone de un conjunto de tablas y vistas que luego se transforman en formularios y/o informes.</p>
 <p>Dicho esto, una vista es un objeto que se define con una consulta y que se comporta como una tabla virtual. Cuando un usuario accede a una vista, es como si accediera a una tabla.</p>
@@ -2484,7 +2490,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
     <figcaption>Vistas - https://www.datacamp.com/tutorial/views-in-sql</figcaption>
 </figure>
 
-<p>Para ello, usaremos la sentencia <a href="https://mariadb.com/kb/en/create-view/"><code>CREATE [OR REPLACE] VIEW nombre AS SELECT...</code></a></p>
+<p>Para ello, usaremos la sentencia <a href="https://mariadb.com/kb/en/create-view/"><code>CREATE [OR REPLACE] VIEW nombre AS SELECT...</code></a>:</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos="1 "></span><span class="k">CREATE</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="w"> </span><span class="k">AS</span>
 </span><span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="o">*</span>
 <span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
@@ -2501,7 +2507,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="8 "></span><span class="c1">-- |     10 | PROZS  | NULL     | 1993-11-02 | 1975-01-07 | 32939393D | Mosc Amuerta, Mario      |     0 | 1300000.00 |</span>
 <span class="linenos" data-linenos="9 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
 </code></pre></div>
-<p>Las vistas, como estructuras virtuales, son dinámicas, al reflejar los cambios que se producen en las tablas de origen. Así pues, si insertamos un nuevo registro en <code>empleado</code> con <code>NumHi=0</code>, si volvemos a consultar <code>empleadosSinHijos</code>, veremos dicho valor:</p>
+<p>Las vistas, como estructuras virtuales, son dinámicas, al reflejar los cambios que se producen en las tablas de origen. Así pues, si insertamos un nuevo registro en <code>empleado</code> con <code>NumHi=0</code> y volvemos a consultar <code>empleadosSinHijos</code>, veremos dicho valor:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">insert</span><span class="w"> </span><span class="k">into</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">values</span><span class="w"> </span><span class="p">(</span><span class="mi">33</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;PROZS&#39;</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-11-30&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;1977-01-01&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;12345678A&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Casas García, Pedro&#39;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1234567</span><span class="p">.</span><span class="mi">89</span><span class="p">);</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="p">;</span>
 <span class="linenos" data-linenos=" 3 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
@@ -2529,7 +2535,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- |      8 | PROZS  | NULL     | 1994-08-15 | 1976-06-15 | 32132154H | Mascullas Alto, Eloísa      |     1 | 1600000.00 |</span>
 <span class="linenos" data-linenos="13 "></span><span class="c1">-- |      9 | PROZS  | 12124    | 1982-06-10 | 1968-07-19 | 11312121D | Mando Correa, Rosa          |     2 | 3100000.00 |</span>
 <span class="linenos" data-linenos="14 "></span><span class="c1">-- |     10 | PROZS  | NULL     | 1993-11-02 | 1975-01-07 | 32939393D | Mosc Amuerta, Mario         |     0 | 1300000.00 |</span>
-<span class="hll"><span class="linenos" data-linenos="15 "></span><span class="c1">-- |     33 | PROZS  | 6666     | 2024-11-30 | 1977-01-01 | 12345678A | Casas García, Pedro         |     0 | 1234567.89 |</span>
+<span class="hll"><span class="linenos" data-linenos="15 "></span><span class="c1">-- |     33 | PROZS  | NULL     | 2024-11-30 | 1977-01-01 | 12345678A | Casas García, Pedro         |     0 | 1234567.89 |</span>
 </span><span class="linenos" data-linenos="16 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+-----------------------------+-------+------------+</span>
 </code></pre></div>
 <p>Además, en algunos casos, podemos utilizar una <a href="https://mariadb.com/kb/en/inserting-and-updating-with-views/">vista para insertar o modificar datos</a>, lo que repercute directamente en la tabla (o tablas) de la que procede:</p>
@@ -2587,7 +2593,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 </div>
 <p>Entre las ventajas de su uso, cabe destacar que:</p>
 <ul>
-<li>Al ser consultas precompiladas, su rendimiento es algo mejor que hacer las consultas directamente.</li>
+<li>Simplifican las consultas complejas, ya que podemos reutilizarlas como si fueran una tabla. Eso sí, por sí mismas no mejoran el rendimiento, ya que cada vez que accedemos a la vista se ejecuta la consulta con la que se definió.</li>
 <li>Permiten restringir el acceso a ciertas columnas (solo nombre, apellidos y teléfono de los clientes), incluso a nivel de fila (sólo los clientes de Alicante), de manera que podemos restringir que un cierto usuario sólo pueda acceder a una vista, ajustando aún más su esquema externo.</li>
 <li>Facilitan procesos de normalización/denormalización.</li>
 </ul>
@@ -2598,9 +2604,9 @@ FIXME: Revisar - https://www.datacamp.com/tutorial/views-in-sql
 <h3 id="restricciones">Restricciones<a class="headerlink" href="#restricciones" title="Permanent link">&para;</a></h3>
 <p>Dicho esto, a la hora de modificar el contenido de una vista, tenemos ciertas restricciones:</p>
 <ul>
-<li>No se puede modificar el contenido cuando ésta utiliza <code>having</code>, <code>group by</code>, <code>distinct</code>,  <code>union</code>, <code>union all</code> o funciones agregadas (<code>max</code>, <code>min</code>, <code>sum</code>, <code>count</code>)…</li>
-<li>Todos los campos de la vista deben contener los campos no nulos de las tablas base que no tienen valores por defecto.</li>
-<li>Los campos de la vista son campos simples, sin derivados (cálculos, lowercase, …)</li>
+<li>No se puede modificar el contenido cuando ésta utiliza <code>having</code>, <code>group by</code>, <code>distinct</code>, <code>union</code>, <code>union all</code> o funciones agregadas (<code>max</code>, <code>min</code>, <code>sum</code>, <code>count</code>)…</li>
+<li>Para insertar datos, la vista debe contener todos los campos no nulos de las tablas base que no tienen valores por defecto.</li>
+<li>Los campos derivados (cálculos, <code>lower</code>, …) no se pueden modificar, aunque sí el resto de campos de la vista.</li>
 </ul>
 <!--
 A view definition is subject to the following restrictions:
@@ -2616,7 +2622,7 @@ You cannot associate a trigger with a view.
 -->
 
 <h3 id="gestionando">Gestionando<a class="headerlink" href="#gestionando" title="Permanent link">&para;</a></h3>
-<p>Para modificar una vista, podemos utilizar la sentencia <a href="https://mariadb.com/docs/server/server-usage/views/alter-view"><code>ALTER VIEW</code></a>, que nos permite cambiar la definición de una vista existente. Por ejemplo, si queremos modificar la vista <code>empleadosSinHijos</code> para incluir también a los empleados con un salario mayor a 2,000,000, podemos hacerlo así:</p>
+<p>Para modificar una vista, podemos utilizar la sentencia <a href="https://mariadb.com/docs/server/server-usage/views/alter-view"><code>ALTER VIEW</code></a>, que nos permite cambiar la definición de una vista existente. Por ejemplo, si queremos modificar la vista <code>empleadosSinHijos</code> para incluir también a los empleados con un salario mayor a 2.000.000, podemos hacerlo así:</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos="1 "></span><span class="k">ALTER</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="w"> </span><span class="k">AS</span>
 </span><span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="o">*</span>
 <span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
@@ -2631,9 +2637,15 @@ You cannot associate a trigger with a view.
 <p>Finalmente, si queremos eliminar una vista, podemos utilizar la sentencia <a href="https://mariadb.com/kb/en/drop-view/"><code>DROP VIEW</code></a>:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">DROP</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="p">;</span>
 </code></pre></div>
+<p>Como la vamos a necesitar en los siguientes ejemplos, volvemos a crear la vista original:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">CREATE</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="w"> </span><span class="k">AS</span>
+<span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="o">*</span>
+<span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
+<span class="linenos" data-linenos="4 "></span><span class="w">    </span><span class="k">where</span><span class="w"> </span><span class="n">NumHi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</code></pre></div>
 <p>Para recuperar las vistas de una base de datos podemos utilizar la sentencia <a href="https://mariadb.com/kb/en/show-tables/"><code>SHOW FULL TABLES</code></a>, que además del nombre de cada tabla indica su tipo (<code>BASE TABLE</code> o <code>VIEW</code>). Así pues, si filtramos por el tipo, obtendremos únicamente las vistas:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">SHOW</span><span class="w"> </span><span class="k">FULL</span><span class="w"> </span><span class="n">TABLES</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">Table_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;VIEW&#39;</span><span class="p">;</span>
-<span class="linenos" data-linenos="2 "></span><span class="c1">-- +------ -------------+------------+</span>
+<span class="linenos" data-linenos="2 "></span><span class="c1">-- +-------------------+------------+</span>
 <span class="linenos" data-linenos="3 "></span><span class="c1">-- | Tables_in_empresa | Table_type |</span>
 <span class="linenos" data-linenos="4 "></span><span class="c1">-- +-------------------+------------+</span>
 <span class="linenos" data-linenos="5 "></span><span class="c1">-- | empleadosSinHijos | VIEW       |</span>
@@ -2664,7 +2676,7 @@ You cannot associate a trigger with a view.
 <div class="admonition info">
 <p class="admonition-title">Vistas materializadas</p>
 <p>Aunque <em>MariaDB</em> no las soporte, muchos otros SGBD (como <em>PostgreSQL</em> u <em>Oracle</em>) permiten la creación de vistas materializadas.</p>
-<p>Una vista materializada, a diferencia de una vista estándar (o lógica), que genera sus resultados dinámicamente cada vez que se consulta, persiste los datos en disco, lo que puede mejorar significativamente el rendimiento en ciertos casos. A nivel conceptual, es similar a crear una tabla temporal que almacena los resultados de ejecución de la vista.</p>
+<p>Una vista materializada, a diferencia de una vista estándar (o lógica), que genera sus resultados dinámicamente cada vez que se consulta, persiste los datos en disco, lo que puede mejorar significativamente el rendimiento en ciertos casos. A nivel conceptual, es similar a crear una tabla que almacena los resultados de ejecución de la vista.</p>
 <p>Vamos a ver cómo podemos crear <a href="https://www.postgresql.org/docs/current/rules-materializedviews.html">vistas materializadas con <em>PostgreSQL</em></a>, añadiendo <code>MATERIALIZED</code> a la sentencia <a href="https://www.postgresql.org/docs/18/sql-creatematerializedview.html"><code>CREATE VIEW</code></a>.</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos="1 "></span><span class="k">CREATE</span><span class="w"> </span><span class="n">MATERIALIZED</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">empleadosSinHijosMaterialized</span><span class="w"> </span><span class="k">AS</span>
 </span><span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="o">*</span>
@@ -2692,7 +2704,7 @@ You cannot associate a trigger with a view.
 <li>
 <p>Materiales sobre el módulo de BD:</p>
 <ul>
-<li><em>Consultes de selecció <a href="https://ioc.xtec.cat/materials/FP/Recursos/fp_dam_m02_/web/fp_dam_m02_htmlindex/WebContent/u4/a2/continguts.html">complexes</a> i  <a href="https://ioc.xtec.cat/materials/FP/Recursos/fp_dam_m02_/web/fp_dam_m02_htmlindex/WebContent/u6/a2/continguts.html">vistes</a> - Institut Obert de Catalunya</em>.</li>
+<li><em>Consultes de selecció <a href="https://ioc.xtec.cat/materials/FP/Recursos/fp_dam_m02_/web/fp_dam_m02_htmlindex/WebContent/u4/a2/continguts.html">complexes</a> i <a href="https://ioc.xtec.cat/materials/FP/Recursos/fp_dam_m02_/web/fp_dam_m02_htmlindex/WebContent/u6/a2/continguts.html">vistes</a> - Institut Obert de Catalunya</em>.</li>
 <li>Consultas <a href="https://josejuansanchez.org/bd/unidad-08-teoria/index.html">resumen</a> y <a href="https://josejuansanchez.org/bd/unidad-vistas-sql-teoria/index.html">vistas</a> de <em>José Juan Sánchez</em>.</li>
 <li><a href="https://jorgesanchez.net/manuales/sql/select-totales-sql2016.html">Agrupaciones. Consultas de totales</a> de <em>Jorge Sánchez</em>.</li>
 <li><a href="https://apuntes-daw.javiergutierrez.trade/bases-de-datos/ut4/recopila.html">Realización de consultas</a> de <em>Javier Gutiérrez</em>.</li>
@@ -2727,8 +2739,8 @@ You cannot associate a trigger with a view.
 <li>Descarga el <a href="resources/06bd-retail.sql">script DDL y DML</a>, así como el de creación de las <a href="resources/06bd-retail-fk.sql">claves ajenas</a>.</li>
 <li>
 <p>Si usas <em>Docker</em>, copia ambos archivos dentro del contenedor:</p>
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span>docker<span class="w"> </span>cp<span class="w"> </span>06bd-retail.sql<span class="w"> </span>pg:/tmp
-<span class="linenos" data-linenos="2 "></span>docker<span class="w"> </span>cp<span class="w"> </span>06bd-retail-fk.sql<span class="w"> </span>pg:/tmp
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span>docker<span class="w"> </span>cp<span class="w"> </span>06bd-retail.sql<span class="w"> </span>mdb:/tmp
+<span class="linenos" data-linenos="2 "></span>docker<span class="w"> </span>cp<span class="w"> </span>06bd-retail-fk.sql<span class="w"> </span>mdb:/tmp
 </code></pre></div>
 <p>A continuación, conéctate a <em>Docker</em>:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>mdb<span class="w"> </span>bash
@@ -2751,7 +2763,7 @@ You cannot associate a trigger with a view.
 <p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M23.56 14.723a.5.5 0 0 0-.057-.12q-.21-.395-1.007-.231c-1.654.34-2.294.13-2.526-.02 1.342-2.048 2.445-4.522 3.041-6.83.272-1.05.798-3.523.122-4.73a1.6 1.6 0 0 0-.15-.236C21.693.91 19.8.025 17.51.001c-1.495-.016-2.77.346-3.116.479a10 10 0 0 0-.516-.082 8 8 0 0 0-1.312-.127c-1.182-.019-2.203.264-3.05.84C8.66.79 4.729-.534 2.296 1.19.935 2.153.309 3.873.43 6.304c.041.818.507 3.334 1.243 5.744q.69 2.26 1.433 3.582.83 1.493 1.714 1.79c.448.148 1.133.143 1.858-.729a56 56 0 0 1 1.945-2.206c.435.235.906.362 1.39.377v.004a11 11 0 0 0-.247.305c-.339.43-.41.52-1.5.745-.31.064-1.134.233-1.146.811a.6.6 0 0 0 .091.327c.227.423.922.61 1.015.633 1.335.333 2.505.092 3.372-.679-.017 2.231.077 4.418.345 5.088.221.553.762 1.904 2.47 1.904q.375.001.829-.094c1.782-.382 2.556-1.17 2.855-2.906.15-.87.402-2.875.539-4.101.017-.07.036-.12.057-.136 0 0 .07-.048.427.03l.044.007.254.022.015.001c.847.039 1.911-.142 2.531-.43.644-.3 1.806-1.033 1.595-1.67M2.37 11.876c-.744-2.435-1.178-4.885-1.212-5.571-.109-2.172.417-3.683 1.562-4.493 1.837-1.299 4.84-.54 6.108-.13l-.01.01C6.795 3.734 6.843 7.226 6.85 7.44c0 .082.006.199.016.36.034.586.1 1.68-.074 2.918-.16 1.15.194 2.276.973 3.089q.12.126.252.237c-.347.371-1.1 1.193-1.903 2.158-.568.682-.96.551-1.088.508-.392-.13-.813-.587-1.239-1.322-.48-.839-.963-2.032-1.415-3.512m6.007 5.088a1.6 1.6 0 0 1-.432-.178c.089-.039.237-.09.483-.14 1.284-.265 1.482-.451 1.915-1 .099-.127.211-.27.367-.443a.4.4 0 0 0 .074-.13c.17-.151.272-.11.436-.042.156.065.308.26.37.475.03.102.062.295-.045.445-.904 1.266-2.222 1.25-3.168 1.013m2.094-3.988-.052.14c-.133.357-.257.689-.334 1.004-.667-.002-1.317-.288-1.81-.803-.628-.655-.913-1.566-.783-2.5.183-1.308.116-2.447.08-3.059l-.013-.22c.296-.262 1.666-.996 2.643-.772.446.102.718.406.83.928.585 2.704.078 3.83-.33 4.736a9 9 0 0 0-.23.546m7.364 4.572q-.024.266-.062.596l-.146.438a.4.4 0 0 0-.018.108c-.006.475-.054.649-.115.87-.064.229-.135.488-.18 1.057-.11 1.414-.878 2.227-2.417 2.556-1.515.325-1.784-.496-2.02-1.221a7 7 0 0 0-.078-.227c-.215-.586-.19-1.412-.157-2.555.016-.561-.025-1.901-.33-2.646q.006-.44.019-.892a.4.4 0 0 0-.016-.113 2 2 0 0 0-.044-.208c-.122-.428-.42-.786-.78-.935-.142-.059-.403-.167-.717-.087.067-.276.183-.587.309-.925l.053-.142c.06-.16.134-.325.213-.5.426-.948 1.01-2.246.376-5.178-.237-1.098-1.03-1.634-2.232-1.51-.72.075-1.38.366-1.709.532a6 6 0 0 0-.196.104c.092-1.106.439-3.174 1.736-4.482a4 4 0 0 1 .303-.276.35.35 0 0 0 .145-.064c.752-.57 1.695-.85 2.802-.833q.616.01 1.174.081c1.94.355 3.244 1.447 4.036 2.383.814.962 1.255 1.931 1.431 2.454-1.323-.134-2.223.127-2.68.78-.992 1.418.544 4.172 1.282 5.496.135.242.252.452.289.54.24.583.551.972.778 1.256.07.087.138.171.189.245-.4.116-1.12.383-1.055 1.717-.013.156-.043.447-.084.815-.046.208-.07.46-.1.766m.89-1.621c-.04-.832.27-.919.597-1.01l.135-.041a1 1 0 0 0 .134.103c.57.376 1.583.421 3.007.134-.202.177-.519.4-.953.601-.41.19-1.096.333-1.747.364-.72.034-1.086-.08-1.173-.151m.57-9.271c-.006.35-.054.669-.105 1.001-.055.358-.112.728-.127 1.177-.014.436.04.89.093 1.33.107.887.216 1.8-.207 2.701a4 4 0 0 1-.188-.385 8 8 0 0 0-.325-.617c-.616-1.104-2.057-3.69-1.32-4.744.38-.543 1.342-.566 2.179-.463m.228 7.013-.085-.107-.035-.044c.726-1.2.584-2.387.457-3.439-.052-.432-.1-.84-.088-1.222.013-.407.066-.755.118-1.092.064-.415.13-.844.111-1.35a.6.6 0 0 0 .012-.19c-.046-.486-.6-1.938-1.73-3.253a7.8 7.8 0 0 0-2.688-2.04A9.3 9.3 0 0 1 17.62.746c2.052.046 3.675.814 4.824 2.283a1 1 0 0 1 .067.1c.723 1.356-.276 6.275-2.987 10.54m-8.816-6.116c-.025.18-.31.423-.621.423a1 1 0 0 1-.081-.006.8.8 0 0 1-.506-.315c-.046-.06-.12-.178-.106-.285a.22.22 0 0 1 .093-.149c.118-.089.352-.122.61-.086.316.044.642.193.61.418m7.93-.411c.011.08-.049.2-.153.31a.72.72 0 0 1-.408.223 1 1 0 0 1-.075.005c-.293 0-.541-.234-.56-.371-.024-.177.264-.31.56-.352.298-.042.612.009.636.185"/></svg></span> <strong><em>PostgreSQL</em></strong></p>
 <p>Recuerda que los pasos son:</p>
 <ol>
-<li>Descarga el <a href="resources/06bd-retail.sql">script DDL</a></li>
+<li>Descarga el <a href="resources/06bd-retail-psql.sql">script DDL</a></li>
 <li>
 <p>Si usas <em>Docker</em>, copia el archivo dentro del contenedor:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span>docker<span class="w"> </span>cp<span class="w"> </span>06bd-retail-psql.sql<span class="w"> </span>pg:/tmp
@@ -2788,13 +2800,13 @@ You cannot associate a trigger with a view.
 <p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.832 3.367 8.668.108a3.15 3.15 0 0 0-3.856 2.226L.943 16.777a3.15 3.15 0 0 0 2.226 3.856l12.163 3.259a3.15 3.15 0 0 0 3.855-2.226l3.87-14.443a3.15 3.15 0 0 0-2.226-3.856M6.332 2.741a1.574 1.574 0 0 1 1.928-1.113l12.163 3.26a1.574 1.574 0 0 1 1.113 1.927l-3.87 14.444a1.574 1.574 0 0 1-1.928 1.113l-12.163-3.26a1.574 1.574 0 0 1-1.113-1.927zm2.634 2.336a.787.787 0 1 0-.407 1.52l9.122 2.444a.787.787 0 1 0 .407-1.52zM6.985 9.434a.787.787 0 0 1 .963-.557l9.123 2.445a.787.787 0 0 1-.408 1.52l-9.122-2.444a.787.787 0 0 1-.556-.964m-.055 3.244a.787.787 0 0 0-.407 1.52l5.32 1.427a.787.787 0 0 0 .408-1.52z"/></svg></span> <strong>AC701</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones internas.">CE3c</abbr>, <abbr title="Se han realizado consultas resumen.">CE3e</abbr> // 3p) Sobre la base de datos <code>empresa</code>, utilizando las funciones agregadas, necesitamos obtener:</p>
 <ol>
 <li>La cantidad de empleados de la empresa que tienen 2 hijos.</li>
-<li>Cuantos empleados no tienen extensión telefónica.</li>
+<li>Cuántos empleados no tienen extensión telefónica.</li>
 <li>La edad media de los empleados.</li>
 <li>La edad media de los empleados que no son jefes.</li>
 <li>La edad media de los empleados que trabajan en un centro que esté en Murcia.</li>
 <li>La suma de presupuesto para los departamentos que estén en Cartagena.</li>
-<li>Cuantos empleados tienen habilidades.</li>
-<li>Cuantos empleados no tienen habilidades.</li>
+<li>Cuántos empleados tienen habilidades.</li>
+<li>Cuántos empleados no tienen habilidades.</li>
 </ol>
 </li>
 </ul>
@@ -2804,7 +2816,7 @@ You cannot associate a trigger with a view.
 <p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.832 3.367 8.668.108a3.15 3.15 0 0 0-3.856 2.226L.943 16.777a3.15 3.15 0 0 0 2.226 3.856l12.163 3.259a3.15 3.15 0 0 0 3.855-2.226l3.87-14.443a3.15 3.15 0 0 0-2.226-3.856M6.332 2.741a1.574 1.574 0 0 1 1.928-1.113l12.163 3.26a1.574 1.574 0 0 1 1.113 1.927l-3.87 14.444a1.574 1.574 0 0 1-1.928 1.113l-12.163-3.26a1.574 1.574 0 0 1-1.113-1.927zm2.634 2.336a.787.787 0 1 0-.407 1.52l9.122 2.444a.787.787 0 1 0 .407-1.52zM6.985 9.434a.787.787 0 0 1 .963-.557l9.123 2.445a.787.787 0 0 1-.408 1.52l-9.122-2.444a.787.787 0 0 1-.556-.964m-.055 3.244a.787.787 0 0 0-.407 1.52l5.32 1.427a.787.787 0 0 0 .408-1.52z"/></svg></span> <strong>AC702</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones internas.">CE3c</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones externas.">CE3d</abbr>, <abbr title="Se han realizado consultas resumen.">CE3e</abbr> // 3p) Sobre la base de datos <code>empresa</code>, utilizando consultas agregadas, se pide:</p>
 <ol>
 <li>Listar para cada departamento, su código, nombre, salario mínimo, máximo y medio.</li>
-<li>Obtener, para cada empleado (mostrando su código y nombre), cuantas habilidades tiene.</li>
+<li>Obtener, para cada empleado (mostrando su código y nombre), cuántas habilidades tiene.</li>
 <li>Obtener, para cada departamento (mostrando su código y nombre), la cantidad de habilidades que tienen sus empleados.</li>
 <li>Obtener, para cada centro (mostrando su código y nombre), la cantidad de habilidades que tienen sus empleados.</li>
 <li>Obtener, para cada departamento y centro (mostrando sus códigos y nombres), la cantidad de habilidades que tienen sus empleados, mostrando los datos acumulados.</li>
@@ -2905,14 +2917,14 @@ You cannot associate a trigger with a view.
 <ol>
 <li><code>empleado_anyos</code>: Para cada empleado, mostrar, además de su código y nombre, su edad (<code>EdadEmp</code>) y los años de antigüedad en la empresa (<code>AntEmp</code>).</li>
 <li><code>centro_presupuesto</code>: Para cada centro, además de su código y nombre, mostrar su presupuesto anual (<code>CenPreAnu</code>, sumando los presupuestos de sus departamentos), y el código (<code>CodDir</code>) y el nombre (<code>NomDir</code>) de su director (a partir del campo <code>centro.CodEmpDir</code>).</li>
-<li><code>empleado_habilidades_total</code>: Para cada empleado, además de su código y nombre, el código y nombre de su departamento, y muestre una columna con el total de habilidades de dicho empleado (<code>NumHab</code>) (si no tiene habilidades, debe aparecer el empleado, pero con dicho valor a 0).</li>
+<li><code>empleado_habilidades_total</code>: Para cada empleado, mostrar, además de su código y nombre, el código y nombre de su departamento, y una columna con el total de habilidades de dicho empleado (<code>NumHab</code>) (si no tiene habilidades, debe aparecer el empleado, pero con dicho valor a 0).</li>
 <li><code>departamento_jerarquia</code>: Para cada departamento, además del código y el nombre, muestre el código (<code>CodDepSup</code>) y el nombre (<code>NomDepSup</code>) de su departamento superior si lo tienen (deben aparecer todos los departamentos).</li>
 </ol>
 <p>Utilizando las vistas creadas, se pide crear las siguientes consultas:</p>
 <ol>
 <li>Muestra para cada centro, además del presupuesto, el nombre de su director, edad y años en la empresa.</li>
-<li>Muestra para cada empleado, su código, nombre, cuantas habilidades tiene, y el nombre del departamento en el que trabaja y el nombre de su departamento superior.</li>
-<li>Muestra para cada empleado, su código, nombre, cuantas habilidades tiene y una columna <code>nivel</code> que sea <code>A</code> si tiene 2 o más habilidades, <code>B</code> si tiene una habilidad y <code>C</code> si no tiene ninguna.</li>
+<li>Muestra para cada empleado, su código, nombre, cuántas habilidades tiene, y el nombre del departamento en el que trabaja y el nombre de su departamento superior.</li>
+<li>Muestra para cada empleado, su código, nombre, cuántas habilidades tiene y una columna <code>nivel</code> que sea <code>A</code> si tiene 2 o más habilidades, <code>B</code> si tiene una habilidad y <code>C</code> si no tiene ninguna.</li>
 </ol>
 </li>
 </ul>
@@ -2928,20 +2940,20 @@ You cannot associate a trigger with a view.
 <li>Obtener los nombres de las categorías</li>
 <li>Obtener la cantidad total de productos.</li>
 <li>Listar los estados únicos de los clientes.</li>
-<li>Cuantos clientes hay en cada estado.</li>
+<li>Cuántos clientes hay en cada estado.</li>
 <li>Listar los estados con más de diez clientes únicos.</li>
 <li>Calcula el precio medio y el máximo de los productos</li>
 <li>Recuperar los productos que no se han vendido.</li>
 <li>Para cada código de categoría, el precio medio de sus productos</li>
-<li>Para cada nombre de categoría, obtener cuantos productos.</li>
+<li>Para cada nombre de categoría, obtener cuántos productos.</li>
 <li>Recupera el ingreso total generado para cada cliente.</li>
 <li>Listar los nombres de los departamentos junto con el total de ingresos generados</li>
 <li>Listado de clientes, y cantidad de pedidos realizados (si no ha realizado ninguno, debe aparecer 0)</li>
 <li>Nombres de los clientes que han realizado pedidos en <code>Caguas</code>.</li>
 <li>Clientes que no han realizado pedidos.</li>
 <li>Categorías que no tienen productos.</li>
-<li>Mostrar para cada cliente, con su código y nombre, cuantos productos distintos ha comprado.</li>
-<li>Para cada categoría, cuanto cuesta el producto más caro.</li>
+<li>Mostrar para cada cliente, con su código y nombre, cuántos productos distintos ha comprado.</li>
+<li>Para cada categoría, cuánto cuesta el producto más caro.</li>
 <li>Obtener el nombre del cliente que más ha gastado.</li>
 <li>Ranking de clientes según sus ingresos totales.</li>
 <li>Recuperar los clientes que han gastado en compras más de 1.000 $.</li>
@@ -2966,14 +2978,31 @@ You cannot associate a trigger with a view.
 <li>Variedad de consultas, desde consultas sencillas a más complejas.</li>
 <li>Documentación de las consultas.</li>
 <li>El informe entregado no contiene faltas de ortografía.</li>
-<li>El informe entregado tiene un formato adecuado (portada, apartados, autores, etc...).</li>
+<li>El informe entregado tiene un formato adecuado (portada, apartados, autores, etc.).</li>
 <li>El informe debe indicar cómo se han repartido las tareas y qué ha realizado cada alumno/a.</li>
 </ul>
 </li>
 </ul>
 <p><a name="AR713"></a></p>
 <ul>
-<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 3c3.88 0 7 3.14 7 7 0 2.8-1.63 5.19-4 6.31V21H9v-3H8c-1.11 0-2-.89-2-2v-3H4.5c-.42 0-.66-.5-.42-.81L6 9.66A7.003 7.003 0 0 1 13 3m-2.68 4.39h1.93c.01-.3.1-.53.28-.69a1 1 0 0 1 .66-.23c.31 0 .57.1.75.28.18.19.26.45.26.75 0 .32-.07.59-.23.82-.14.23-.35.43-.61.59-.51.34-.86.64-1.05.91-.2.26-.31.68-.31 1.18h2c0-.31.04-.56.13-.74.09-.19.26-.36.51-.52.45-.24.82-.53 1.11-.93s.44-.81.44-1.31c0-.76-.27-1.37-.81-1.82-.53-.45-1.26-.68-2.19-.68-.87 0-1.57.2-2.11.59-.52.41-.78.98-.77 1.77zM12 14h2v-2h-2zm1-13C8.41 1 4.61 4.42 4.06 8.9L2.5 11h-.03l-.02.03c-.55.76-.62 1.76-.19 2.59.36.69 1 1.17 1.74 1.32V16c0 1.85 1.28 3.42 3 3.87V23h11v-5.5c2.5-1.67 4-4.44 4-7.5 0-4.97-4.04-9-9-9"/></svg></span> <strong>AR713</strong>. (<abbr title="Crea bases de datos definiendo su estructura y las características de sus elementos según el modelo relacional">RABD.2</abbr>, <abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han creado vistas.">CE2f</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones internas.">CE3c</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones externas.">CE3d</abbr>, <abbr title="Se han realizado consultas resumen.">CE3e</abbr> // 3p) Una vez finalizada la unidad, responde todas las preguntas del cuestionario inicial, con al menos un par de líneas para cada una de las cuestiones.</li>
+<li>
+<p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 3c3.88 0 7 3.14 7 7 0 2.8-1.63 5.19-4 6.31V21H9v-3H8c-1.11 0-2-.89-2-2v-3H4.5c-.42 0-.66-.5-.42-.81L6 9.66A7.003 7.003 0 0 1 13 3m-2.68 4.39h1.93c.01-.3.1-.53.28-.69a1 1 0 0 1 .66-.23c.31 0 .57.1.75.28.18.19.26.45.26.75 0 .32-.07.59-.23.82-.14.23-.35.43-.61.59-.51.34-.86.64-1.05.91-.2.26-.31.68-.31 1.18h2c0-.31.04-.56.13-.74.09-.19.26-.36.51-.52.45-.24.82-.53 1.11-.93s.44-.81.44-1.31c0-.76-.27-1.37-.81-1.82-.53-.45-1.26-.68-2.19-.68-.87 0-1.57.2-2.11.59-.52.41-.78.98-.77 1.77zM12 14h2v-2h-2zm1-13C8.41 1 4.61 4.42 4.06 8.9L2.5 11h-.03l-.02.03c-.55.76-.62 1.76-.19 2.59.36.69 1 1.17 1.74 1.32V16c0 1.85 1.28 3.42 3 3.87V23h11v-5.5c2.5-1.67 4-4.44 4-7.5 0-4.97-4.04-9-9-9"/></svg></span> <strong>AR713</strong>. (<abbr title="Crea bases de datos definiendo su estructura y las características de sus elementos según el modelo relacional">RABD.2</abbr>, <abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han creado vistas.">CE2f</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones internas.">CE3c</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones externas.">CE3d</abbr>, <abbr title="Se han realizado consultas resumen.">CE3e</abbr> // 4p) Repasa las consultas agregadas, las funciones ventana y las vistas jugando con la base de datos <code>empresa</code>. Completa los cuatro <a href="juegos-sql/index.html">juegos de SQL</a> de nivel 2:</p>
+<ul>
+<li><a href="juegos-sql/07juego-auditoria.html">Auditoría en la empresa 2</a>: resuelve los doce indicios y averigua quién firmó una factura sin dueño.</li>
+<li><a href="juegos-sql/07juego-escape.html">Escape room 2: la noche del inventario</a>: abre los doce candados antes de que se acabe el tiempo. Puedes jugarlo en pareja.</li>
+<li><a href="juegos-sql/07juego-mazo.html">El mazo de cláusulas 2</a>: gana las doce manos gastando las menos cartas posibles.</li>
+<li><a href="juegos-sql/07juego-becario.html">El becario ataca de nuevo</a>: corrige las seis consultas de un turno, eligiendo <em>Hasta la sesión 7</em>.</li>
+</ul>
+<p>Se pide entregar:</p>
+<ol>
+<li>El PDF que genera cada juego al pulsar <em>Documento para Aules</em>, con la partida terminada. Cada documento incluye el código de tu partida, por lo que debes entregar el tuyo (si has jugado en pareja, indicad ambos nombres).</li>
+<li>Las dos consultas que más te han costado, explicando en un par de líneas qué error cometías y cómo lo has solucionado.</li>
+</ol>
+</li>
+</ul>
+<p><a name="AR714"></a></p>
+<ul>
+<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 3c3.88 0 7 3.14 7 7 0 2.8-1.63 5.19-4 6.31V21H9v-3H8c-1.11 0-2-.89-2-2v-3H4.5c-.42 0-.66-.5-.42-.81L6 9.66A7.003 7.003 0 0 1 13 3m-2.68 4.39h1.93c.01-.3.1-.53.28-.69a1 1 0 0 1 .66-.23c.31 0 .57.1.75.28.18.19.26.45.26.75 0 .32-.07.59-.23.82-.14.23-.35.43-.61.59-.51.34-.86.64-1.05.91-.2.26-.31.68-.31 1.18h2c0-.31.04-.56.13-.74.09-.19.26-.36.51-.52.45-.24.82-.53 1.11-.93s.44-.81.44-1.31c0-.76-.27-1.37-.81-1.82-.53-.45-1.26-.68-2.19-.68-.87 0-1.57.2-2.11.59-.52.41-.78.98-.77 1.77zM12 14h2v-2h-2zm1-13C8.41 1 4.61 4.42 4.06 8.9L2.5 11h-.03l-.02.03c-.55.76-.62 1.76-.19 2.59.36.69 1 1.17 1.74 1.32V16c0 1.85 1.28 3.42 3 3.87V23h11v-5.5c2.5-1.67 4-4.44 4-7.5 0-4.97-4.04-9-9-9"/></svg></span> <strong>AR714</strong>. (<abbr title="Crea bases de datos definiendo su estructura y las características de sus elementos según el modelo relacional">RABD.2</abbr>, <abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han creado vistas.">CE2f</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones internas.">CE3c</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones externas.">CE3d</abbr>, <abbr title="Se han realizado consultas resumen.">CE3e</abbr> // 3p) Una vez finalizada la unidad, responde todas las preguntas del cuestionario inicial, con al menos un par de líneas para cada una de las cuestiones.</li>
 </ul>
 <!--
 * https://mariadb.com/kb/en/group_concat/
