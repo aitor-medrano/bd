@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El mazo de cláusulas 3</title>
+<meta name="claude:search" content="Juego de cartas en español para practicar consultas SQL de la unidad 8. Cada cláusula es una carta de una baraja con oros, copas, espadas y bastos; al escribir la consulta, las cartas usadas saltan al tapete. Llegan las subconsultas, con IN, ANY, ALL, EXISTS y tablas derivadas, y el comodín de la baraja: WITH. Doce manos contra los empleados de la empresa.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Work+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--titulo:"Yeseva One",Georgia,serif;--texto:"Work Sans","Segoe UI",sans-serif;--mono:"JetBrains Mono",Consolas,monospace;
+--tapete:#17527e;--tapete2:#0d3656;--carta:#fffef8;--oro:#f4bd1f;--copa:#d7332a;--espada:#1f67c2;--basto:#2c8a3c;--ink:#17201b;--bg:var(--tapete);--foco:#f4bd1f;
+--ed-bg:#fffef8;--ed-ink:#17201b;--ed-sel:#ffe49a;--k-k:#1f58a8;--k-f:#b3261e;--k-s:#1f7030;--k-n:#8a5600;
+--t-bg:#fffef8;--t-ink:#17201b;--t-cab:#17201b;--t-cabi:#fff;--t-lin:#dcd9c8;--a-info:#e5efe8;--a-mal:#ffd8d3;--a-veto:#ffe9a8;--a-bien:#f4bd1f;--a-ink:#17201b;--chip:#0d3656;--chip-ink:#fff;--chip-act:#fffef8;--chip-acti:#17201b;--d-bg:#fffef8;--d-ink:#17201b}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;font:17px/1.55 var(--texto);color:var(--ink);background:var(--bg);overflow-x:clip}
+h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
+.casa{display:block;background:#111;color:#fff;font:700 15px/1.3 var(--texto);padding:11px 20px;text-decoration:none}.casa:hover{text-decoration:underline}.casa:focus-visible{outline-offset:-4px;outline-color:#fff}
+.cred{background:#111;color:#fff;font:15px/1.5 var(--texto);padding:14px 20px}.cred a{color:#fff}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}[hidden]{display:none!important}
+.botones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.editor{position:relative;background:var(--ed-bg);color:var(--ed-ink);border-radius:var(--ed-r,8px);overflow:hidden}
+.editor pre,.editor textarea{margin:0;border:0;padding:14px 16px;font:400 16px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;width:100%;tab-size:2;letter-spacing:0;font-variant-ligatures:none}
+.editor pre{position:absolute;inset:0;pointer-events:none;overflow:hidden}.editor textarea{position:relative;display:block;background:none;color:transparent;caret-color:var(--ed-ink);resize:none;min-height:132px;overflow:hidden}
+.editor textarea::placeholder{color:var(--ed-ink);opacity:.6}.editor textarea::selection{background:var(--ed-sel);color:transparent}.editor:focus-within{box-shadow:0 0 0 3px var(--foco)}.editor textarea.casa{display:block;background:#111;color:#fff;font:700 15px/1.3 var(--texto);padding:11px 20px;text-decoration:none}.casa:hover{text-decoration:underline}.casa:focus-visible{outline-offset:-4px;outline-color:#fff}
+.cred{background:#111;color:#fff;font:15px/1.5 var(--texto);padding:14px 20px}.cred a{color:#fff}
+:focus-visible{outline:0}
+.editor i,.editor b{font-style:normal;font-weight:inherit}.k-k{color:var(--k-k)}.k-f{color:var(--k-f)}.k-s{color:var(--k-s)}.k-n{color:var(--k-n)}.k-c{opacity:.6}
+.scroll{overflow:auto;max-height:340px;border-radius:6px}.salida table,.tablas table{border-collapse:collapse;font:14px/1.4 var(--mono);width:100%;background:var(--t-bg);color:var(--t-ink)}
+.salida th,.tablas th{position:sticky;top:0;text-align:left;background:var(--t-cab);color:var(--t-cabi);font-weight:700}.salida th,.salida td,.tablas th,.tablas td{padding:7px 12px;white-space:nowrap}.salida td,.tablas td{border-top:1px solid var(--t-lin)}
+.num{text-align:right}.nulo{opacity:.62;font-style:italic}.cuenta{font-size:14px;margin-top:6px}
+.aviso{padding:12px 14px;border-radius:8px;margin-bottom:12px;background:var(--a-info);color:var(--a-ink)}.aviso.error,.aviso.mal{background:var(--a-mal)}.aviso.veto,.aviso.casi{background:var(--a-veto)}.aviso.bien{background:var(--a-bien)}.aviso.error p:first-child{font-family:var(--mono);font-size:15px;overflow-wrap:anywhere}.aviso .pista{margin-top:4px}
+.tablas .chips,.tablas .cols{display:flex;flex-wrap:wrap;gap:6px}.tablas button{border:0;border-radius:6px;padding:9px 12px;min-height:44px;background:var(--chip);color:var(--chip-ink);font:500 15px/1.2 var(--mono)}.tablas button[aria-expanded=true]{background:var(--chip-act);color:var(--chip-acti)}
+.tablas .ficha{margin-top:10px}.tablas .cols button{background:none;box-shadow:inset 0 0 0 1.5px currentColor;color:inherit}.tablas small{font:500 13px var(--texto);margin-left:6px;opacity:.75}.tablas .ver{margin-top:8px}.tablas .ficha .scroll{margin-top:10px}
+dialog{border:0;border-radius:14px;padding:24px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--d-bg);color:var(--d-ink)}dialog::backdrop{background:#000a}dialog h2{font:400 26px/1.1 var(--titulo);margin-bottom:8px}dialog label{display:block;font-weight:700;margin:14px 0 4px}dialog input,dialog textarea{width:100%;border:2px solid currentColor;border-radius:8px;padding:10px 12px;background:#fff;color:#111;font-size:16px}dialog textarea{font:14px/1.5 var(--mono)}dialog .botones{margin-top:16px}
+.tablas .chips .vis{box-shadow:inset 0 0 0 2px currentColor;font-style:italic}.nota-v{font-weight:700;margin-bottom:8px}
+#sin-motor{display:none;padding:12px 16px;background:#b3132b;color:#fff;text-align:center}:root[data-motor=mal] #sin-motor{display:block}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.pri,.sec{border:0;border-radius:10px;min-height:48px;padding:10px 22px;font-weight:700}.pri{background:var(--oro);color:var(--ink)}.pri:hover:not(:disabled){background:#ffd24d}.sec{background:none;box-shadow:inset 0 0 0 2px currentColor}
+dialog .pri{background:var(--copa);color:#fff}dialog .pri:hover{background:#b3261e}
+.ancho{max-width:1240px;margin:0 auto;padding-inline:22px}
+</style></head><body>
+<a class="casa" href="index.html">← Todos los juegos</a>
+<p id="sin-motor">No se ha podido cargar el motor de base de datos. Recarga la página para intentarlo de nuevo.</p>
+<style>
+.marco{border-bottom:12px solid #7a3d1c;background:#93501f}
+.marco .ancho{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between;padding-block:14px;color:#fff}
+h1{font:400 clamp(28px,4vw,42px)/1.05 var(--titulo)}
+.bolsa{font-weight:700;font-size:18px;display:flex;gap:10px;align-items:center}
+.ficha-s{width:30px;height:30px;flex:none}
+.manos{display:flex;gap:7px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:thin}
+.manos button{flex:1 0 46px;min-height:46px;border:0;border-radius:8px;background:var(--tapete2);color:#fff;font:400 19px var(--titulo);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.manos button small{font:700 13px/1 var(--texto);letter-spacing:1px}.manos button.ok{background:var(--oro);color:var(--ink)}.manos button[aria-current=true]{box-shadow:0 0 0 3px #fff}.manos button:disabled{opacity:1;color:#86b4d3}
+</style>
+<header><div class="marco"><div class="ancho"><h1>El mazo de cláusulas 3</h1><p class="bolsa" role="status"><svg class="ficha-s" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#d7332a"/><circle cx="20" cy="20" r="16" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="8.400 8.400"/><circle cx="20" cy="20" r="11" fill="#fff"/></svg><span id="bolsa"></span></p></div></div>
+<div class="ancho"><nav class="manos" id="manos" aria-label="Manos"></nav></div></header>
+<style>
+.partida{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 34px;padding-block:20px 26px;align-items:start}
+.rival{display:grid;grid-template-columns:132px minmax(0,1fr);gap:20px;align-items:start;color:#fff}.rival .retrato{width:132px;border-radius:14px;border:6px solid var(--carta);display:block}.rival .nom{text-align:center;font:400 20px/1.2 var(--titulo);margin-top:6px}
+.bocadillo{position:relative;background:var(--carta);color:var(--ink);border-radius:16px;padding:16px 18px 18px}.bocadillo::before{content:"";position:absolute;left:-13px;top:44px;border:8px solid #0000;border-right-color:var(--carta);border-left-width:6px}
+.bocadillo h2{font:400 27px/1.1 var(--titulo);margin-bottom:7px}.bocadillo p{font-size:18px}.bocadillo .ses{font-size:15px;font-weight:700;color:#8a2a20;margin-bottom:2px}.bocadillo ul{margin:10px 0 0;padding-left:20px;font-size:16px}.bocadillo code{font:14px/1.5 var(--mono)}
+.mesa{margin-top:22px;border:3px solid #ffffff55;border-radius:18px;padding:12px 16px 16px;color:#fff;min-height:214px}
+.mesa .cab{display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:10px}.jugadas{display:flex;flex-wrap:wrap;gap:8px;min-height:140px;align-items:center}.jugadas p{opacity:.95;max-width:34ch;margin:auto}
+.carta{position:relative;width:96px;height:140px;border:0;padding:0;background:var(--carta);border-radius:9px;color:var(--p);box-shadow:0 2px 0 #0003,0 5px 10px #00152a77;flex:none;font:inherit;transition:transform .2s}
+.carta::before{content:"";position:absolute;inset:6px;border:2px solid var(--p);border-radius:5px}
+.carta .v{position:absolute;left:10px;top:8px;font:400 21px/1 var(--titulo);background:var(--carta);padding:0 3px 2px}.carta .v2{left:auto;top:auto;right:10px;bottom:8px;transform:rotate(180deg)}
+.carta .dib{position:absolute;left:12px;right:12px;top:30px;height:54px;display:flex;justify-content:center;align-items:center;gap:1px}.carta .dib svg{height:100%;max-height:50px;width:auto;flex:0 1 auto}.carta .dib.n2 svg{max-height:42px;max-width:34px}.carta .dib.n3 svg{max-height:34px;max-width:24px}
+.carta .dib.fig svg{max-height:56px;width:100%}.carta .t{position:absolute;left:9px;right:9px;top:83px;height:28px;display:grid;place-items:center;text-align:center;font:700 13.500px/1.05 var(--texto);color:var(--ink);letter-spacing:-.02em}
+.oros{--p:#b07f00}.copas{--p:var(--copa)}.espadas{--p:var(--espada)}.bastos{--p:var(--basto)}.comodin{--p:#7a3fb0}
+.jugadas .carta{animation:echa .3s ease-out}@keyframes echa{from{transform:translateY(120px) rotate(14deg);opacity:0}}
+.taller{display:grid;gap:14px;color:#fff}.taller .tablas .ficha{background:var(--tapete2);border-radius:10px;padding:12px}.taller .editor{box-shadow:0 2px 0 #0003}.taller .editor:focus-within{box-shadow:0 0 0 4px var(--foco)}
+.taller .sec{color:#fff}.aviso.bien b{font:400 21px/1.2 var(--titulo)}.aviso.bien .pri{background:var(--ink);color:#fff;margin-top:10px}
+@media(max-width:900px){.partida{grid-template-columns:minmax(0,1fr)}.rival{grid-template-columns:84px minmax(0,1fr);gap:16px}.rival .retrato{width:84px;border-width:4px}.mesa{min-height:0}}
+</style>
+<main class="ancho partida"><section aria-label="Mesa"><div class="rival" id="rival" aria-live="polite"></div>
+<div class="mesa"><div class="cab"><span>Sobre el tapete</span><span id="coste"></span></div><div class="jugadas" id="jugadas"></div></div></section>
+<section class="taller" aria-label="Tu consulta"><div id="tablas"></div><div id="ed"></div><div class="botones"><button class="pri" id="run" data-motor>Jugar la mano</button><button class="sec" id="pista"></button></div><div class="salida" id="salida" aria-live="polite"></div></section></main>
+<style>
+.mano{background:var(--tapete2);padding:20px 0 26px;color:#fff}.mano .cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;margin-bottom:14px}.mano h2{font:400 24px/1.1 var(--titulo)}
+.abanico{display:flex;gap:10px;overflow-x:auto;padding:10px 4px 14px;scrollbar-width:thin;scrollbar-color:#ffffff88 #0000}.abanico .carta:hover{transform:translateY(-8px)}.abanico .carta.puesta{opacity:.45}
+.dorso{width:96px;height:140px;flex:none;border-radius:9px;border:6px solid var(--carta);background:repeating-conic-gradient(#c8283c 0 25%,#a31b2d 0 50%) 0 0/16px 16px;display:grid;place-items:center;text-align:center}.dorso span{background:var(--carta);color:var(--ink);font:700 14px/1.15 var(--texto);padding:6px 7px;border-radius:5px}
+.pie{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:8px}.pie button{background:none;border:0;min-height:44px;text-decoration:underline;padding:0;color:#fff}
+#sobre{text-align:center;width:min(760px,calc(100vw - 24px));background:var(--tapete2);color:#fff}#sobre .abre{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:20px 0}#sobre .carta{animation:gira .5s backwards}@keyframes gira{from{transform:rotateY(90deg) scale(.8)}}#sobre .botones{justify-content:center}#sobre .pri{background:var(--oro);color:var(--ink)}
+</style>
+<footer class="mano"><div class="ancho"><div class="cab"><h2>Tu mano</h2><p>Pulsa una carta para añadirla a la consulta. SELECT, FROM y los alias son gratis.</p></div><div class="abanico" id="abanico"></div>
+<div class="pie"><button id="reglas">Cómo se juega</button><button id="inf">Documento para Aules</button><button id="cero">Empezar de cero</button></div></div></footer>
+<footer class="cred">Creado por <a href="https://aitor-medrano.github.io/">Aitor Medrano</a> y Claude. Licencia <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a></footer>
+<script>
+const UT=8; // unidad del juego: 6, 7 u 8
+/* ===== Motor: BD empresa en SQLite, con sintaxis y comportamiento de MariaDB ===== */
+const DATOS={
+ centro:{c:['CodCen','CodEmpDir','NomCen','DirCen','PobCen'],f:[
+  ['DIGE',1,'Dirección General','Av. Constitución 88','Murcia'],['FAZS',6,'Fábrica Zona Sur','Pol. Ind. Gral. Bastarreche','Cartagena'],['OFZS',5,'Oficinas Zona Sur','Pl. España 14','Cartagena']],
+  x:[['ALCZ',11,'Almacén Costa Azul','C/ del Mar 3','Elche'],['VACI',12,'Nave Vacía','C/ Olvido 7','Murcia']]},
+ departamento:{c:['CodDep','CodEmpDir','CodDepDep','CodCen','NomDep','PreAnu','TiDir'],f:[
+  ['ADMZS',5,null,'OFZS','Administración Zona Sur',14000000,'P'],['DIRGE',1,null,'DIGE','Dirección General',26000000,'P'],['IN&DI',2,'DIRGE','DIGE','Investigación y Diseño',25000000,'P'],['JEFZS',6,null,'FAZS','Jefatura Fábrica Zona Sur',6200000,'F'],['PROZS',9,'JEFZS','FAZS','Producción Zona Sur',108000000,'P'],['VENZS',3,'ADMZS','OFZS','Ventas Zona Sur',13500000,'F']],
+  x:[['ALMAC',11,'PROZS','ALCZ','Almacén',21000000,'F'],['ARCHI',12,null,'DIGE','Archivo Histórico',10000000,'P'],['LOGIS',13,'ADMZS','OFZS','Logística',9000000,'P']]},
+ empleado:{c:['CodEmp','CodDep','ExTelEmp','FecInEmp','FecNaEmp','NifEmp','NomEmp','NumHi','SalEmp'],f:[
+  [1,'DIRGE','1111','1972-07-01','1961-08-07','21451451V','Saladino Mandamás, Augusto',1,7200000],[2,'IN&DI','2233','1991-06-14','1970-06-08','21231347K','Manrique Bacterio, Luisa',0,4500000],[3,'VENZS','2133','1984-06-08','1965-12-07','23823930D','Monforte Cid, Roldán',1,5200000],[4,'VENZS','3838','1990-08-09','1975-02-21','38293923L','Topaz Illán, Carlos',0,3200000],[5,'ADMZS','1239','1976-08-07','1958-03-08','38223923T','Alada Veraz, Juana',1,6200000],[6,'JEFZS','23838','1991-08-01','1969-06-03','26454122D','Gozque Altanero, Cándido',1,5000000],[7,'PROZS',null,'1994-06-30','1975-08-07','47123132D','Forzado López, Galeote',0,1600000],[8,'PROZS',null,'1994-08-15','1976-06-15','32132154H','Mascullas Alto, Eloísa',1,1600000],[9,'PROZS','12124','1982-06-10','1968-07-19','11312121D','Mando Correa, Rosa',2,3100000],[10,'PROZS',null,'1993-11-02','1975-01-07','32939393D','Mosc Amuerta, Mario',0,1300000]],
+  x:[[11,'ALMAC','9938','2001-06-03','1980-04-02','55511122D','Manzano Ruiz, Lope',1,5000000],[12,'DIRGE',null,'2000-12-01','1970-01-01','55522233V','Manga Ancha, Iris',3,900000],[13,'LOGIS','7777','1999-03-04','1971-02-03','55533344K','Mando Real, Olga',1,1300000],[14,'ARCHI','4038','1998-05-06','1972-03-04','55544455T','Ocaña Sur, Nilo',0,1300000]]},
+ habilidad:{c:['CodHab','DesHab'],f:[['FONTA','Fontanería'],['GEREN','Gerencia'],['GESCO','Gestión Contable'],['INFOR','INFORMATICA'],['MARKE','Marketing'],['MECAN','Mecanografía'],['RELPU','Relaciones Públicas'],['TELEF','Telefonista']],x:[['COCIN','Cocina']]},
+ habemp:{c:['CodHab','CodEmp','NivHab'],f:[['GEREN',1,10],['RELPU',1,9],['MARKE',3,9],['GESCO',5,9],['RELPU',5,8],['FONTA',8,7]],x:[['INFOR',11,9],['TELEF',13,3],['RELPU',14,6]]},
+ hijo:{c:['CodEmp','NumHij','FecNaHi','NomHi'],f:[[1,1,'1989-06-07','Saladino Oropel, Flavia'],[3,1,'1990-09-12','Monforte Lemos, Jesús'],[5,1,'1982-03-06','Pastora Alada, Mateo'],[8,1,'1994-03-14','Fuerte Mascullas, Anacleto'],[9,1,'1988-02-28','León Mando, Elvira'],[9,2,'1990-07-18','León Mando, Plácido']],
+  x:[[12,1,'1995-01-02','Gil Manga, Alba'],[12,2,'1997-03-04','Gil Manga, Bruno'],[12,3,'2001-05-06','Gil Manga, Mando'],[13,1,'2003-07-08','Sanz Mando, Noa']]}};
+const TIPOS={CodEmp:'int',CodEmpDir:'int',NumHi:'int',NumHij:'int',NivHab:'int',SalEmp:'real',PreAnu:'real'};
+const REF={'centro.CodEmpDir':'empleado','departamento.CodEmpDir':'empleado','departamento.CodDepDep':'departamento','departamento.CodCen':'centro','empleado.CodDep':'departamento','habemp.CodHab':'habilidad','habemp.CodEmp':'empleado','hijo.CodEmp':'empleado'};
+const PK={centro:['CodCen'],departamento:['CodDep'],empleado:['CodEmp'],habilidad:['CodHab'],habemp:['CodEmp','CodHab'],hijo:['CodEmp','NumHij']};
+const COLS=new Set(Object.values(DATOS).flatMap(t=>t.c.map(c=>c.toLowerCase())));
+const llano=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const VALORES=new Map();for(const t of Object.values(DATOS))for(const r of [...t.f,...t.x])for(const v of r)if(typeof v==='string')VALORES.set(llano(v),v);
+
+/* Herramientas de la UT6 y sesión en la que aparecen según la programación de aula */
+let HERR={
+ DISTINCT:{n:'DISTINCT',s:2},CASE:{n:'CASE',s:2},
+ AGREG:{n:'funciones agregadas',s:3},TEXTO:{n:'funciones de cadena',s:3},NULOS:{n:'IF, IFNULL y COALESCE',s:3},NUMER:{n:'funciones numéricas',s:3},
+ FECHA:{n:'funciones de fecha',s:4},ORDER:{n:'ORDER BY',s:4},LIMIT:{n:'LIMIT',s:4},TIES:{n:'WITH TIES',s:4},
+ WHERE:{n:'WHERE',s:5},BETWEEN:{n:'BETWEEN',s:5},IN:{n:'IN',s:5},LIKE:{n:'LIKE',s:5},ISNULL:{n:'IS NULL',s:5},LOGIC:{n:'AND, OR y NOT',s:5},
+ JOIN:{n:'JOIN',s:7},UNION:{n:'UNION',s:7},INTERSECT:{n:'INTERSECT',s:7},EXCEPT:{n:'EXCEPT',s:7},
+ EXT:{n:'LEFT y RIGHT JOIN',s:8}};
+if(UT>=7){for(const h in HERR)HERR[h].s=0;HERR.AGREG.s=1;Object.assign(HERR,{GROUP:{n:'GROUP BY',s:2},ROLLUP:{n:'WITH ROLLUP',s:2},HAVING:{n:'HAVING',s:4},VENTANA:{n:'OVER',s:6},RANKING:{n:'las funciones de clasificación',s:6},DESPL:{n:'LAG, LEAD y las funciones de valor',s:6},VISTA:{n:'las vistas',s:7}})}
+if(UT===8){for(const h in HERR)HERR[h].s=0;Object.assign(HERR,{ESCALAR:{n:'las subconsultas escalares',s:1},SUBIN:{n:'IN con una subconsulta',s:2},ANYALL:{n:'ANY y ALL',s:3},EXISTS:{n:'EXISTS',s:3},DERIV:{n:'las tablas derivadas',s:4},CTE:{n:'WITH',s:4}})}
+const hasta=s=>new Set(Object.keys(HERR).filter(h=>HERR[h].s<=s));
+const F=s=>new Set(s.split(' '));
+const FUN={AGREG:F('COUNT SUM AVG MIN MAX'),
+ TEXTO:F('CONCAT CONCAT_WS UPPER UCASE LOWER LCASE LEFT RIGHT TRIM LTRIM RTRIM SUBSTRING SUBSTR MID LOCATE INSTR REPLACE REVERSE CHAR_LENGTH CHARACTER_LENGTH LENGTH LPAD RPAD REPEAT SUBSTRING_INDEX'),
+ NUMER:F('ABS SQRT POW POWER RAND ROUND FLOOR CEIL CEILING TRUNCATE MOD FORMAT GREATEST LEAST SIGN'),NULOS:F('IFNULL COALESCE IF NULLIF NVL'),
+ FECHA:F('NOW CURDATE CURRENT_DATE CURRENT_TIMESTAMP SYSDATE DATEDIFF TIMESTAMPDIFF DATE_ADD DATE_SUB YEAR MONTH DAY DAYOFMONTH DAYOFWEEK DAYOFYEAR WEEKDAY WEEK QUARTER DAYNAME MONTHNAME DATE_FORMAT LAST_DAY EXTRACT DATE HOUR MINUTE SECOND')};
+if(UT>=7){FUN.RANKING=F('ROW_NUMBER RANK DENSE_RANK NTILE PERCENT_RANK CUME_DIST');FUN.DESPL=F('LAG LEAD FIRST_VALUE LAST_VALUE NTH_VALUE')}
+const CLAVES=F('SELECT DISTINCT FROM WHERE AND OR NOT XOR IN IS NULL LIKE REGEXP RLIKE BETWEEN AS ON USING JOIN INNER LEFT RIGHT OUTER CROSS NATURAL ORDER GROUP BY HAVING LIMIT OFFSET ASC DESC UNION ALL INTERSECT EXCEPT CASE WHEN THEN ELSE END FETCH FIRST NEXT ROW ROWS ONLY WITH TIES INTERVAL DIV MOD TRUE FALSE CAST WINDOW ANY SOME EXISTS OVER PARTITION ROLLUP'+(UT===8?' RECURSIVE':'')+(UT>=7?' CREATE REPLACE VIEW ALTER DROP IF ROWS PRECEDING FOLLOWING UNBOUNDED CURRENT':''));
+const UNID=F('YEAR QUARTER MONTH WEEK DAY HOUR MINUTE SECOND');
+
+class ErrorSQL extends Error{constructor(tipo,msg,pista){super(msg);this.tipo=tipo;this.pista=pista}}
+const sintaxis=(cerca,pista)=>new ErrorSQL('sql',`ERROR 1064 (42000): You have an error in your SQL syntax near '${cerca}'`,pista);
+
+const RX=/\s+|--(?=\s|$)[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|\\[\s\S]|[^'\\])*'|"(?:""|\\[\s\S]|[^"\\])*"|`[^`]*`|\d+(?:\.\d+)?|\.\d+|@?[A-Za-z_À-ÿ$][\wÀ-ÿ$]*|<=>|<>|!=|<=|>=|\|\||&&|:=|[\s\S]/g;
+function trocear(sql){let pos=0;
+ return (sql.match(RX)||[]).map(v=>{const c=v[0],i=pos;pos+=v.length;
+  const t=/\s/.test(c)||/^(--|#|\/\*)/.test(v)?'ws':(c==="'"||c==='"')&&v.length>1?'str':c==='`'&&v.length>1?'bt':/[\d]/.test(c)||/^\.\d/.test(v)?'num':/[@A-Za-z_À-ÿ$]/.test(c)?'id':'op';
+  return {t,v,u:t==='id'?v.toUpperCase():v,i,f:pos}});
+}
+const sinComillas=v=>{const q=v[0];return v.slice(1,-1).split(q+q).join(q).replace(/\\([\s\S])/g,(m,c)=>c==='%'||c==='_'?m:c==='n'?'\n':c)};
+const lit=s=>"'"+s.replace(/'/g,"''")+"'";
+
+/* Analiza la consulta: qué herramientas usa y si se sale de lo permitido */
+function analizar(sql,permitidas){
+ let k=trocear(sql).filter(x=>x.t!=='ws');
+ while(k.length&&k[k.length-1].v===';')k.pop();
+ if(!k.length)throw new ErrorSQL('vacio','Escribe primero una consulta.');
+ if(k.some(x=>x.v===';'))throw new ErrorSQL('juego','Ejecuta las consultas de una en una.');
+ const p=k.find(x=>x.v!=='(');
+ if(!p||!(p.u==='SELECT'||(UT===8&&p.u==='WITH'))){
+  const u=p?p.u:'';
+  if(/^(INSERT|UPDATE|DELETE|REPLACE|TRUNCATE|DROP|ALTER)$/.test(u))throw new ErrorSQL('juego','Aquí solo se consulta: los datos no se tocan.','Empieza la sentencia por SELECT.');
+  if(u==='CREATE')throw new ErrorSQL('ut','Crear vistas es de la UT7. De momento, trabaja con SELECT.');
+  if(u==='WITH')throw new ErrorSQL('ut','Las CTE (WITH) son de la UT8. Este reto sale con lo visto hasta la UT'+UT+'.');
+  if(/^(DESC|DESCRIBE|SHOW|EXPLAIN|USE)$/.test(u))throw new ErrorSQL('juego','Para ver la estructura usa el panel de tablas.','Aquí solo se ejecutan consultas SELECT.');
+  throw sintaxis(k.slice(0,3).map(x=>x.v).join(' '),'La consulta debe empezar por SELECT.');
+ }
+ const usa=new Set();let prof=0,entre=[],over=[];
+ const sig=(i,n=1)=>k[i+n]?.u, ant=(i,n=1)=>k[i-n]?.u;
+ for(let i=0;i<k.length;i++){const x=k[i];
+  if(x.v==='(')prof++;if(x.v===')'){prof--;entre=entre.filter(e=>e<=prof);over=over.filter(e=>e<prof)}
+  if(x.t==='op'){if(x.v==='||'||x.v==='&&')usa.add('LOGIC');if(x.v===':=')throw new ErrorSQL('juego','Las variables (@var:=) no están disponibles aquí.','Repite la expresión: es la opción segura que recomiendan los apuntes.');continue}
+  if(x.t!=='id'||ant(i)==='.')continue;
+  if(x.v[0]==='@')throw new ErrorSQL('juego','Las variables (@var) no están disponibles aquí.','Repite la expresión completa.');
+  const u=x.u,ab=sig(i)==='(';
+  if(UT>=7){if(u==='GROUP')usa.add('GROUP');if(u==='HAVING')usa.add('HAVING');if(u==='ROLLUP')usa.add('ROLLUP');if(u==='OVER'){usa.add('VENTANA');if(ab)over.push(prof)}if(VISTAS.has(x.v.toLowerCase())&&/^(FROM|JOIN|,)$/.test(ant(i)))usa.add('VISTA');if(u==='GROUP_CONCAT')throw new ErrorSQL('juego','GROUP_CONCAT no entra en esta unidad.')}
+  else{if(u==='GROUP')throw new ErrorSQL('ut','GROUP BY es de la UT7. Este reto sale con lo visto en la UT6.');
+  if(u==='HAVING')throw new ErrorSQL('ut','HAVING es de la UT7. En la UT6 se filtra con WHERE.');
+  if(u==='OVER')throw new ErrorSQL('ut','Las funciones ventana son de la UT7.');
+  if(u==='GROUP_CONCAT')throw new ErrorSQL('ut','GROUP_CONCAT agrupa filas, y eso llega en la UT7.')}
+  if(UT<8&&(u==='EXISTS'||((u==='ANY'||u==='ALL'||u==='SOME')&&!/^(UNION|INTERSECT|EXCEPT)$/.test(ant(i))))&&ab)throw new ErrorSQL('ut',`${u} trabaja con subconsultas, que son de la UT8.`);
+  if(UT===8&&u==='WITH'&&sig(i)!=='ROLLUP')usa.add('CTE');
+  if(UT===8&&(u==='SELECT'||u==='WITH')&&ant(i)==='('){const c=claseSub(k,i-1);if(c)usa.add({escalar:'ESCALAR',in:'SUBIN',anyall:'ANYALL',exists:'EXISTS',tabla:'DERIV',cte:'CTE'}[c])}
+  if(UT<8&&u==='SELECT'&&i>0){let a=i-1;while(a>=0&&k[a].v==='(')a--;
+   if(a>=0&&!/^(UNION|INTERSECT|EXCEPT|ALL|DISTINCT)$/.test(k[a].u))throw new ErrorSQL('ut','Las subconsultas son de la UT8. Este reto sale sin anidar SELECT.')}
+  if(u==='FULL'&&/^(JOIN|OUTER)$/.test(sig(i)))throw new ErrorSQL('sql',"ERROR 1064 (42000): You have an error in your SQL syntax near 'FULL'",'MariaDB no tiene FULL OUTER JOIN. Se simula uniendo un LEFT y un RIGHT JOIN.');
+  if(over.length&&/^(ORDER|BETWEEN|AND)$/.test(u))continue;
+  if(ab)for(const g in FUN)if(FUN[g].has(u))usa.add(g);
+  if((u==='CURRENT_DATE'||u==='CURRENT_TIMESTAMP')&&!ab)usa.add('FECHA');
+  if(u==='DISTINCT'&&!/^(UNION|INTERSECT|EXCEPT)$/.test(ant(i)))usa.add('DISTINCT');
+  if(u==='IN'&&!(UT===8&&ab&&/^(SELECT|WITH)$/.test(sig(i,2))))usa.add('IN');
+  if(u==='CASE'||u==='WHERE'||u==='UNION'||u==='INTERSECT'||u==='EXCEPT'||u==='LIMIT')usa.add(u);
+  if(u==='LIKE'||u==='REGEXP'||u==='RLIKE')usa.add('LIKE');
+  if(u==='ORDER')usa.add('ORDER');if(u==='FETCH')usa.add('TIES');
+  if(u==='IS')usa.add('ISNULL');if(u==='BETWEEN'){usa.add('BETWEEN');entre.push(prof)}
+  if(u==='AND'){if(entre.length&&entre[entre.length-1]===prof)entre.pop();else usa.add('LOGIC')}
+  if(u==='OR'||u==='XOR'||(u==='NOT'&&!/^(EXISTS|IN|LIKE|BETWEEN|NULL|REGEXP|RLIKE)$/.test(sig(i))))usa.add('LOGIC');
+  if((u==='LEFT'||u==='RIGHT')&&/^(JOIN|OUTER)$/.test(sig(i)))usa.add('EXT');
+  if(u==='JOIN'&&!/^(LEFT|RIGHT|OUTER)$/.test(ant(i)))usa.add('JOIN');
+ }
+ // comas en el FROM = producto cartesiano
+ let d=0,enFrom=-1;for(const x of k){if(x.v==='(')d++;if(x.v===')'){d--;if(d<enFrom)enFrom=-1}
+  if(x.u==='FROM')enFrom=d;else if(x.t==='id'&&/^(WHERE|GROUP|HAVING|ORDER|LIMIT|UNION|INTERSECT|EXCEPT|FETCH)$/.test(x.u)&&d===enFrom)enFrom=-1;
+  else if(x.v===','&&enFrom===d)usa.add('JOIN')}
+ if(permitidas)for(const h of usa)if(!permitidas.has(h))throw new ErrorSQL('sesion',`Aún no tienes ${HERR[h].n}: se trabaja en la sesión ${HERR[h].s} de la unidad.`,'Este reto sale con las herramientas que ya tienes.');
+ if(UT===8)comprobarBloques(k,usa);else comprobarSelect(k,usa);
+ return {k,usa,texto:sql};
+}
+/* Cosas que SQLite aceptaría y MariaDB no (o que darían un resultado engañoso) */
+function comprobarSelect(k,usa,ajenas=new Set()){
+ let ini=-1;
+ for(let i=0;i<=k.length;i++){const u=k[i]?.u;
+  if(i===k.length||/^(UNION|INTERSECT|EXCEPT)$/.test(u)){if(ini>=0)uno(k.slice(ini,i));ini=-1}
+  else if(u==='SELECT'&&ini<0)ini=i}
+ function uno(s){
+  let d=0,f=s.findIndex((x,i)=>{if(x.v==='(')d++;if(x.v===')')d--;return d<=0&&x.u==='FROM'});if(f<0)f=s.length;
+  const pr=s.slice(1,f),alias=new Set();let suelta=null,agreg=false,pila=[];
+  pr.forEach((x,i)=>{const a=pr[i-1],n=pr[i+1];
+   if(x.v==='('){const z=a&&FUN.AGREG.has(a.u)&&a.t==='id';if(z&&esVentana(pr,i))pila.ventana=true;pila.push(z);return}
+   if(x.v===')'){pila.pop();if(!pila.length)pila.ventana=false;return}
+   const fuera=!pila.length;
+   if(x.t==='id'&&n?.v==='('&&FUN.AGREG.has(x.u)){agreg=true;if(pila.includes(true)&&!pila.ventana)throw new ErrorSQL('sql','ERROR 1111 (HY000): Invalid use of group function','Las funciones agregadas no se pueden anidar.')}
+   if(a?.u==='AS'&&fuera){alias.add(x.t==='id'?x.v.toLowerCase():sinComillas(x.v).toLowerCase());return}
+   if(fuera&&a&&(x.t==='id'||x.t==='str'||x.t==='bt')&&!(x.t==='id'&&CLAVES.has(x.u))&&a.v!==','&&a.v!=='.'&&a.u!=='DISTINCT'&&(a.t!=='op'||a.v===')')&&(a.t!=='id'||!CLAVES.has(a.u)||a.u==='END')&&(!n||n.v===',')){alias.add(x.t==='id'?x.v.toLowerCase():sinComillas(x.v).toLowerCase());return}
+   if(x.t==='id'&&!pila.includes(true)&&n?.v!=='('&&n?.v!=='.'&&COLS.has(x.v.toLowerCase()))suelta=suelta||x.v});
+  if(UT>=7)comprobarGrupos(s,pr,f);
+  else if(agreg&&suelta)throw new ErrorSQL('ut',`Mezclas ${suelta} con una función agregada. Sin GROUP BY (UT7), MariaDB devolvería una fila con un ${suelta} cualquiera.`,'Deja solo los cálculos agregados, o busca la fila ordenando y limitando.');
+  d=0;let zona=null;
+  for(let i=f;i<s.length;i++){const x=s[i];if(x.t!=='id')continue;
+   if(x.u==='WHERE')zona='WHERE';else if(x.u==='ON')zona='ON';else if(/^(JOIN|LEFT|RIGHT|INNER|CROSS|NATURAL)$/.test(x.u)&&s[i+1]?.v!=='(')zona=null;else if(/^(GROUP|HAVING|ORDER|LIMIT|FETCH)$/.test(x.u))zona=null;
+   if(zona&&s[i+1]?.v==='('&&FUN.AGREG.has(x.u))throw new ErrorSQL('sql','ERROR 1111 (HY000): Invalid use of group function',`El ${zona} se evalúa fila a fila, antes de calcular ${x.u}.`+(UT>=7?' Para filtrar por un cálculo está HAVING.':''));
+   if(zona&&s[i-1]?.v!=='.'&&s[i+1]?.v!=='('&&s[i+1]?.v!=='.'&&alias.has(x.v.toLowerCase())&&!COLS.has(x.v.toLowerCase())&&!ajenas.has(x.v.toLowerCase()))throw new ErrorSQL('sql',`ERROR 1054 (42S22): Unknown column '${x.v}' in '${zona}'`,'Un alias del SELECT no se puede usar en el WHERE: se evalúa antes que la proyección. Repite la expresión.')}
+ }
+}
+const finParen=(k,i)=>{let d=0;for(let j=i;j<k.length;j++){if(k[j].v==='(')d++;if(k[j].v===')'&&!--d)return j}return k.length-1};
+const esVentana=(k,i)=>k[finParen(k,i)+1]?.u==='OVER'; // i: paréntesis que abre la función
+const partir=k=>{const r=[[]];let d=0;for(const x of k){if(x.v==='(')d++;if(x.v===')')d--;if(!d&&x.v===',')r.push([]);else r[r.length-1].push(x)}return r.filter(x=>x.length)};
+const norma=k=>k.map(x=>x.t==='id'?x.v.toLowerCase():x.v).join(' ');
+/* Posición de cada cláusula del SELECT, sin entrar en paréntesis */
+function clausulas(s){const p={};let d=0;s.forEach((x,i)=>{if(x.v==='(')d++;if(x.v===')')d--;if(!d&&x.t==='id'&&/^(FROM|WHERE|GROUP|HAVING|ORDER|LIMIT|FETCH)$/.test(x.u)&&p[x.u]==null)p[x.u]=i;if(!d&&x.u==='ROLLUP'&&s[i-1]?.u==='WITH')p.ROLLUP=i-1});return p}
+const tramo=(s,p,c,salta)=>{if(p[c]==null)return[];const fin=Math.min(s.length,...Object.entries(p).filter(([q,v])=>q!==c&&v>p[c]).map(e=>e[1]));return s.slice(p[c]+salta,fin)};
+/* Un elemento del SELECT: expresión y alias */
+function elemento(t){let j=-1,d=0;t.forEach((x,i)=>{if(x.v==='(')d++;if(x.v===')')d--;if(!d&&x.u==='AS'&&x.t==='id')j=i});const lim=x=>(x.t==='str'||x.t==='bt'?x.v.slice(1,-1):x.v).toLowerCase();
+ if(j>0)return {e:t.slice(0,j),n:t[j+1]?lim(t[j+1]):null};const u=t[t.length-1],a=t[t.length-2];
+ if(a&&a.v!=='.'&&(a.t!=='op'||a.v===')')&&(u.t==='str'||u.t==='bt'||(u.t==='id'&&!CLAVES.has(u.u)))&&!(a.t==='id'&&CLAVES.has(a.u)&&a.u!=='END'))return {e:t.slice(0,-1),n:lim(u)};return {e:t,n:null}}
+/* Columnas que no están dentro de una función agregada ni de una ventana */
+function sueltas(k){const r=[];for(let i=0;i<k.length;i++){const x=k[i];if(x.t!=='id')continue;if(k[i+1]?.v==='('&&(FUN.AGREG.has(x.u)||x.u==='OVER'||esVentana(k,i+1))){i=finParen(k,i+1);continue}
+  if(k[i+1]?.v==='('||k[i+1]?.v==='.')continue;if(COLS.has(x.v.toLowerCase()))r.push(x.v)}return r}
+const tieneAgreg=k=>k.some((x,i)=>x.t==='id'&&k[i+1]?.v==='('&&FUN.AGREG.has(x.u)&&!esVentana(k,i+1)),tieneVentana=k=>k.some(x=>x.u==='OVER');
+function comprobarGrupos(s,pr,f){
+ const p=clausulas(s),it=partir(pr[0]?.u==='DISTINCT'?pr.slice(1):pr).map(elemento),gr=p.GROUP==null?null:partir(tramo(s,p,'GROUP',2)),hv=tramo(s,p,'HAVING',1);
+ for(const c of ['WHERE','HAVING'])if(tieneVentana(tramo(s,p,c,1)))throw new ErrorSQL('sql','ERROR 4015 (HY000): Window function is allowed only in SELECT list and ORDER BY clause',`El ${c} se evalúa antes que las funciones ventana.`);
+ if(p.HAVING!=null&&p.GROUP!=null&&p.HAVING<p.GROUP)throw sintaxis('GROUP BY','HAVING filtra los grupos, así que va detrás de GROUP BY.');
+ if(p.HAVING!=null&&!gr&&!tieneAgreg(hv)&&!it.some(x=>tieneAgreg(x.e)))throw new ErrorSQL('ut','HAVING filtra grupos, y aquí no hay ninguno.','Para filtrar filas usa WHERE.');
+ if(!gr){const a=it.some(x=>tieneAgreg(x.e))||(UT===8&&tieneAgreg(hv)),b=it.filter(x=>!tieneVentana(x.e)).flatMap(x=>sueltas(x.e))[0];
+  if(a&&b)throw new ErrorSQL('ut',`Mezclas ${b} con una función agregada y no agrupas. MariaDB devolvería una sola fila con un ${b} cualquiera.`,`Si quieres un resultado por cada ${b}, falta GROUP BY.`)}
+ else{const ok=new Set(),tx=new Set();for(const g of gr){if(g.length===1&&g[0].t==='num'){const e=it[g[0].v-1];if(e)tx.add(norma(e.e));continue}
+   const e=g.length===1&&it.find(x=>x.n===g[0].v.toLowerCase()&&!COLS.has(x.n));if(e)tx.add(norma(e.e));tx.add(norma(g));if(g.length===1||(g.length===3&&g[1].v==='.'))ok.add(g[g.length-1].v.toLowerCase())}
+  for(const x of it){if(tieneVentana(x.e)||tx.has(norma(x.e)))continue;
+   if(x.e[x.e.length-1]?.v==='*'&&!tieneAgreg(x.e)&&x.e.length<4)throw new ErrorSQL('ut','Con GROUP BY no tiene sentido pedir *: cada fila del resultado es un grupo.','Muestra las columnas por las que agrupas y los cálculos.');
+   const b=sueltas(x.e).find(c=>!ok.has(c.toLowerCase()));if(b&&![...tx].some(t=>norma(x.e).includes(t)&&!sueltas(x.e).some(c=>!t.split(' ').includes(c.toLowerCase())&&!ok.has(c.toLowerCase()))))throw new ErrorSQL('ut',`${b} está en el SELECT, pero no en el GROUP BY. MariaDB no avisa y muestra un ${b} cualquiera del grupo.`,'Todas las columnas del SELECT que no van dentro de una función agregada deben estar en el GROUP BY.')}}
+ if(p.HAVING!=null){const g=new Set((gr||[]).flatMap(sueltas).map(c=>c.toLowerCase())),sel=new Set(it.flatMap(x=>[x.n,...sueltas(x.e).map(c=>c.toLowerCase())]));const b=sueltas(hv).find(c=>!g.has(c.toLowerCase())&&!sel.has(c.toLowerCase()));if(b)throw new ErrorSQL('sql',`ERROR 1054 (42S22): Unknown column '${b}' in 'HAVING'`,'HAVING solo ve los grupos. Si la condición es sobre cada fila, va en el WHERE.')}
+ if(p.ROLLUP!=null){if(p.ORDER!=null)throw new ErrorSQL('sql','ERROR 1221 (HY000): Incorrect usage of CUBE/ROLLUP and ORDER BY','WITH ROLLUP ya devuelve los grupos ordenados y no admite ORDER BY.');if(it.some(x=>tieneVentana(x.e))||p.FETCH!=null||pr[0]?.u==='DISTINCT')throw new ErrorSQL('juego','Aquí WITH ROLLUP no se puede combinar con ventanas, DISTINCT ni FETCH.')}
+}
+/* ---- Subconsultas (UT8) ---- */
+/* Papel de la subconsulta que se abre en el paréntesis i. null si solo agrupa una operación de conjuntos */
+function claseSub(k,i){const a=k[i-1],u=a?.u;if(!a||/^(UNION|INTERSECT|EXCEPT)$/.test(u)||(u==='ALL'&&k[i-2]?.u==='UNION')||(u==='DISTINCT'&&k[i-2]?.u==='UNION'))return null;
+ if(a.v==='('&&/^(FROM|JOIN)$/.test(k[i-2]?.u))return 'tabla';if(u==='IN')return 'in';if(u==='EXISTS')return 'exists';if(/^(ANY|ALL|SOME)$/.test(u))return 'anyall';if(/^(FROM|JOIN)$/.test(u))return 'tabla';
+ if(u==='AS'){let j=i-2;if(k[j]?.v===')'){let d=0;for(;j>=0;j--){if(k[j].v===')')d++;if(k[j].v==='('&&!--d){j--;break}}}if(/^(WITH|RECURSIVE|,)$/.test(k[j-1]?.u))return 'cte'}
+ if(a.v===','){let d=0;for(let j=i-1;j>=0;j--){if(k[j].v===')')d++;else if(k[j].v==='('){if(!d)break;d--}else if(!d&&k[j].t==='id'){if(/^(FROM|JOIN)$/.test(k[j].u))return 'tabla';if(/^(SELECT|WHERE|ON|BY|HAVING|SET)$/.test(k[j].u))break}}}
+ return 'escalar'}
+const abreSub=(k,i)=>k[i].v==='('&&k[i].t==='op'&&/^(SELECT|WITH)$/.test(k[i+1]?.u)&&claseSub(k,i);
+/* Posición del SELECT principal, saltando las CTE */
+const principal=k=>{if(k[0]?.u!=='WITH')return 0;let d=0;for(let i=0;i<k.length;i++){if(k[i].v==='(')d++;if(k[i].v===')')d--;if(!d&&k[i].u==='SELECT')return i}return 0};
+/* Comprueba cada SELECT por separado, con sus subconsultas tapadas */
+function comprobarBloques(k,usa){
+ if(k[0].u==='WITH'&&!k.some((x,i)=>x.u==='SELECT'&&i===principal(k)&&i>0))throw sintaxis('','Después de definir las CTE falta la consulta principal.');
+ let d0=0;for(let i=1;i<k.length;i++){if(k[i].v==='(')d0++;if(k[i].v===')')d0--;if(!d0&&k[i].u==='WITH'&&!/^(ROLLUP|TIES)$/.test(k[i+1]?.u))throw sintaxis('with','WITH se escribe una sola vez. Las demás CTE se separan con comas: WITH a AS (…), b AS (…).')}
+ const ajenas=new Set(),otras=new Set();k.forEach((x,i)=>{if(x.t==='id'&&!CLAVES.has(x.u)&&k[i-1]&&(k[i-1].u==='AS'||k[i-1].v===')'||(k[i-1].t==='id'&&!CLAVES.has(k[i-1].u))))otras.add(x.v.toLowerCase())});
+ const rec=(q,nivel)=>{const m=[],subs=[];for(let i=0;i<q.length;i++){const c=abreSub(q,i);if(c){const z=finParen(q,i),dentro=q.slice(i+1,z);
+    if(z===q.length-1&&q[z].v!==')')throw sintaxis('','Falta cerrar el paréntesis de la subconsulta.');
+    if(c==='tabla'&&!(q[z+1]&&(q[z+1].u==='AS'||((q[z+1].t==='id'||q[z+1].t==='bt')&&!CLAVES.has(q[z+1].u)))))throw sintaxis(q[z+1]?.v||'','Toda tabla derivada necesita un alias: FROM (SELECT …) AS nombre.');
+    const p=principal(dentro),cl=clausulas(dentro.slice(p));if(/^(in|anyall)$/.test(c)&&cl.LIMIT!=null)throw new ErrorSQL('sql',"ERROR 1235 (42000): This version of MariaDB doesn't yet support 'LIMIT & IN/ALL/ANY/SOME subquery'",'Mete la subconsulta con LIMIT en una tabla derivada o en una CTE y únete a ella.');
+    if(dentro.some(x=>x.u==='ROLLUP'))throw new ErrorSQL('juego','Aquí WITH ROLLUP no se puede usar dentro de una subconsulta.');if(cl.FETCH!=null)throw new ErrorSQL('juego','Aquí FETCH solo se puede usar en la consulta principal.');
+    if(/^(in|anyall|escalar)$/.test(c)&&cl.FROM!=null){const it=partir(dentro.slice(p+1,p+cl.FROM));if((it.length>1||it[0]?.[0]?.v==='*')&&!(c==='in'&&q[i-2]?.v===')')&&!(c==='in'&&q[i-2]?.u==='NOT'&&q[i-3]?.v===')'))throw new ErrorSQL('sql','ERROR 1241 (21000): Operand should contain 1 column(s)','Esta subconsulta tiene que devolver una sola columna.')}
+    subs.push(dentro);m.push({t:'sub',v:'(sub)',u:'(SUB)',i:q[i].i,f:q[z].f});i=z}else m.push(q[i])}
+   if(nivel===0&&q[0].u==='WITH'&&q.some(x=>x.u==='ROLLUP'))throw new ErrorSQL('juego','Aquí WITH ROLLUP no se puede combinar con CTE.');
+   comprobarSelect(m.slice(principal(m)),usa,nivel||subs.length?otras:ajenas);subs.forEach(x=>rec(x,nivel+1))};rec(k,0)}
+/* Traduce las subconsultas: las escalares fallan si devuelven más de una fila, y ANY y ALL no existen en SQLite */
+function traducirSubs(k){const H=v=>({t:'hecho',v,u:'',i:0,f:0}),O=v=>({t:'op',v,u:v}),r=[];
+ for(let i=0;i<k.length;i++){const c=abreSub(k,i);if(!c){r.push(k[i]);continue}const z=finParen(k,i),q=traducirSubs(k.slice(i+1,z));i=z;
+  if(c!=='escalar'&&c!=='anyall'){r.push(O('('),...q,O(')'));continue}
+  let e='uno__(COUNT(*),MIN(c__))';
+  if(c==='anyall'){const w=r.pop().u,op=r[r.length-1]?.v,todo=w==='ALL';if(!/^(=|<>|!=|<|>|<=|>=)$/.test(op))throw sintaxis(w,`Delante de ${w} va un operador: =, <>, <, >, <= o >=.`);const ig=op==='=',di=op==='<>'||op==='!=';
+   if(ig&&!todo){r.pop();r.push({t:'id',v:'IN',u:'IN'},O('('),...q,O(')'));continue}if(di&&todo){r.pop();r.push({t:'id',v:'NOT',u:'NOT'},{t:'id',v:'IN',u:'IN'},O('('),...q,O(')'));continue}
+   if(ig||di)throw new ErrorSQL('juego',`Aquí no se puede usar ${op} ${w}.`,'Con = se usa ANY y con <>, ALL.');
+   const may=op[0]==='>';e=todo?`CASE WHEN COUNT(*)=0 THEN ${may?'-9e99':"x'ff'"} WHEN COUNT(*)>COUNT(c__) THEN NULL ELSE ${may?'MAX':'MIN'}(c__) END`:`${may?'MIN':'MAX'}(c__)`}
+  r.push(O('('),H('WITH q__(c__) AS'),O('('),...q,O(')'),H(`SELECT ${e} FROM q__`),O(')'))}
+ return r}
+/* WITH ROLLUP: una consulta por nivel y las filas intercaladas como en MariaDB */
+function correrRollup(db,an){const k=an.k;if(k.some(x=>/^(UNION|INTERSECT|EXCEPT)$/.test(x.u)))throw new ErrorSQL('juego','Aquí WITH ROLLUP no se puede combinar con operaciones de conjuntos.');
+ const p=clausulas(k),it=partir(k.slice(1,p.FROM)),el=it.map(elemento),gr=partir(tramo(k,p,'GROUP',2)).map(g=>{if(g.length===1&&g[0].t==='num'&&el[g[0].v-1])return el[g[0].v-1].e;const e=g.length===1&&el.find(x=>x.n===g[0].v.toLowerCase()&&!COLS.has(x.n));return e?e.e:g});
+ const T=(v,t='id')=>({t,v,u:v}),n=gr.length,fin=k.slice(p.FROM,p.GROUP),hv=tramo(k,p,'HAVING',1).flatMap((x,i,h)=>{const e=x.t==='id'&&h[i-1]?.v!=='.'&&h[i+1]?.v!=='('&&!COLS.has(x.v.toLowerCase())&&el.find(y=>y.n===x.v.toLowerCase());return e?[T('(','op'),...e.e,T(')','op')]:[x]});
+ const nula=(t,cs)=>{const r=[];for(let i=0;i<t.length;i++){if(t[i].t==='id'&&t[i+1]?.v==='('&&FUN.AGREG.has(t[i].u)){const z=finParen(t,i+1);r.push(...t.slice(i,z+1));i=z;continue}
+   const c=cs.find(g=>norma(t.slice(i,i+g.length))===norma(g));if(c){r.push(T('NULL'));i+=c.length-1;continue}
+   const q=cs.find(g=>(g.length===1||(g.length===3&&g[1].v==='.'))&&(t[i].v.toLowerCase()===g[g.length-1].v.toLowerCase()&&t[i].t==='id'&&t[i-1]?.v!=='.'&&t[i+1]?.v!=='('||t[i+1]?.v==='.'&&t[i+2]?.v.toLowerCase()===g[g.length-1].v.toLowerCase()));if(q){r.push(T('NULL'));if(t[i+1]?.v==='.')i+=2;continue}r.push(t[i])}return r};
+ const une=a=>a.flatMap((x,i)=>i?[T(',','op'),...x]:x),niv=[];
+ for(let l=0;l<=n;l++){const fu=gr.slice(l),sel=[...el.map(x=>nula(x.e,fu)),...gr.map((g,i)=>i<l?g:[T('NULL')])];
+  const q=[T('SELECT'),...une(sel),...fin,T('GROUP'),T('BY'),...(l?une(gr.slice(0,l)):[T('NULL')]),...(hv.length?[T('HAVING'),...nula(hv.map(x=>x),fu)]:[])];niv.push(lanza(db,traducir(q).sql,an))}
+ const m=it.length,cmp=(a,b)=>a===b?0:a==null?-1:b==null?1:typeof a==='number'?a-b:String(a).localeCompare(String(b),'es',{sensitivity:'base'});let f=[];
+ for(let l=0;l<=n;l++)for(const r of niv[l].f)f.push({r,l});
+ f.sort((a,b)=>{for(let i=0;i<n;i++){if(i>=a.l||i>=b.l)return b.l-a.l;const c=cmp(a.r[m+i],b.r[m+i]);if(c)return c}return 0});f=f.map(x=>x.r.slice(0,m));
+ const li=tramo(k,p,'LIMIT',1).filter(x=>x.t==='num').map(x=>+x.v);if(li.length===1)f=f.slice(0,li[0]);else if(li.length)f=f.slice(li[0],li[0]+li[1]);
+ return {c:niv[0].c.slice(0,m),f}}
+function lanza(db,sql,an){let st;try{st=db.prepare(sql);const c=st.getColumnNames(),f=[];while(st.step()){f.push(st.get());if(f.length>5000)break}return {c,f}}catch(e){throw e instanceof ErrorSQL?e:errorSQLite(e,unir(an.k))}finally{st&&st.free()}}
+/* ---- Vistas: nombre en minúsculas → {n, sql, c} ---- */
+const VISTAS=new Map();let alCambiarVistas=()=>{};
+const todasBD=()=>[BD,BD2].filter(Boolean);
+function borrarVista(n){for(const db of todasBD())db.run(`DROP VIEW IF EXISTS "${n}"`);VISTAS.delete(n.toLowerCase())}
+function vaciarVistas(){for(const v of [...VISTAS.values()])borrarVista(v.n)}
+/* CREATE [OR REPLACE] VIEW, ALTER VIEW y DROP VIEW. null si la sentencia no va de vistas */
+function sentenciaVista(sql,permitidas){if(UT<7)return null;let k=trocear(sql).filter(x=>x.t!=='ws');while(k.length&&k[k.length-1].v===';')k.pop();const w=i=>k[i]?.u;
+ if(!/^(CREATE|ALTER|DROP)$/.test(w(0)))return null;let i=1,rep=w(0)==='ALTER';if(w(0)==='CREATE'&&w(1)==='OR'&&w(2)==='REPLACE'){rep=true;i=3}
+ if(w(i)!=='VIEW')throw new ErrorSQL('juego','En esta unidad solo se crean, modifican o borran vistas.','CREATE VIEW nombre AS SELECT …');
+ if(permitidas&&!permitidas.has('VISTA'))throw new ErrorSQL('sesion','Aún no toca crear vistas: se trabajan en la sesión 7 de la unidad.','Este reto sale con una consulta.');
+ if(k.some(x=>x.v===';'))throw new ErrorSQL('juego','Ejecuta las sentencias de una en una.');i++;
+ let si=false;if(w(0)==='DROP'&&w(i)==='IF'&&w(i+1)==='EXISTS'){si=true;i+=2}
+ const nt=k[i];if(!nt||!/^(id|bt)$/.test(nt.t)||CLAVES.has(nt.u))throw sintaxis(nt?.v||'','Falta el nombre de la vista.');const n=nt.t==='bt'?nt.v.slice(1,-1):nt.v,l=n.toLowerCase();if(DATOS[l])throw new ErrorSQL('sql',w(0)==='DROP'?`ERROR 4092 (42S02): '${n}' is not a view`:`ERROR 1050 (42S01): Table '${n}' already exists`,'Ese nombre ya es de una tabla de la base de datos.');
+ if(w(0)==='DROP'){if(!VISTAS.has(l)&&!si)throw new ErrorSQL('sql',`ERROR 4092 (42S02): Unknown VIEW: 'empresa.${n}'`);if(VISTAS.has(l))borrarVista(n);alCambiarVistas();return {c:['Resultado'],f:[],usa:new Set(['VISTA']),nota:`Query OK. La vista ${n} ya no existe.`,vista:null}}
+ if(w(0)==='ALTER'&&!VISTAS.has(l))throw new ErrorSQL('sql',`ERROR 1146 (42S02): Table 'empresa.${n}' doesn't exist`,'ALTER VIEW solo cambia vistas que ya existen.');
+ i++;let cols=null;if(k[i]?.v==='('){const z=finParen(k,i);cols=k.slice(i+1,z).filter(x=>x.v!==',').map(x=>x.t==='bt'?x.v.slice(1,-1):x.v);i=z+1}
+ if(w(i)!=='AS'||!k[i+1])throw sintaxis(k[i]?.v||'','Su forma es CREATE VIEW nombre AS SELECT …');
+ if(VISTAS.has(l)&&!rep)throw new ErrorSQL('sql',`ERROR 1050 (42S01): Table '${n}' already exists`,'Usa CREATE OR REPLACE VIEW para sustituirla, o DROP VIEW para borrarla.');
+ const cuerpo=sql.slice(k[i+1].i).replace(/[;\s]+$/,''),an=analizar(cuerpo,permitidas);if(an.usa.has('ROLLUP')||an.usa.has('TIES'))throw new ErrorSQL('juego','Aquí las vistas no admiten WITH ROLLUP ni WITH TIES.');
+ if(an.k.some(x=>x.t==='id'&&x.v.toLowerCase()===l))throw new ErrorSQL('sql',`ERROR 1146 (42S02): Table 'empresa.${n}' doesn't exist`,'Una vista no se puede definir a partir de sí misma.');
+ const r=correr(BD,an);let c=r.c;if(cols){if(cols.length!==c.length)throw new ErrorSQL('sql',"ERROR 1353 (HY000): View's SELECT and view's field list have different column counts");c=cols}
+ const vi=new Set();for(const x of c){const y=x.toLowerCase();if(vi.has(y))throw new ErrorSQL('sql',`ERROR 1060 (42S21): Duplicate column name '${x}'`,'Una vista no puede tener dos columnas con el mismo nombre. Elige las columnas en vez de usar *, o ponles un alias.');vi.add(y)}
+ if(VISTAS.has(l))borrarVista(n);const q=traducir(an.k).sql;for(const db of todasBD())db.run(`CREATE VIEW "${n}"(${c.map(x=>'"'+x.replace(/"/g,'""')+'"').join(',')}) AS ${q}`);
+ for(const x of c)if(/^\w+$/.test(x))COLS.add(x.toLowerCase());VISTAS.set(l,{n,sql:`create or replace view ${n}${cols?'('+cols.join(',')+')':''} as ${cuerpo}`,c});alCambiarVistas();const usa=new Set(an.usa);usa.add('VISTA');
+ return {c,f:r.f,usa,nota:`Query OK. Vista ${n} creada. Esto es lo que devuelve:`,vista:n,an:analizar(`select * from ${n}`)}}
+/* Traduce a SQLite. Devuelve {sql, empate} */
+function traducir(k){
+ if(UT===8){const p=principal(k);if(p>0&&k.some(x=>x.u==='FETCH')){const t=traducir(k.slice(p));return {sql:traducir(k.slice(0,p)).sql+' '+t.sql,empate:t.empate}}k=traducirSubs(k)}
+ k=k.map(x=>({...x}));
+ const fin=i=>{let d=0;for(let j=i;j<k.length;j++){if(k[j].v==='(')d++;if(k[j].v===')'&&!--d)return j}return k.length-1};
+ for(let i=0;i<k.length;i++){const x=k[i],n=k[i+1],a=k[i-1];
+  if(x.t==='str'){let s=sinComillas(x.v);const m=/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(s);if(m)s=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+   else if(a&&(/^(=|<>|!=|<=>)$/.test(a.v)||((a.v==='('||a.v===',')&&dentroIn(i)))&&VALORES.has(llano(s)))s=VALORES.get(llano(s));
+   x.v=lit(s);continue}
+  if(x.t==='op'){if(x.v==='/')x.v='*1.0/';else if(x.v==='||')x.v='OR';else if(x.v==='&&')x.v='AND';else if(x.v==='<=>')x.v='IS';continue}
+  if(x.t!=='id'||a?.v==='.')continue;
+  const u=x.u;
+  if(n?.v==='('){
+   if(u==='LEFT'||u==='RIGHT'||u==='FORMAT')x.v='f_'+u;
+   else if(u==='TIMESTAMPDIFF'&&k[i+2]?.t==='id')k[i+2].v=lit(k[i+2].u),k[i+2].t='hecho';
+   else if(u==='EXTRACT'&&k[i+3]?.u==='FROM'){x.v='f_EXTRACT';k[i+2].v=lit(k[i+2].u);k[i+2].t='hecho';k[i+3].v=',';k[i+3].t='op'}
+   else if(u==='DATE_ADD'||u==='DATE_SUB'){const z=fin(i+1);const j=k.findIndex((y,q)=>q>i&&q<z&&y.u==='INTERVAL');
+     if(j<0||!UNID.has(k[z-1].u))throw sintaxis(u,`Su forma es ${u}(fecha, INTERVAL 3 MONTH).`);
+     k[j].v='(';k[j].t='hecho';k[z-1].v='),'+lit(k[z-1].u);k[z-1].t='hecho'}
+   else if(u==='CAST'){const z=fin(i+1),j=k.findIndex((y,q)=>q>i&&q<z&&y.u==='AS');const t=k[j+1]?.u;
+     if(t==='DATE'||t==='DATETIME'){x.v=t==='DATE'?'DATE':'DATETIME';for(let q=j;q<z;q++)k[q].v='',k[q].t='hecho'}
+     else if(t==='CHAR'||t==='VARCHAR'){k[j+1].v='TEXT'}else if(t==='SIGNED'||t==='UNSIGNED'||t==='INT'||t==='INTEGER'){k[j+1].v='INTEGER';if(k[j+2]?.u==='INTEGER')k[j+2].v=''}
+     else if(t==='DECIMAL'){const dec=k[j+2]?.v==='('&&k[j+4]?.v===','?k[j+5].v:'0';x.v='ROUND';k[j].v=','+dec;for(let q=j+1;q<z;q++)k[q].v='';for(let q=j;q<z;q++)k[q].t='hecho'}}
+   else if((u==='CURRENT_DATE'||u==='CURRENT_TIMESTAMP'))x.v=u==='CURRENT_DATE'?'CURDATE':'NOW';
+  }else if(u==='CURRENT_DATE')x.v='CURDATE()';else if(u==='CURRENT_TIMESTAMP')x.v='NOW()';
+  else if(u==='INTERVAL')throw new ErrorSQL('juego','Para sumar o restar tiempo usa DATE_ADD o DATE_SUB.','DATE_ADD(fecha, INTERVAL 3 MONTH)');
+  else if(u==='RLIKE')x.v='REGEXP';else if(u==='DIV'){let q=i-1;if(k[q].v===')'){let d=0;for(;q>=0;q--){if(k[q].v===')')d++;if(k[q].v==='('&&!--d)break}if(k[q-1]?.t==='id'&&!CLAVES.has(k[q-1].u))q--}else if(k[q-1]?.v==='.')q-=2;let z=i+1;if(k[z+1]?.v==='('&&k[z].t==='id')z=fin(z+1);else if(k[z].v==='(')z=fin(z);else if(k[z+1]?.v==='.')z+=2;k[q].v='CAST('+k[q].v;k[z].v+=' AS INTEGER)';k[z].t=k[z].t==='str'?'hecho':k[z].t;x.v='/'}
+ }
+ function dentroIn(i){let d=0;for(let j=i-1;j>=0;j--){if(k[j].v===')')d++;if(k[j].v==='('){if(!d)return k[j-1]?.u==='IN';d--}}return false}
+ // paréntesis alrededor de SELECT en una operación de conjuntos
+ for(let i=0;i<k.length;i++)if(k[i].v==='('&&k[i+1]?.u==='SELECT'&&(i===0||/^(UNION|INTERSECT|EXCEPT)$/.test(k[i-1].u)||(k[i-1].u==='ALL'&&k[i-2]?.u==='UNION'))){const z=fin(i);k[z].v='';k[i].v=''}
+ let empate=null;
+ const f=k.findIndex(x=>x.t==='id'&&x.u==='FETCH');
+ if(f>=0){const r=k.slice(f).map(x=>x.u).join(' ');const m=/^FETCH (?:FIRST|NEXT) (?:(\d+) )?ROWS? (ONLY|WITH TIES)$/.exec(r);
+  if(!m)throw sintaxis(k.slice(f).map(x=>x.v).join(' '),'Su forma es FETCH FIRST 2 ROWS WITH TIES, detrás de ORDER BY.');
+  const num=+(m[1]||1);k=k.slice(0,f);
+  if(m[2]==='ONLY')k.push({t:'hecho',v:'LIMIT '+num,u:''});
+  else{let d=0,o=-1;k.forEach((x,i)=>{if(x.v==='(')d++;if(x.v===')')d--;if(!d&&x.u==='ORDER')o=i});
+   if(o<0)throw new ErrorSQL('sql','ERROR 4180 (HY000): FETCH ... WITH TIES requires ORDER BY clause to be present','Sin ORDER BY no hay empates que respetar.');
+   d=0;const de=k.findIndex(x=>{if(x.v==='(')d++;if(x.v===')')d--;return !d&&x.u==='FROM'});
+   const it=[[]];d=0;k.slice(k[1].u==='DISTINCT'?2:1,de).forEach(x=>{if(x.v==='(')d++;if(x.v===')')d--;if(!d&&x.v===',')it.push([]);else it[it.length-1].push(x)});
+   const al=it.map(t=>{const j=t.findIndex(x=>x.u==='AS');if(j>0)return {n:t[j+1].v.toLowerCase(),e:t.slice(0,j)};const z=t.length-1;return z>0&&t[z].t==='id'&&t[z].u!=='END'&&t[z-1].v!=='.'&&(t[z-1].t!=='op'||t[z-1].v===')')?{n:t[z].v.toLowerCase(),e:t.slice(0,z)}:{n:null,e:t}});
+   const claves=[[]];d=0;k.slice(o+2).forEach(x=>{if(x.v==='(')d++;if(x.v===')')d--;if(!d&&x.v===',')claves.push([]);else claves[claves.length-1].push(x)});
+   const cl=claves.map(c=>{const dir=/^(ASC|DESC)$/.test(c[c.length-1]?.u)?c.pop().u:'';let e=c;if(c.length===1){if(c[0].t==='num'&&al[c[0].v-1])e=al[c[0].v-1].e;else{const h=al.find(q=>q.n===c[0].v.toLowerCase());if(h)e=h.e}}return '('+unir(e)+') '+dir}).join(', ');
+   const j=k[1].u==='DISTINCT';
+   if(j)throw new ErrorSQL('juego','Aquí no se puede combinar DISTINCT con WITH TIES.');
+   return {sql:unir(k.slice(0,de))+`, RANK() OVER (ORDER BY ${cl}) AS rk__ `+unir(k.slice(de,o))+' ORDER BY rk__',empate:num}}}
+ return {sql:unir(k),empate};
+}
+const unir=k=>k.map((x,i)=>x.v+(x.v&&k[i+1]&&(x.v==='.'||k[i+1].v==='.'||k[i+1].v==='(')&&!(k[i+1].v==='('&&CLAVES.has(x.u)&&x.t==='id'&&!/^(CAST|MOD)$/.test(x.u))?'':' ')).join('');
+
+/* Funciones de MariaDB que SQLite no tiene o hace de otra forma */
+const aF=s=>{if(s==null)return null;const m=/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d)(?::(\d\d))?)?/.exec(String(s));return m?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0))):null};
+const p2=n=>String(n).padStart(2,'0');
+const deF=(d,h)=>`${d.getUTCFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())}`+(h?` ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())}`:'');
+const ahora=()=>{const n=new Date();return new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours(),n.getMinutes(),n.getSeconds()))};
+const MESES='January February March April May June July August September October November December'.split(' '),DIAS='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
+const sumaF=(f,n,u)=>{const d=aF(f);if(!d||n==null)return null;n=Math.round(n);const h=String(f).length>10||/HOUR|MINUTE|SECOND/.test(u);
+ if(/YEAR|MONTH|QUARTER/.test(u)){const m=u==='YEAR'?n*12:u==='QUARTER'?n*3:n,dia=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+m);d.setUTCDate(Math.min(dia,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()))}
+ else d.setTime(d.getTime()+n*{WEEK:6048e5,DAY:864e5,HOUR:36e5,MINUTE:6e4,SECOND:1e3}[u]);return deF(d,h)};
+const parte=(u,f)=>{const d=aF(f);if(!d)return null;switch(u){case'YEAR':return d.getUTCFullYear();case'MONTH':return d.getUTCMonth()+1;case'DAY':return d.getUTCDate();case'QUARTER':return Math.floor(d.getUTCMonth()/3)+1;case'HOUR':return d.getUTCHours();case'MINUTE':return d.getUTCMinutes();case'SECOND':return d.getUTCSeconds();case'WEEK':return Math.floor((Math.floor((d-Date.UTC(d.getUTCFullYear(),0,1))/864e5)+7-d.getUTCDay())/7)}};
+const formatoF=(f,q)=>{const d=aF(f);if(!d||q==null)return null;const Y=d.getUTCFullYear(),M=d.getUTCMonth(),D=d.getUTCDate(),H=d.getUTCHours();const t={Y,y:p2(Y%100),m:p2(M+1),c:M+1,d:p2(D),e:D,M:MESES[M],b:MESES[M].slice(0,3),W:DIAS[d.getUTCDay()],a:DIAS[d.getUTCDay()].slice(0,3),w:d.getUTCDay(),H:p2(H),k:H,h:p2(H%12||12),i:p2(d.getUTCMinutes()),s:p2(d.getUTCSeconds()),S:p2(d.getUTCSeconds()),T:`${p2(H)}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())}`,p:H<12?'AM':'PM',j:String(Math.floor((d-Date.UTC(Y,0,1))/864e5)+1).padStart(3,'0')};return q.replace(/%(.)/g,(m,c)=>c in t?t[c]:c)};
+const redondea=(x,d=0)=>{if(x==null)return null;const p=10**d,y=Math.abs(+x)*p;return Math.sign(+x)*Math.round(y+1e-9+y*1e-15)/p};
+const nn=f=>(...a)=>a.some(x=>x==null)?null:f(...a);
+const FUNC={
+ YEAR:[1,f=>parte('YEAR',f)],MONTH:[1,f=>parte('MONTH',f)],DAY:[1,f=>parte('DAY',f)],DAYOFMONTH:[1,f=>parte('DAY',f)],QUARTER:[1,f=>parte('QUARTER',f)],WEEK:[1,f=>parte('WEEK',f)],HOUR:[1,f=>parte('HOUR',f)],MINUTE:[1,f=>parte('MINUTE',f)],SECOND:[1,f=>parte('SECOND',f)],
+ DAYOFWEEK:[1,f=>{const d=aF(f);return d?d.getUTCDay()+1:null}],WEEKDAY:[1,f=>{const d=aF(f);return d?(d.getUTCDay()+6)%7:null}],DAYOFYEAR:[1,f=>{const d=aF(f);return d?Math.floor((d-Date.UTC(d.getUTCFullYear(),0,1))/864e5)+1:null}],
+ DAYNAME:[1,f=>{const d=aF(f);return d?DIAS[d.getUTCDay()]:null}],MONTHNAME:[1,f=>{const d=aF(f);return d?MESES[d.getUTCMonth()]:null}],LAST_DAY:[1,f=>{const d=aF(f);return d?deF(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0))):null}],
+ f_EXTRACT:[2,parte],DATE_FORMAT:[2,formatoF],DATE_ADD:[3,sumaF],DATE_SUB:[3,(f,n,u)=>sumaF(f,n==null?null:-n,u)],
+ DATEDIFF:[2,(a,b)=>{a=aF(a);b=aF(b);return a&&b?Math.floor(a/864e5)-Math.floor(b/864e5):null}],
+ TIMESTAMPDIFF:[3,(u,a,b)=>{a=aF(a);b=aF(b);if(!a||!b)return null;if(/YEAR|MONTH|QUARTER/.test(u)){const s=a<=b?1:-1,[x,y]=s>0?[a,b]:[b,a];let m=(y.getUTCFullYear()-x.getUTCFullYear())*12+y.getUTCMonth()-x.getUTCMonth();const r=d=>d.getUTCDate()*864e5+d.getTime()%864e5;if(r(y)<r(x))m--;return s*Math.floor(m/{YEAR:12,QUARTER:3,MONTH:1}[u])}return Math.trunc((b-a)/{WEEK:6048e5,DAY:864e5,HOUR:36e5,MINUTE:6e4,SECOND:1e3}[u])}],
+ CURDATE:[0,()=>deF(ahora())],NOW:[0,()=>deF(ahora(),1)],SYSDATE:[0,()=>deF(ahora(),1)],
+ CONCAT:[-1,nn((...a)=>a.join(''))],CONCAT_WS:[-1,(s,...a)=>s==null?null:a.filter(x=>x!=null).join(s)],
+ UPPER:[1,nn(s=>String(s).toUpperCase())],UCASE:[1,nn(s=>String(s).toUpperCase())],LOWER:[1,nn(s=>String(s).toLowerCase())],LCASE:[1,nn(s=>String(s).toLowerCase())],
+ f_LEFT:[2,nn((s,n)=>String(s).slice(0,Math.max(0,n)))],f_RIGHT:[2,nn((s,n)=>n<=0?'':String(s).slice(-n))],
+ LOCATE:[-1,nn((b,s,p=1)=>llano(s).indexOf(llano(b),p-1)+1)],INSTR:[2,nn((s,b)=>llano(s).indexOf(llano(b))+1)],REVERSE:[1,nn(s=>[...String(s)].reverse().join(''))],
+ MID:[3,nn((s,p,n)=>p===0?'':p<0?String(s).slice(p).slice(0,n):String(s).substr(p-1,n))],CHAR_LENGTH:[1,nn(s=>String(s).length)],CHARACTER_LENGTH:[1,nn(s=>String(s).length)],LENGTH:[1,nn(s=>new TextEncoder().encode(String(s)).length)],
+ LPAD:[3,nn((s,n,c)=>String(s).length>n?String(s).slice(0,n):String(s).padStart(n,c))],RPAD:[3,nn((s,n,c)=>String(s).length>n?String(s).slice(0,n):String(s).padEnd(n,c))],REPEAT:[2,nn((s,n)=>String(s).repeat(Math.max(0,n)))],
+ SUBSTRING_INDEX:[3,nn((s,d,n)=>{const a=String(s).split(d);return n>0?a.slice(0,n).join(d):n<0?a.slice(n).join(d):''})],
+ ABS:[1,nn(x=>Math.abs(x))],SQRT:[1,nn(x=>x<0?null:Math.sqrt(x))],POW:[2,nn((a,b)=>a**b)],POWER:[2,nn((a,b)=>a**b)],RAND:[-1,()=>Math.random()],MOD:[2,nn((a,b)=>b?a%b:null)],SIGN:[1,nn(Math.sign)],
+ ROUND:[-1,nn(redondea)],FLOOR:[1,nn(x=>Math.floor(+(+x).toFixed(9)))],CEIL:[1,nn(x=>Math.ceil(+(+x).toFixed(9)))],CEILING:[1,nn(x=>Math.ceil(+(+x).toFixed(9)))],TRUNCATE:[2,nn((x,d)=>Math.trunc(+(x*10**d).toFixed(6))/10**d)],
+ f_FORMAT:[-1,nn((x,d=0)=>{const [e,q]=Math.abs(redondea(x,d)).toFixed(d).split('.');return (x<0?'-':'')+e.replace(/\B(?=(\d{3})+$)/g,',')+(q?'.'+q:'')})],
+ uno__:[2,(n,v)=>{if(n>1)throw new Error('SUB1242');return v}],
+ GREATEST:[-1,nn((...a)=>a.reduce((m,x)=>x>m?x:m))],LEAST:[-1,nn((...a)=>a.reduce((m,x)=>x<m?x:m))],NVL:[2,(a,b)=>a??b],
+ LIKE:[2,nn((p,s)=>new RegExp('^'+llano(p).replace(/\\?[\s\S]/g,c=>c==='%'?'[\\s\\S]*':c==='_'?'[\\s\\S]':(c.length>1?c[1]:c).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))+'$').test(llano(s))?1:0)],
+ REGEXP:[2,nn((p,s)=>{try{return new RegExp(p,'iu').test(s)?1:0}catch(e){return null}})]};
+let BD=null,BD2=null;
+function montar(SQL){const una=extra=>{const db=new SQL.Database();
+  for(const [n,[a,f]] of Object.entries(FUNC)){const g=(...x)=>f(...x);Object.defineProperty(g,'length',{value:a});db.create_function(n,g)}
+  for(const [t,o] of Object.entries(DATOS)){db.run(`CREATE TABLE ${t}(${o.c.map(c=>c+' '+(TIPOS[c]||'TEXT COLLATE NOCASE')).join(',')})`);for(const r of extra?[...o.f,...o.x]:o.f)db.run(`INSERT INTO ${t} VALUES(${r.map(()=>'?')})`,r)}return db};
+ BD=una(false);BD2=una(true)}
+const zonaDe=(sql,c)=>{const k=trocear(sql).filter(x=>x.t!=='ws');let z='SELECT';for(const x of k){if(x.t==='id'&&/^(WHERE|ON)$/.test(x.u))z=x.u;else if(x.u==='ORDER')z='ORDER BY';else if(x.u==='SELECT')z='SELECT';if(x.v.toLowerCase()===c.split('.').pop().toLowerCase())return z}return 'SELECT'};
+function errorSQLite(e,sql){const m=String(e.message||e);let r;
+ if(/SUB1242/.test(m))return new ErrorSQL('sql','ERROR 1242 (21000): Subquery returns more than 1 row','Comparas con un solo valor, pero la subconsulta devuelve varios. Usa IN, ANY o ALL, o haz que devuelva uno.');
+ if(/sub-select returns|has \d+ values for 1 column/.test(m))return new ErrorSQL('sql','ERROR 1241 (21000): Operand should contain 1 column(s)','Esta subconsulta tiene que devolver una sola columna.');
+ if(r=/no such column: (\S+)/.exec(m))return new ErrorSQL('sql',`ERROR 1054 (42S22): Unknown column '${r[1]}' in '${zonaDe(sql,r[1])}'`,COLS.has(r[1].split('.').pop().toLowerCase())?'Esa columna existe, pero no en las tablas (o alias) que has puesto en el FROM.':'Revisa el nombre en el panel de tablas. Si es un texto, va entre comillas.');
+ if(r=/no such table: (\S+)/.exec(m))return new ErrorSQL('sql',`ERROR 1146 (42S02): Table 'empresa.${r[1].replace('main.','')}' doesn't exist`,'Las tablas son centro, departamento, empleado, habilidad, habemp e hijo.'+(UT>=7?' Si es una vista, primero hay que crearla.':''));
+ if(r=/ambiguous column name: (\S+)/.exec(m))return new ErrorSQL('sql',`ERROR 1052 (23000): Column '${r[1]}' in SELECT is ambiguous`,'Está en más de una tabla. Pon delante el alias de la tabla.');
+ if(r=/no such function: (\S+)/.exec(m))return new ErrorSQL('sql',`ERROR 1305 (42000): FUNCTION empresa.${r[1]} does not exist`,'Esa función no existe en MariaDB o no está disponible aquí.');
+ if(r=/near "([^"]*)": syntax error/.exec(m))return sintaxis(r[1],pistaSintaxis(r[1],sql));
+ if(/incomplete input/.test(m))return sintaxis('','La consulta está a medias: ¿falta cerrar un paréntesis o unas comillas?');
+ if(/same number of result columns/.test(m)||/do not have the same number/.test(m))return new ErrorSQL('sql','ERROR 1222 (21000): The used SELECT statements have a different number of columns','Las dos consultas deben devolver las mismas columnas.');
+ if(/misuse of window function/.test(m))return new ErrorSQL('sql','ERROR 4015 (HY000): Window function is allowed only in SELECT list and ORDER BY clause','Las funciones ventana llevan siempre OVER y solo van en el SELECT o en el ORDER BY.');
+ if(/misuse of aggregate/.test(m))return new ErrorSQL('sql','ERROR 1111 (HY000): Invalid use of group function','Una función agregada no puede ir en el WHERE.');
+ if(/wrong number of arguments to function (\S+)/.test(m))return new ErrorSQL('sql','ERROR 1582 (42000): Incorrect parameter count in the call to native function','Revisa cuántos parámetros lleva la función.');
+ if(/cannot join using column (\S+)/.test(m))return new ErrorSQL('sql',`ERROR 1054 (42S22): Unknown column '${/column (\S+)/.exec(m)[1]}' in 'FROM'`,'USING necesita una columna con el mismo nombre en las dos tablas.');
+ return new ErrorSQL('sql','ERROR 1064 (42000): '+m)}
+const pistaSintaxis=(c,sql)=>{const u=c.toUpperCase();
+ if(UT>=7&&(/^(WHERE|HAVING|GROUP|ROLLUP|WITH)$/.test(u)))return 'El orden de las cláusulas es SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY y LIMIT. WITH ROLLUP va pegado a GROUP BY.';
+ if(u==='WHERE'&&/order\s+by[\s\S]*where/i.test(sql))return 'El orden de las cláusulas es SELECT, FROM, WHERE, ORDER BY y LIMIT.';
+ if(u==='FROM')return 'Mira justo antes del FROM: suele sobrar una coma o faltar una columna.';
+ return 'Mira justo antes de ese punto: una coma, un paréntesis o una cláusula fuera de sitio.'};
+function correr(db,an){if(an.usa.has('ROLLUP')){const r=correrRollup(db,an),m=nombres(an.k,an.texto);r.c=r.c.map((c,i)=>m&&m[i]!=null?m[i]:c);r.f=r.f.map(x=>x.map(v=>typeof v==='number'?+v.toFixed(6):v));return r}
+ const t=traducir(an.k);let r,st;
+ try{st=db.prepare(t.sql);const c=st.getColumnNames(),f=[];while(st.step()){f.push(st.get());if(f.length>5000)break}r={c,f}}catch(e){throw e instanceof ErrorSQL?e:errorSQLite(e,unir(an.k))}finally{st&&st.free()}
+ if(t.empate!=null){const z=r.c.length-1;r.f=r.f.filter(x=>x[z]<=t.empate).map(x=>x.slice(0,z));r.c=r.c.slice(0,z)}
+ const nomb=nombres(an.k,an.texto);r.c=r.c.map((c,i)=>nomb&&nomb.length===r.c.length&&nomb[i]!=null?nomb[i]:c);
+ r.f=r.f.map(x=>x.map(v=>typeof v==='number'?+v.toFixed(6):v));return r}
+// cabeceras como las de MariaDB: la expresión tal cual se escribió
+function nombres(k,texto){let d=0;const i0=principal(k)||k.findIndex(x=>x.u==='SELECT'),s=k[i0+1]?.u==='DISTINCT'?i0+2:i0+1;const it=[[]];
+ for(let i=s;i<k.length;i++){const x=k[i];if(x.v==='(')d++;if(x.v===')')d--;if(!d&&(x.u==='FROM'||/^(UNION|INTERSECT|EXCEPT)$/.test(x.u)))break;if(!d&&x.v===',')it.push([]);else it[it.length-1].push(x)}
+ if(it.some(t=>t[t.length-1]?.v==='*'&&(t.length===1||t[t.length-2].v==='.')))return null;
+ return it.map(t=>{const n=t.length;if(!n)return null;const u=t[n-1],a=t[n-2];const lim=x=>x.t==='str'||x.t==='bt'?x.v.slice(1,-1):x.v;
+  if(a&&(a.u==='AS'||(a.v!=='.'&&(a.t!=='op'||a.v===')')&&(u.t==='id'||u.t==='str'||u.t==='bt')&&u.u!=='END')))return lim(u);
+  if(a?.v==='.'&&n===3)return lim(u);return texto.slice(t[0].i,u.f).replace(/\s+/g,' ')})}
+/* Ejecuta la consulta del alumno. Devuelve {c,f,usa} o lanza ErrorSQL */
+function ejecutar(sql,permitidas){if(!BD)throw new ErrorSQL('juego','El motor aún se está cargando. Espera un momento.');const v=sentenciaVista(sql,permitidas);if(v)return v;const an=analizar(sql,permitidas);return {...correr(BD,an),usa:an.usa,an}}
+
+const ig=(a,b)=>a===b||(a!=null&&b!=null&&(typeof a==='number'||typeof b==='number')&&a!==''&&b!==''&&Math.abs(a-b)<=1e-4*Math.max(1,Math.abs(b)*1e-6));
+const clave=r=>r.map(v=>v==null?'\u0000':typeof v==='number'||(v!==''&&!isNaN(v))?String(+(+v).toFixed(3)):/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(v)?String(+(+v.replace(/,/g,'')).toFixed(3)):v).join('\u0001');
+const cuenta=f=>{const m=new Map();for(const r of f){const c=clave(r);m.set(c,(m.get(c)||0)+1)}return m};
+const mismas=(a,b)=>{if(a.length!==b.length)return false;const x=cuenta(a),y=cuenta(b);if(x.size!==y.size)return false;for(const [c,n] of x)if(y.get(c)!==n)return false;return true};
+const permuta=n=>n<=1?[[0].slice(0,n)]:permuta(n-1).flatMap(p=>[...Array(n)].map((_,i)=>[...p.slice(0,i),n-1,...p.slice(i)]));
+/* Compara con la solución. reto:{sol, orden:[columnas clave], req:[herramientas]} → {ok, msg} */
+const cuerpoVista=q=>q.replace(/^[\s\S]*?\bas\s+(?=select)/i,'');
+function corregir(res,reto){
+ if(reto.vista){if(res.vista?.toLowerCase()!==reto.vista.toLowerCase())return {ok:false,msg:res.vista?`La vista debe llamarse ${reto.vista}.`:`Este reto pide crear la vista ${reto.vista}.`};
+  const f=reto.nombres.find(n=>!res.c.some(c=>c.toLowerCase()===n.toLowerCase()));if(f&&res.c.length===reto.nombres.length)return {ok:false,msg:`En la vista falta una columna llamada ${f}. Ponle ese nombre con un alias.`}}
+ else if(res.vista!==undefined)return {ok:false,msg:'La sentencia ha funcionado, pero este reto pide una consulta.'};
+ const es=ejecutar(reto.vista?cuerpoVista(reto.sol):reto.sol);
+ const c=comparar(res,es,reto);if(!c.ok)return c;
+ for(const h of reto.req||[])if(![].concat(h).some(x=>res.usa.has(x)))return {ok:false,casi:true,msg:`El resultado es correcto, pero este reto pide resolverlo con ${[].concat(h).map(x=>HERR[x].n).join(' o ')}.`};
+ let otra;try{otra=comparar(correr(BD2,res.an),correr(BD2,analizar(reto.vista?cuerpoVista(reto.sol):reto.sol)),reto)}catch(e){otra={ok:false}}
+ if(!otra.ok)return {ok:false,casi:true,msg:'Cuadra con los datos de hoy, pero al probarla con otros empleados y departamentos falla. ¿Has usado códigos sueltos o una condición que no es la que se pide?'};
+ return {ok:true}}
+function comparar(res,es,reto){
+ const n=es.c.length;
+ if(res.c.length!==n)return {ok:false,msg:`Devuelves ${res.c.length} ${res.c.length===1?'columna':'columnas'} y se ${n===1?'pide 1':'piden '+n}: ${reto.cols}.`};
+ let p=n<=5?permuta(n).sort((a,b)=>a.reduce((s,v,i)=>s+(v!==i),0)-b.reduce((s,v,i)=>s+(v!==i),0)).find(q=>mismas(res.f.map(r=>q.map(i=>r[i])),es.f)):mismas(res.f,es.f)?[...Array(n).keys()]:null;
+ if(reto.nombres)p=(q=>q.every(i=>i>=0)&&mismas(res.f.map(r=>q.map(i=>r[i])),es.f)?q:null)(reto.nombres.map(n=>res.c.findIndex(c=>c.toLowerCase()===n.toLowerCase())));
+ if(!p){
+  const u=f=>[...new Set(f.map(clave))].sort().join('\u0002');
+  if(res.f.length!==es.f.length){if(u(res.f)===u(es.f))return {ok:false,msg:res.f.length>es.f.length?'Los datos son esos, pero salen filas repetidas.':'Faltan filas que se repiten: has quitado duplicados que sí cuentan.'};
+   return {ok:false,msg:`Obtienes ${res.f.length} ${res.f.length===1?'fila':'filas'} y ${es.f.length===1?'debería':'deberían'} salir ${es.f.length}.`}}
+  for(let j=0;j<n;j++)if(!mismas(res.f.map(r=>[r[j]]),es.f.map(r=>[r[j]])))return {ok:false,msg:`El número de filas cuadra, pero los valores de la columna ${j+1} (${res.c[j]}) no son los que se piden.`};
+  return {ok:false,msg:'El número de filas cuadra, pero los valores no están bien emparejados.'}}
+ if(reto.orden){const a=res.f.map(r=>p.map(i=>r[i]));for(const [i,r] of es.f.entries())for(const c of reto.orden)if(!ig(a[i][c],r[c]))return {ok:false,msg:'Los datos son correctos, pero no están en el orden que se pide.'}}
+ return {ok:true}}
+/* ===== Sello de los documentos: código de partida + huella SHA-256 ===== */
+const CLAVE_SELLO='empresa·ut6·Gozque-200000·v1';
+function sha256(txt){const K=[],H=[];let n=2;const fr=x=>((x-Math.floor(x))*4294967296)|0;while(K.length<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){if(H.length<8)H.push(fr(Math.sqrt(n)));K.push(fr(Math.cbrt(n)))}n++}
+ const b=new TextEncoder().encode(txt),L=((b.length+8)>>6)*16+16,w=new Int32Array(L);b.forEach((c,i)=>w[i>>2]|=c<<(24-i%4*8));w[b.length>>2]|=0x80<<(24-b.length%4*8);w[L-1]=b.length*8;
+ const r=(x,k)=>x>>>k|x<<32-k;for(let o=0;o<L;o+=16){const W=Array.from(w.subarray(o,o+16));for(let i=16;i<64;i++){const a=W[i-15],e=W[i-2];W[i]=(W[i-16]+(r(a,7)^r(a,18)^a>>>3)+W[i-7]+(r(e,17)^r(e,19)^e>>>10))|0}
+  let [a,c,d,e,f,g,h,j]=H;for(let i=0;i<64;i++){const t=(j+(r(f,6)^r(f,11)^r(f,25))+(f&g^~f&h)+K[i]+W[i])|0,u=((r(a,2)^r(a,13)^r(a,22))+(a&c^a&d^c&d))|0;j=h;h=g;g=f;f=(e+t)|0;e=d;d=c;c=a;a=(t+u)|0}
+  [a,c,d,e,f,g,h,j].forEach((v,i)=>H[i]=(H[i]+v)|0)}return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+const b64=s=>{let o='';for(const c of new TextEncoder().encode(s))o+=String.fromCharCode(c);return btoa(o).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const deb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+const nuevoCodigo=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+const enGrupos=s=>s.match(/.{4}/g).join('-');
+const huella=json=>sha256(CLAVE_SELLO+json).slice(0,16).toUpperCase();
+function sellar(d){const j=JSON.stringify(d),h=huella(j);return {h,sello:`BDUT${typeof UT==='undefined'?6:UT}:${b64(j)}.${h}:FIN`}}
+/* Busca el sello en el contenido de un archivo. null si no hay; {d,h,ok} si lo hay */
+function leerSello(txt){const rx=/BDUT\d+:([\w-]{20,})\.([0-9A-F]{16}):FIN/;const m=rx.exec(txt)||rx.exec(txt.replace(/<[^>]*>/g,'').replace(/\s+/g,''));if(!m)return null;
+ try{const j=deb64(m[1]),d=JSON.parse(j);if(!d||typeof d!=='object'||!Array.isArray(d.l))return null;return {d,h:m[2],ok:huella(j)===m[2]}}catch(e){return {d:null,h:m[2],ok:false}}}
+/* ===== Interfaz común: editor, resultados, tablas, informe y guardado ===== */
+const $=(s,r=document)=>r.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FUNS=new Set(Object.values(FUN).flatMap(f=>[...f]).concat('CAST'));
+function colorear(sql){const k=trocear(sql);return k.map((x,i)=>{const e=esc(x.v);
+ if(x.t==='ws')return /^(--|#|\/\*)/.test(x.v)?`<i class="k-c">${e}</i>`:e;
+ if(x.t==='str')return `<i class="k-s">${e}</i>`;if(x.t==='num')return `<i class="k-n">${e}</i>`;
+ if(x.t==='id'){let j=i+1;while(k[j]&&k[j].t==='ws')j++;if(FUNS.has(x.u)&&k[j]?.v==='('&&x.u!=='IN')return `<i class="k-f">${e}</i>`;if(CLAVES.has(x.u))return `<b class="k-k">${e}</b>`}
+ return e}).join('')+'\n'}
+function crearEditor(el,{alEscribir,alEjecutar}={}){
+ el.classList.add('editor');el.innerHTML='<pre aria-hidden="true"></pre><textarea id="sql" aria-label="Consulta SQL" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="5" placeholder="Escribe aquí tu consulta…"></textarea>';
+ const t=$('textarea',el),p=$('pre',el);
+ const pinta=()=>{p.innerHTML=colorear(t.value);t.style.height='auto';t.style.height=Math.max(132,t.scrollHeight)+'px'};
+ t.addEventListener('input',()=>{pinta();alEscribir&&alEscribir(t.value)});
+ t.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();alEjecutar&&alEjecutar()}});
+ addEventListener('resize',pinta);document.fonts&&document.fonts.ready.then(pinta);
+ return {get:()=>t.value,set(v){t.value=v;pinta();alEscribir&&alEscribir(v)},foco:()=>t.focus({preventScroll:true}),
+  insertar(s){const a=t.selectionStart??t.value.length,b=t.selectionEnd??a,pre=t.value.slice(0,a),sep=pre&&!/[\s(.,]$/.test(pre)?' ':'';t.value=pre+sep+s+t.value.slice(b);const z=a+sep.length+s.length;pinta();alEscribir&&alEscribir(t.value);t.focus({preventScroll:true});t.setSelectionRange(z,z)},caja:t}}
+const celda=v=>v==null?'<td class="nulo">NULL</td>':`<td${typeof v==='number'?' class="num"':''}>${esc(v)}</td>`;
+const tablaHTML=(c,f,max=40)=>`<div class="scroll" tabindex="0" role="region" aria-label="Resultado"><table><thead><tr>${c.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${f.slice(0,max).map(r=>`<tr>${r.map(celda).join('')}</tr>`).join('')}</tbody></table></div><p class="cuenta">${f.length} ${f.length===1?'fila':'filas'}${f.length>max?` (se muestran ${max})`:''}</p>`;
+function pintarRes(el,res){el.innerHTML=(res.nota?`<p class="nota-v">${esc(res.nota)}</p>`:'')+(res.vista===null?'':tablaHTML(res.c,res.f))}
+function pintarAviso(el,tipo,msg,extra=''){const d=document.createElement('div');d.className='aviso '+tipo;d.innerHTML=`<p>${esc(msg)}</p>${extra?`<p class="pista">${esc(extra)}</p>`:''}`;el.prepend(d);return d}
+function pintarError(el,e){el.innerHTML='';if(!(e instanceof ErrorSQL)){console.error(e);e=new ErrorSQL('juego','No se ha podido ejecutar la consulta.')}pintarAviso(el,e.tipo==='sql'?'error':e.tipo==='vacio'?'info':'veto',e.message,e.pista)}
+function crearTablas(el,ed){let act=null;el.classList.add('tablas');
+ const bt=(t,v)=>`<button type="button" data-t="${esc(t)}" ${v?'class="vis"':''} aria-expanded="${act===t}">${esc(t)}</button>`;
+ const pinta=()=>{el.innerHTML=`<div class="chips">${Object.keys(DATOS).map(t=>bt(t)).join('')}${[...VISTAS.values()].map(v=>bt(v.n,1)).join('')}</div><div class="ficha" ${act?'':'hidden'}></div>`;if(!act)return;
+  const v=VISTAS.get(act.toLowerCase()),d=v?null:DATOS[act];$('.ficha',el).innerHTML=`<div class="cols">${(v?v.c:d.c).map(c=>`<button type="button" data-c="${esc(c)}">${esc(c)}${d&&PK[act].includes(c)?'<small>PK</small>':''}${d&&REF[act+'.'+c]?`<small>→ ${REF[act+'.'+c]}</small>`:''}</button>`).join('')}</div><button type="button" class="ver" data-ver="1">Ver las filas</button>`};
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t){const t=b.dataset.t;act=act===t?null:t;pinta();el.querySelector(`[data-t="${CSS.escape(t)}"]`)?.focus({preventScroll:true})}
+  else if(b.dataset.c)ed.insertar(b.dataset.c);
+  else if(b.dataset.ver){let c,f;if(VISTAS.has(act.toLowerCase())){const r=ejecutar('select * from '+act);c=r.c;f=r.f}else{c=DATOS[act].c;f=DATOS[act].f}b.outerHTML=tablaHTML(c,f)}});
+ pinta();return ()=>{if(act&&!DATOS[act]&&!VISTAS.has(act.toLowerCase()))act=null;pinta()}}
+/* Guarda las vistas del alumno y las vuelve a crear al recargar */
+function vistasDe(E,guardar,refresca){const rec=()=>{alCambiarVistas=()=>{};const q=E.vis||[];vaciarVistas();for(const x of q){try{sentenciaVista(x)}catch(e){}}
+  alCambiarVistas=()=>{E.vis=[...VISTAS.values()].map(v=>v.sql);guardar();refresca()};refresca()};return rec}
+/* Progreso en este navegador */
+function guardado(clave,ini){let e;try{e=JSON.parse(localStorage.getItem(clave))}catch(x){}
+ const E={...structuredClone(ini),...(e&&typeof e==='object'?e:{})};
+ if(!E.pid){E.pid=nuevoCodigo();E.desde=Date.now();E.noms=[]}
+ const api={e:E,guardar(){try{localStorage.setItem(clave,JSON.stringify(E))}catch(x){}},borrar(){for(const k in E)delete E[k];Object.assign(E,structuredClone(ini),{pid:nuevoCodigo(),desde:Date.now(),noms:[]});api.guardar()}};
+ try{window.claude?.hot?.snapshot(()=>structuredClone(E))}catch(x){}
+ api.listo=f=>{const h=window.claude?.hot;if(h?.ready){let ya=false;const g=d=>{if(ya)return;ya=true;if(d&&Object.keys(d).length)Object.assign(E,d);f()};h.ready(g);setTimeout(()=>g(null),1500)}else f()};
+ return api}
+/* Documento para Aules. p:{juego,color,id,desde,fin,res:[[rótulo,valor]],l:[{t,d,q,h}],pareja,noms,alGenerar} */
+const fechaL=(ms,s)=>{const d=new Date(ms);return `${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}${s?':'+p2(d.getSeconds()):''}`};
+const cargaJs=(u,listo)=>new Promise((ok,mal)=>{if(listo())return ok();const s=document.createElement('script');s.src=u[0];s.onload=()=>ok();s.onerror=()=>u[1]?cargaJs(u.slice(1),listo).then(ok,mal):mal();document.head.append(s)});
+const PDFJS=['https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js','https://unpkg.com/jspdf@4.2.1/dist/jspdf.umd.min.js'];
+let bajar=null; // función para guardar un archivo, si esta vista lo permite
+(async()=>{try{if(window.claude?.use){const d=await window.claude.use('downloads');if(d)bajar=(n,b)=>d.save({filename:n,data:b})}
+ else if(window.top===window.self)bajar=async(n,b)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}catch(e){}
+ bajar=bajar||false;document.dispatchEvent(new Event('bajar'))})();
+const latin=s=>String(s).replace(/[−–—]/g,'-').replace(/→/g,'>').replace(/…/g,'...').replace(/\t/g,'  ').replace(/[^\n\x20-\x7e\u00a0-\u00ff]/g,'?');
+function hacerPDF(d,s,color){const P=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true}),W=210,M=18,A=W-2*M;let y=0;
+ const f=(t,e,z,c='#17181c')=>{P.setFont(t,e);P.setFontSize(z);P.setTextColor(c)},pon=(t,x,yy,o)=>P.text(latin(t),x,yy,o),salto=n=>{if(y+n>274){P.addPage();y=20}};
+ P.setProperties({title:latin(d.j),author:latin(d.n),subject:'Bases de datos, unidad '+UT,keywords:s.sello,creator:'Juegos de BD'});
+ P.setFillColor(color);P.rect(0,0,W,40,'F');f('helvetica','bold',23,'#ffffff');pon(d.j,M,19);f('helvetica','normal',12,'#ffffff');pon('Bases de datos · Unidad '+UT+' · Entrega para Aules',M,29);
+ y=54;f('helvetica','bold',17);for(const l of P.splitTextToSize(latin(d.p?`${d.n} y ${d.p}`:d.n),A)){P.text(l,M,y);y+=7.5}
+ f('helvetica','normal',11,'#4a4d57');pon(`Partida empezada el ${fechaL(d.i)} · Documento generado el ${fechaL(d.f)}`,M,y);y+=6;if(!d.ok){f('helvetica','bold',11,'#b3132b');pon('Partida sin terminar',M,y);y+=6}
+ y+=3;const an=A/d.r.length;d.r.forEach(([r,v],i)=>{const x=M+an*i;f('helvetica','bold',16);pon(v,x,y+6);f('helvetica','normal',10,'#4a4d57');pon(r,x,y+11.500)});y+=19;
+ P.setDrawColor(color);P.setLineWidth(.7);P.rect(M,y,A,21);f('helvetica','normal',10,'#4a4d57');pon('Código de partida',M+5,y+7);pon('Huella del documento',M+A/2+2,y+7);f('courier','bold',15);pon(enGrupos(d.id),M+5,y+15);pon(enGrupos(s.h),M+A/2+2,y+15);y+=26;
+ f('helvetica','normal',9.500,'#4a4d57');for(const l of P.splitTextToSize(latin('El código identifica esta partida: dos documentos con el mismo código salen de la misma partida, aunque cambie el nombre. La huella deja de cuadrar si se modifica algún dato.'),A)){P.text(l,M,y);y+=4.400}
+ y+=6;d.l.forEach((r,i)=>{f('courier','normal',10);const q=r[2]?r[2].split('\n').flatMap(x=>P.splitTextToSize(latin(x)||' ',A-10)):[];salto(17+Math.min(q.length,30)*4.600);
+  f('helvetica','bold',12);pon(`${i+1}. ${r[0]}`,M,y);f('helvetica','normal',10,'#4a4d57');pon(r[1]+(r[3]?` · ${fechaL(r[3],1)}`:''),M,y+5);y+=8;
+  f('courier','normal',10);for(const l of q){if(y>272){P.addPage();y=20;f('courier','normal',10)}P.setFillColor('#eff0f4');P.rect(M,y-.2,A,4.800,'F');P.text(l,M+4,y+3.300);y+=4.600}y+=7});
+ const n=P.getNumberOfPages();for(let i=1;i<=n;i++){P.setPage(i);f('helvetica','normal',9,'#4a4d57');pon(`Código ${enGrupos(d.id)} · Huella ${enGrupos(s.h)}`,M,288);pon(`${i} de ${n}`,W-M,288,{align:'right'})}
+ return P.output('blob')}
+const hacerTexto=(d,s)=>`${d.j} (UT${UT})\nAlumno/a: ${d.p?`${d.n} y ${d.p}`:d.n}\nPartida empezada: ${fechaL(d.i)}\nDocumento generado: ${fechaL(d.f)}${d.ok?'':'\nPartida sin terminar'}\n${d.r.map(([r,v])=>`${r}: ${v}`).join(' · ')}\nCódigo de partida: ${enGrupos(d.id)}\nHuella del documento: ${enGrupos(s.h)}\n\n${d.l.map((r,i)=>`${i+1}. ${r[0]} · ${r[1]}${r[2]?'\n'+r[2]:''}`).join('\n\n')}\n\nNo borres la línea siguiente: es el sello del documento.\n${s.sello}`;
+function abrirDoc(p){let d=$('#informe');if(!d){d=document.createElement('dialog');d.id='informe';document.body.append(d)}
+ if(!p){d.innerHTML='<form method="dialog"><h2>Documento para Aules</h2><p>Todavía no hay nada que entregar. Juega primero una partida.</p><div class="botones"><button class="pri">Entendido</button></div></form>';d.showModal();return}
+ let ya='';try{ya=localStorage.getItem('bd-nombre')||''}catch(e){}
+ d.innerHTML=`<form method="dialog"><h2>Documento para Aules</h2>${p.fin?'':'<p><b>La partida no está terminada.</b> El documento lo indicará.</p>'}<p>Genera el documento y súbelo a la tarea. Lleva el código de tu partida: si dos personas entregan la misma o se cambia algún dato, se verá al corregir.</p><label for="inf-n">Nombre y apellidos</label><input id="inf-n" autocomplete="name" maxlength="80">${p.pareja?'<label for="inf-p">Si habéis jugado en pareja, nombre y apellidos de la otra persona</label><input id="inf-p" maxlength="80" autocomplete="off">':''}<p style="margin-top:14px">Código de partida: <b style="font-family:var(--mono)">${enGrupos(p.id)}</b></p><div class="botones"><button type="button" class="pri" id="inf-d">Descargar PDF</button><button type="button" class="sec" id="inf-c">Copiar como texto</button><button class="sec" formnovalidate>Cerrar</button></div><p id="inf-m" role="status" style="margin-top:12px"></p></form>`;
+ const n=$('#inf-n'),q=$('#inf-p'),m=$('#inf-m'),bd=$('#inf-d'),bc=$('#inf-c');n.value=ya;
+ const ve=()=>{bd.hidden=bajar===false;bd.disabled=bajar===null;if(bajar===false){bc.className='pri';m.textContent=m.textContent||'En esta vista no se pueden descargar archivos. Copia el texto y pégalo en la entrega de Aules.'}};ve();document.addEventListener('bajar',ve,{once:true});
+ n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();(bd.hidden?bc:bd).click()}};
+ const arma=()=>{const nom=n.value.trim().replace(/\s+/g,' '),par=q?q.value.trim().replace(/\s+/g,' '):'';if(nom.split(' ').length<2){m.textContent='Escribe tu nombre y apellidos.';n.focus();return null}
+  try{localStorage.setItem('bd-nombre',nom)}catch(e){}
+  const a=(p.noms||[]).filter(x=>x!==nom);const o={v:1,j:p.juego,n:nom,id:p.id,i:p.desde,f:Date.now(),ok:!!p.fin,r:p.res.map(([x,y])=>[x,String(y)]),l:p.l.map(r=>[r.t,r.d,r.q||'',r.h||0])};if(par)o.p=par;if(a.length)o.a=a;if(!(p.noms||[]).includes(nom))p.noms.push(nom);p.alGenerar();return o};
+ const nomF=o=>llano(`${p.juego} ${o.n}`).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.pdf';
+ bd.onclick=async()=>{const o=arma();if(!o)return;bd.disabled=true;m.textContent='Generando el documento…';
+  try{await cargaJs(PDFJS,()=>window.jspdf);await bajar(nomF(o),hacerPDF(o,sellar(o),p.color));m.textContent='Documento listo. Súbelo a Aules tal cual, sin abrirlo con otro programa para guardarlo de nuevo.'}
+  catch(e){const c=e&&e.code;m.textContent=c==='declined'?'Has cancelado la descarga.':c==='rate_limited'?'Hay otra descarga en marcha. Espera un momento y vuelve a pulsar.':'No se ha podido descargar. Usa «Copiar como texto» y pégalo en la entrega de Aules.'}bd.disabled=false};
+ bc.onclick=async()=>{const o=arma();if(!o)return;const t=hacerTexto(o,sellar(o));try{await navigator.clipboard.writeText(t);m.textContent='Copiado. Pégalo completo en la entrega de Aules, con la última línea incluida.'}
+  catch(e){let z=$('#inf-t');if(!z){z=document.createElement('textarea');z.id='inf-t';z.rows=8;z.readOnly=true;z.setAttribute('aria-label','Texto del documento');m.after(z)}z.value=t;z.focus();z.select();m.textContent='Copia este texto con Ctrl+C y pégalo en la entrega de Aules.'}};
+ d.showModal()}
+function preguntar(texto,si,f){let d=$('#pregunta');if(!d){d=document.createElement('dialog');d.id='pregunta';document.body.append(d)}
+ d.innerHTML=`<form method="dialog"><p>${esc(texto)}</p><div class="botones"><button class="pri" value="si">${esc(si)}</button><button class="sec" value="no">Cancelar</button></div></form>`;d.onclose=()=>{if(d.returnValue==='si')f()};d.returnValue='';d.showModal()}
+const reloj=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+/* Carga del motor SQLite (sql.js 1.17.0) desde el CDN, con un segundo CDN de reserva */
+function cargarMotor(alListo){const btn=()=>document.querySelectorAll('[data-motor]');for(const b of btn())b.disabled=true;
+ const pon=u=>{if(!u.length){document.documentElement.dataset.motor='mal';return}const s=document.createElement('script');s.src=u[0];s.onerror=()=>pon(u.slice(1));s.onload=()=>initSqlJs().then(S=>{montar(S);document.documentElement.dataset.motor='ok';for(const b of btn())b.disabled=false;alListo&&alListo()}).catch(()=>pon(u.slice(1)));document.head.append(s)};
+ pon(['https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/sql-asm.js','https://unpkg.com/sql.js@1.17.0/dist/sql-asm.js'])}
+/* Los diez empleados */
+function retrato(id,clase=''){
+ const piel={1:'#f3c9a5',2:'#d79a6b',3:'#eab68c',4:'#a9683f',5:'#f5d2b3',6:'#f7cfae',7:'#c98a5b',8:'#efbf98',9:'#8a5230',10:'#e7b78f'}[id],s='#2a1a14';
+ const ojos=(y=62,r=3.2)=>`<circle cx="49" cy="${y}" r="${r}" fill="${s}"/><circle cx="71" cy="${y}" r="${r}" fill="${s}"/>`;
+ const cara=`<path d="M50 82h20v20H50z" fill="${piel}"/><path d="M50 90q10 8 20 0v-8H50z" fill="#000" opacity=".16"/><circle cx="35" cy="63" r="6" fill="${piel}"/><circle cx="85" cy="63" r="6" fill="${piel}"/><path d="M36 54q0-24 24-24t24 24v10q0 25-24 25T36 64z" fill="${piel}"/>`;
+ const cuerpo=(c,x='')=>`<path d="M14 140q0-34 30-39l16 8 16-8q30 5 30 39z" fill="${c}"/>${x}`;
+ const ceja=(a,b,c=s,w=3)=>`<path d="M43 ${a}q6-4 12 0M65 ${b}q6-4 12 0" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+ const boca=d=>`<path d="${d}" stroke="${s}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,nariz=`<path d="M60 62l-3 9h6" stroke="#000" stroke-opacity=".32" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const D={
+ 1:['#8fb9d6',cuerpo('#22304d','<path d="M47 102l13 14 13-14-4-3H51z" fill="#fff"/><path d="M50 108l10 5 10-5v10l-10-4-10 4z" fill="#c8283c"/>'),cara+`<path d="M35 60q-7-16 4-22-2 10 0 16zM85 60q7-16-4-22 2 10 0 16z" fill="#f2f2ee"/>`+ojos()+ceja(54,54,'#f2f2ee',4)+nariz+'<path d="M44 78q8-9 16-3 8-6 16 3-8 4-16 0-8 4-16 0z" fill="#f2f2ee"/>'],
+ 2:['#f3b7c6',cuerpo('#f7f7f4','<path d="M46 102l14 22 14-22" fill="#3d8f86"/><path d="M80 118h12v3H80z" fill="#c9d0d4"/>'),'<circle cx="60" cy="22" r="13" fill="#1d1620"/>'+cara+'<path d="M35 58q-2-30 25-30t25 30q-6-16-25-17-19 1-25 17z" fill="#1d1620"/>'+ojos()+`<g fill="none" stroke="#c8283c" stroke-width="3"><circle cx="48" cy="62" r="9.5"/><circle cx="72" cy="62" r="9.5"/><path d="M57.500 61h5"/></g>`+nariz+boca('M53 79q7 5 14 0')],
+ 3:['#f7d154',cuerpo('#7a3fb0','<path d="M48 102l12 10 12-10-3-3H51z" fill="#fff"/><path d="M56 109h8l3 22-7 8-7-8z" fill="#ff5d8f"/>'),cara+'<path d="M34 52q0-28 32-27 20 1 19 25-8-12-24-13-18 0-27 15z" fill="#4a2a18"/>'+ojos()+ceja(53,51,'#4a2a18')+nariz+'<path d="M49 76h22q-2 10-11 10t-11-10z" fill="#fff" stroke="#2a1a14" stroke-width="2"/><path d="M54 90h12l-6 7z" fill="#4a2a18"/>'],
+ 4:['#a6dcc0',cuerpo('#ef7d32','<path d="M48 102q12 12 24 0l-2-4H50z" fill="#fff"/>'),`<g fill="#20130f"><circle cx="40" cy="38" r="11"/><circle cx="54" cy="29" r="12"/><circle cx="69" cy="30" r="12"/><circle cx="81" cy="40" r="10"/></g>`+cara+`<g fill="#20130f"><circle cx="44" cy="38" r="8"/><circle cx="58" cy="35" r="8"/><circle cx="73" cy="37" r="8"/></g>`+ojos()+ceja(54,54)+nariz+boca('M54 79q6 4 12 0')+'<path d="M33 62V50a27 25 0 0 1 54 0v12" fill="none" stroke="#333a45" stroke-width="4"/><rect x="28" y="56" width="10" height="16" rx="4" fill="#333a45"/><rect x="82" y="56" width="10" height="16" rx="4" fill="#333a45"/><path d="M33 72q4 14 20 13" fill="none" stroke="#333a45" stroke-width="3"/>'],
+ 5:['#e7a98c',cuerpo('#1c6b73','<path d="M46 102l14 16 14-16-4-4H50z" fill="#f5d2b3"/><g fill="#fff"><circle cx="50" cy="105" r="3"/><circle cx="55" cy="109" r="3"/><circle cx="60" cy="111" r="3"/><circle cx="65" cy="109" r="3"/><circle cx="70" cy="105" r="3"/></g>'),'<path d="M28 84V52q0-30 32-30t32 30v32q-10 4-14-2V52H42v30q-4 6-14 2z" fill="#b9bcc4"/>'+cara+'<path d="M35 58q-1-30 27-30 24 0 23 28-14-2-24-14-8 12-26 16z" fill="#b9bcc4"/>'+ojos()+ceja(53,53,'#8b8e98')+nariz+'<path d="M52 78q4-3 8-1 4-2 8 1-8 8-16 0z" fill="#c8283c"/>'],
+ 6:['#c9c2e8',cuerpo('#7b4a24','<path d="M47 102l13 12 13-12-4-3H51z" fill="#fff"/><path d="M56 111h8l2 20-6 7-6-7z" fill="#2f7a3d"/>'),cara+'<path d="M34 56q-2-30 26-30 27 0 25 28-4-10-10-12-16 4-30-2-8 4-11 16z" fill="#c9481f"/>'+ojos(63,2.9)+`<path d="M43 56q6-2 12 1M65 53q6-6 12-2" stroke="#a83a17" stroke-width="3.4" fill="none" stroke-linecap="round"/>`+nariz+'<path d="M46 76q7-5 14-1 7-4 14 1" stroke="#a83a17" stroke-width="3.2" fill="none" stroke-linecap="round"/>'+boca('M55 82q6 1 10-3')],
+ 7:['#f2a65a',cuerpo('#2c4f9e','<path d="M50 100l10 8 10-8v40H50z" fill="#e8e3d6"/>'),cara+'<path d="M38 70q2 20 22 20t22-20q-8 8-22 8t-22-8z" fill="#3a2418" opacity=".45"/><path d="M30 48q2-26 30-26t30 26z" fill="#ffd028"/><path d="M26 46h68v6H26z" fill="#e0ad00"/><path d="M55 22h10v24H55z" fill="#e0ad00"/>'+ojos(63)+nariz+boca('M53 81h13')],
+ 8:['#9fd0e8',cuerpo('#3f6ab5','<path d="M34 103h9v37h-9zM77 103h9v37h-9z" fill="#2c4f9e"/><path d="M46 112h28v28H46z" fill="#2c4f9e"/>'),'<path d="M78 40q22 4 16 40-8-4-12-22z" fill="#6b3a1c"/>'+cara+'<path d="M35 56q-1-28 25-28t25 28q-8-10-25-10t-25 10z" fill="#6b3a1c"/><path d="M34 50q4-20 26-20t26 20q-12-8-26-8t-26 8z" fill="#d8342b"/><g fill="#fff"><circle cx="46" cy="41" r="2"/><circle cx="60" cy="36" r="2"/><circle cx="74" cy="41" r="2"/></g>'+ojos()+ceja(55,55,'#6b3a1c',2.6)+nariz+boca('M52 78q8 7 16 0')],
+ 9:['#ffd9a0',cuerpo('#c8283c','<path d="M46 101q14 16 28 0l-4-4H50z" fill="#8a5230"/>'),'<circle cx="60" cy="46" r="34" fill="#1b1211"/><circle cx="32" cy="60" r="13" fill="#1b1211"/><circle cx="88" cy="60" r="13" fill="#1b1211"/>'+cara+'<path d="M37 52q8-18 23-18t23 18q-10-8-23-8t-23 8z" fill="#1b1211"/>'+ojos()+ceja(54,54,'#1b1211')+nariz+boca('M52 77q8 8 16 0')+'<g fill="none" stroke="#f2b91d" stroke-width="2.600"><circle cx="34" cy="76" r="5.500"/><circle cx="86" cy="76" r="5.500"/></g>'],
+ 10:['#b7c7a0',cuerpo('#5c6470','<path d="M46 101q14 12 28 0v6q-14 12-28 0z" fill="#454c57"/>'),cara+'<path d="M33 52q0-30 27-30t27 30z" fill="#2f7a3d"/><path d="M31 46h58v10H31z" fill="#25602f"/><circle cx="60" cy="20" r="6" fill="#25602f"/>'+`<path d="M44 63h11M65 63h11" stroke="${s}" stroke-width="3.200" stroke-linecap="round"/><path d="M44 69q5 3 11 0M65 69q5 3 11 0" stroke="#000" stroke-opacity=".25" stroke-width="2" fill="none"/>`+nariz+boca('M54 81q6-3 12 0')]}[id];
+ return `<svg class="retrato ${clase}" viewBox="0 0 120 140" aria-hidden="true"><rect width="120" height="140" fill="${D[0]}"/>${D[1]}${D[2]}</svg>`}
+const NOMBRES={1:'Augusto',2:'Luisa',3:'Roldán',4:'Carlos',5:'Juana',6:'Cándido',7:'Galeote',8:'Eloísa',9:'Rosa',10:'Mario'};
+const RETOS=[
+{id:'m1',sb:0,s:1,q:8,t:'La benjamina',p:'¿Quién es la persona más joven de la empresa? Quiero su nombre y su fecha de nacimiento. Con una subconsulta, que los empates los carga el diablo.',cols:'nombre y fecha de nacimiento',req:['ESCALAR'],par:4,pistas:['La más joven es la que nació más tarde.','WHERE FecNaEmp = (SELECT MAX(FecNaEmp) FROM empleado)'],sol:'select NomEmp, FecNaEmp from empleado where FecNaEmp=(select MAX(FecNaEmp) from empleado)',r:'Soy yo. Y no pienso celebrarlo.'},
+{id:'m2',sb:0,s:1,q:5,t:'La distancia a la media',p:'Para cada empleado, su nombre y cuánto cobra por encima o por debajo del salario medio de la empresa.',cols:'nombre y diferencia con la media',par:3,pistas:['Una subconsulta escalar también cabe en el SELECT.','SalEmp - (SELECT AVG(SalEmp) FROM empleado)'],sol:'select NomEmp, SalEmp-(select AVG(SalEmp) from empleado) as Dif from empleado',r:'Yo salgo en positivo. Faltaría más.'},
+{id:'m3',sb:0,s:1,q:3,t:'Los mejor pagados de su casa',p:'Nombre y salario de quienes cobran más que la media de su propio departamento.',cols:'nombre y salario',req:['ESCALAR'],par:4,pistas:['La subconsulta necesita saber en qué departamento está cada fila.','… WHERE CodDep = e.CodDep'],sol:'select NomEmp, SalEmp from empleado e where SalEmp>(select AVG(SalEmp) from empleado where CodDep=e.CodDep)',r:'Rosa y un servidor. Qué dos.'},
+{id:'m4',sb:1,s:2,q:4,t:'Criados en los ochenta',p:'Dime el nombre de los empleados que tienen algún hijo nacido antes de 1990, según la tabla hijo.',cols:'nombre',req:['SUBIN'],par:3,pistas:['La subconsulta devuelve los códigos de esos padres y madres.',"CodEmp IN (SELECT CodEmp FROM hijo WHERE FecNaHi < '1990-01-01')"],sol:"select NomEmp from empleado where CodEmp in (select CodEmp from hijo where FecNaHi<'1990-01-01')",r:'Tres. Sus hijos ya tienen más canas que yo.'},
+{id:'m5',sb:1,s:2,q:7,t:'Sin interinos',p:'¿Qué centros no tienen ningún departamento con director en funciones (F)? Solo el nombre.',cols:'centro',req:['SUBIN'],par:3,pistas:['Busca los centros que sí tienen y quédate con los demás.',"CodCen NOT IN (SELECT CodCen FROM departamento WHERE TiDir = 'F')"],sol:"select NomCen from centro where CodCen not in (select CodCen from departamento where TiDir='F')",r:'Solo Dirección General. Allí nadie suelta la silla.'},
+{id:'m6',sb:2,s:3,q:10,t:'Por encima de todos nosotros',p:'¿Quién cobra más que todos los que trabajamos en el departamento PROZS? Nombre y salario.',cols:'nombre y salario',req:['ANYALL'],par:3,pistas:['Hay que superar a cada uno de ellos.',"SalEmp > ALL (SELECT SalEmp FROM empleado WHERE CodDep = 'PROZS')"],sol:"select NomEmp, SalEmp from empleado where SalEmp>ALL(select SalEmp from empleado where CodDep='PROZS')",r:'O sea, todos los que no trabajan aquí. Necesito un café.'},
+{id:'m7',sb:2,s:3,q:9,t:'Con superar a uno me vale',p:'¿Qué departamentos tienen más presupuesto que alguno de los del centro DIGE? Nombre y presupuesto.',cols:'departamento y presupuesto',req:['ANYALL'],par:3,pistas:['Basta con ganar al más pequeño de ellos.',"PreAnu > ANY (SELECT PreAnu FROM departamento WHERE CodCen = 'DIGE')"],sol:"select NomDep, PreAnu from departamento where PreAnu>ANY(select PreAnu from departamento where CodCen='DIGE')",r:'El mío, por supuesto. Y el de Augusto, por un pelo.'},
+{id:'m8',sb:2,s:3,q:6,t:'Alguien sin teléfono',p:'¿En qué departamentos existe al menos un empleado sin extensión telefónica? Dame el nombre.',cols:'departamento',req:['EXISTS'],par:5,pistas:['No te interesa quién es, solo si existe.','EXISTS (SELECT * FROM empleado WHERE CodDep = d.CodDep AND ExTelEmp IS NULL)'],sol:'select NomDep from departamento d where exists (select * from empleado where CodDep=d.CodDep and ExTelEmp is null)',r:'Solo Producción. Interesante. No, por nada.'},
+{id:'m9',sb:2,s:3,q:2,t:'Aquí falta nivel',p:'¿Qué habilidades no domina nadie, es decir, nadie tiene con nivel 9 o más? Dame la descripción.',cols:'habilidad',req:['EXISTS'],par:4,pistas:['Las habilidades que no tiene nadie también cuentan.','NOT EXISTS (SELECT * FROM habemp WHERE CodHab = h.CodHab AND NivHab >= 9)'],sol:'select DesHab from habilidad h where not exists (select * from habemp where CodHab=h.CodHab and NivHab>=9)',r:'Cuatro. Tengo una máquina que podría aprenderlas.'},
+{id:'m10',sb:3,s:4,q:3,t:'La media de los recuentos',p:'Entre quienes tienen alguna habilidad registrada, ¿cuántas tiene cada uno de media? Un solo número.',cols:'la media',req:[['CTE','DERIV']],par:5,pistas:['Primero cuentas por empleado y luego haces la media.','El comodín (WITH) sale más barato que la tabla derivada.'],sol:'with n as (select CodEmp, COUNT(*) as num from habemp group by CodEmp) select AVG(num) from n',r:'Una y media. Yo, una, pero muy buena.'},
+{id:'m11',sb:3,s:4,q:5,t:'Un nombre por centro',p:'De cada centro, quiero el código, el nombre de quien más cobra y su salario. Con una CTE, por favor.',cols:'código de centro, nombre y salario',req:['CTE'],par:8,pistas:['La CTE calcula el salario máximo de cada centro.','Después unes empleado, departamento y la CTE, y comparas los salarios.'],sol:'with m as (select d.CodCen, MAX(e.SalEmp) as maximo from empleado e join departamento d on e.CodDep=d.CodDep group by d.CodCen) select d.CodCen, e.NomEmp, e.SalEmp from empleado e join departamento d on e.CodDep=d.CodDep join m on d.CodCen=m.CodCen where e.SalEmp=m.maximo',r:'En Oficinas, la primera soy yo. Puedes enmarcarlo.'},
+{id:'m12',sb:3,s:4,q:1,t:'El último triunfo',p:'¿Qué departamentos tienen más empleados que la media de los departamentos? Código y número de empleados. Usa una CTE y aprovéchala dos veces.',cols:'código de departamento y número de empleados',req:['CTE'],par:8,pistas:['Define una vez el recuento por departamento.','WITH n AS (…) SELECT … FROM n WHERE num > (SELECT AVG(num) FROM n)'],sol:'with n as (select CodDep, COUNT(*) as num from empleado group by CodDep) select CodDep, num from n where num>(select AVG(num) from n)',r:'Tres partidas, tres derrotas. Te has ganado mi silla por un día.'}];
+
+const PALO={oros:`<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="23" fill="#f4bd1f" stroke="#b07f00" stroke-width="3"/><circle cx="25" cy="25" r="15" fill="none" stroke="#b07f00" stroke-width="2.500" stroke-dasharray="4 3"/><path d="M25 14l3.400 7.200 7.800 1-5.700 5.500 1.400 7.800-6.900-3.800-6.900 3.800 1.400-7.800-5.700-5.500 7.800-1z" fill="#d7332a"/></svg>`,
+copas:`<svg viewBox="0 0 44 56"><path d="M4 6h36q0 26-18 28Q4 32 4 6z" fill="#d7332a"/><path d="M4 6h36v6H4z" fill="#f4bd1f"/><path d="M19 33h6v11h-6z" fill="#1f67c2"/><path d="M9 52q0-9 13-9t13 9z" fill="#f4bd1f"/><circle cx="22" cy="21" r="4" fill="#f4bd1f"/></svg>`,
+espadas:`<svg viewBox="0 0 30 60"><path d="M15 1l6 8v30H9V9z" fill="#5aa2ee"/><path d="M15 1v38H9V9z" fill="#1f67c2"/><path d="M2 38h26v6H2z" fill="#f4bd1f"/><path d="M12 44h6v10h-6z" fill="#d7332a"/><circle cx="15" cy="56" r="3.800" fill="#f4bd1f"/></svg>`,
+bastos:`<svg viewBox="0 0 34 60"><path d="M9 8Q17-4 25 8q5 12-2 28l-2 20q-4 5-8 0l-2-20Q4 20 9 8z" fill="#a8692f"/><path d="M14 12v8M21 16v8M16 28v7" stroke="#6b3d14" stroke-width="3" stroke-linecap="round"/><path d="M25 14l7-5v8zM8 22l-7-4v8z" fill="#2c8a3c"/><path d="M11 42h12v5H11z" fill="#d7332a"/></svg>`};
+/* carta: [herramienta, palo, coste, nombre, plantilla] */
+const CARTAS=[['DISTINCT','oros',1,'DISTINCT','DISTINCT '],['CASE','oros',2,'CASE','CASE WHEN  THEN  ELSE  END'],
+['AGREG','copas',1,'SUM, AVG, COUNT…','SUM()'],['TEXTO','copas',1,'CONCAT, UPPER…','CONCAT()'],['NULOS','copas',1,'IFNULL, IF…','IFNULL(, )'],['NUMER','copas',1,'ROUND, FLOOR…','ROUND()'],
+['FECHA','copas',1,'Fechas','TIMESTAMPDIFF(YEAR, , )'],['ORDER','oros',1,'ORDER BY','ORDER BY '],['LIMIT','oros',1,'LIMIT','LIMIT '],['TIES','oros',1,'WITH TIES','FETCH FIRST 1 ROWS WITH TIES'],
+['WHERE','espadas',1,'WHERE','WHERE '],['BETWEEN','espadas',1,'BETWEEN','BETWEEN  AND '],['IN','espadas',1,'IN','IN ()'],['LIKE','espadas',1,'LIKE',"LIKE '%%'"],['ISNULL','espadas',1,'IS NULL','IS NULL'],['LOGIC','espadas',1,'AND, OR, NOT','AND '],
+['JOIN','bastos',2,'JOIN','JOIN  ON '],['UNION','bastos',2,'UNION','UNION '],['INTERSECT','bastos',2,'INTERSECT','INTERSECT '],['EXCEPT','bastos',2,'EXCEPT','EXCEPT '],['EXT','bastos',3,'LEFT y RIGHT JOIN','LEFT JOIN  ON ']];
+CARTAS.unshift(['GROUP','oros',2,'GROUP BY','GROUP BY ','sota'],['ROLLUP','oros',1,'WITH ROLLUP','WITH ROLLUP'],['HAVING','espadas',1,'HAVING','HAVING ','caballo'],['VENTANA','copas',3,'OVER','OVER (PARTITION BY )','rey'],['RANKING','copas',1,'RANK, NTILE…','RANK() '],['DESPL','copas',1,'LAG, LEAD…','LAG() '],['VISTA','bastos',2,'VISTA','CREATE VIEW  AS ','as']);
+CARTAS.unshift(['ESCALAR','oros',2,'(SELECT…)','(SELECT  FROM )','as'],['SUBIN','espadas',2,'IN (SELECT…)','IN (SELECT  FROM )'],['ANYALL','copas',2,'ANY y ALL','> ALL (SELECT  FROM )','caballo'],['EXISTS','espadas',2,'EXISTS','EXISTS (SELECT * FROM  WHERE )','sota'],['DERIV','bastos',3,'Tabla derivada','(SELECT  FROM ) AS t','rey'],['CTE','comodin',2,'WITH','WITH c AS (SELECT  FROM )\n','comodin']);
+const SOB=[[1,'Subconsultas escalares'],[2,'IN con subconsultas'],[3,'ANY, ALL y EXISTS'],[4,'Tablas derivadas y CTE']];
+const PEL={oros:['#f4bd1f','#b07f00'],copas:['#d7332a','#8d1710'],espadas:['#1f67c2','#12407d'],bastos:['#2c8a3c','#15551f'],comodin:['#7a3fb0','#4d2276']};
+/* Figuras de la baraja */
+function figura(t,p){const [a,b]=PEL[p],pi='#f3c9a5',s='#2a1a14',mini=(x,y,h)=>(PALO[p]||'').replace('<svg',`<svg x="${x}" y="${y}" height="${h}" width="${h}"`);
+ const cara=(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="${pi}"/><circle cx="${x-3}" cy="${y}" r="1.200" fill="${s}"/><circle cx="${x+3}" cy="${y}" r="1.200" fill="${s}"/><path d="M${x-2.500} ${y+4}q2.500 2 5 0" stroke="${s}" fill="none" stroke-width="1.200"/>`;
+ return `<svg viewBox="0 0 64 60">${{
+ sota:`<path d="M20 58l3-28q9-7 18 0l3 28z" fill="${a}"/><path d="M28 30h8v28h-8z" fill="#d7332a"/><path d="M41 33l9-7" stroke="${a}" stroke-width="5" stroke-linecap="round"/>${cara(32,20)}<path d="M22 15q10-12 20 0z" fill="#d7332a"/><path d="M41 13q8-5 7-12-7 2-10 9z" fill="${b}"/><path d="M23 17q-3 8 1 10M41 17q3 8-1 10" stroke="#7a3a14" stroke-width="3" fill="none"/>${mini(45,12,18)}`,
+ caballo:`<path d="M12 58V44q0-9 11-9h18q9 0 9 9v14h-7V47H20v11z" fill="#a8692f"/><path d="M42 40q0-16 6-20l10 6-2 6-6 0-2 10z" fill="#a8692f"/><path d="M44 22l4-6 3 5zM42 40q-2-12 4-18" fill="#5f3a17" stroke="#5f3a17" stroke-width="2.500"/><circle cx="51" cy="25" r="1.400" fill="${s}"/><path d="M13 40q-7 3-6 14" stroke="#5f3a17" stroke-width="3" fill="none"/><path d="M24 44l2-19q6-5 12 0l2 19z" fill="${a}"/><path d="M25 37l14 0" stroke="#f4bd1f" stroke-width="3"/>${cara(32,16)}<path d="M23 12q9-12 18 0l3 1H20z" fill="${b}"/>${mini(8,10,20)}`,
+ rey:`<path d="M14 58l5-28q13-8 26 0l5 28z" fill="${a}"/><path d="M26 29h12l3 29H23z" fill="#fff"/><path d="M29 32v26M35 32v26" stroke="#f4bd1f" stroke-width="2.500"/>${cara(32,20)}<path d="M24 21q0 13 8 14 8-1 8-14-2 5-8 5t-8-5z" fill="#e9e4da"/><path d="M22 14V3l5 5 5-7 5 7 5-5v11z" fill="#f4bd1f" stroke="#b07f00" stroke-width="1.200"/>${mini(46,22,18)}`,
+ comodin:`<path d="M19 58l4-22q9-5 18 0l4 22z" fill="#f4bd1f"/><path d="M32 33v25h13l-4-22q-5-3-9-3z" fill="#7a3fb0"/><path d="M20 36l6 7 6-6 6 6 6-7-4-4H24z" fill="#fff" stroke="#4d2276" stroke-width="1"/>${cara(32,24)}<path d="M24 22Q22 6 8 14q8 1 9 11 3 2 7-3z" fill="#7a3fb0"/><path d="M40 22Q42 6 56 14q-8 1-9 11-3 2-7-3z" fill="#2c8a3c"/><path d="M23 21q0-12 9-18 9 6 9 18-9-6-18 0z" fill="#d7332a"/><circle cx="8" cy="14" r="3" fill="#f4bd1f"/><circle cx="56" cy="14" r="3" fill="#f4bd1f"/><circle cx="32" cy="3" r="3" fill="#f4bd1f"/><circle cx="27" cy="52" r="1.800" fill="#7a3fb0"/><circle cx="37" cy="48" r="1.800" fill="#f4bd1f"/>`,
+ as:`<circle cx="32" cy="30" r="27" fill="none" stroke="${a}" stroke-width="2" stroke-dasharray="3 4"/>${mini(8,5,50)}`}[t]}</svg>`}
+const carta=(c,x='')=>`<button type="button" class="carta ${c[1]} ${x}" data-h="${c[0]}" aria-label="${c[3]}, cuesta ${c[2]}"><span class="v">${c[2]}</span><span class="v v2" aria-hidden="true">${c[2]}</span>${c[5]?`<span class="dib fig" aria-hidden="true">${figura(c[5],c[1])}</span>`:`<span class="dib n${c[2]}" aria-hidden="true">${PALO[c[1]].repeat(c[2])}</span>`}<span class="t">${c[3]}</span></button>`;
+const G=guardado('bd-mazo-ut8',{vis:[],i:0,ok:{},pis:{},borr:'',sb:-1}),E=G.e;let ver=0,puestas=new Set();
+const ed=crearEditor($('#ed'),{alEscribir:v=>{if(ver===E.i&&!E.ok[RETOS[ver].id]){E.borr=v;G.guardar()}mesa(v)},alEjecutar:()=>!$('#run').disabled&&juega()});const refrescaT=crearTablas($('#tablas'),ed);const recreaVistas=vistasDe(E,()=>G.guardar(),refrescaT);
+const fichas=()=>Object.values(E.ok).reduce((s,o)=>s+o.f,0),coste=u=>CARTAS.filter(c=>u.has(c[0])).reduce((s,c)=>s+c[2],0);
+/* Detecta las cartas mientras se escribe, aunque la consulta esté a medias */
+function usadas(v){const cv=/^\s*(create(\s+or\s+replace)?|alter)\s+view\s+\w+\s*(\([^)]*\))?\s*as\s+/i.exec(v);if(cv){const u=new Set(usadas(v.slice(cv[0].length)));u.add('VISTA');return u}try{return analizar(v).usa}catch(e){
+ const k=trocear(v).filter(x=>x.t!=='ws'),u=new Set();k.forEach((x,i)=>{if(x.t!=='id')return;const n=k[i+1],w=x.u;if(n?.v==='(')for(const g in FUN)if(FUN[g].has(w))u.add(g);
+  if(/^(DISTINCT|CASE|WHERE|IN|UNION|INTERSECT|EXCEPT|LIMIT|LIKE|BETWEEN)$/.test(w))u.add(w);if(w==='ORDER')u.add('ORDER');if(w==='FETCH')u.add('TIES');if(w==='IS')u.add('ISNULL');if(w==='OR')u.add('LOGIC');if(w==='GROUP'||w==='HAVING'||w==='ROLLUP')u.add(w);if((w==='SELECT'||w==='WITH')&&k[i-1]?.v==='('){const c=claseSub(k,i-1);if(c)u.add({escalar:'ESCALAR',in:'SUBIN',anyall:'ANYALL',exists:'EXISTS',tabla:'DERIV',cte:'CTE'}[c])}if(w==='WITH'&&n&&n.u!=='ROLLUP'&&n.u!=='TIES')u.add('CTE');if(w==='IN'&&n?.v==='('&&/^(SELECT|WITH)$/.test(k[i+2]?.u))u.delete('IN');if(w==='OVER')u.add('VENTANA');if(w==='VIEW')u.add('VISTA');if((w==='LEFT'||w==='RIGHT')&&/^(JOIN|OUTER)$/.test(n?.u))u.add('EXT');if(w==='JOIN'&&!/^(LEFT|RIGHT|OUTER)$/.test(k[i-1]?.u))u.add('JOIN')});return u}}
+function mesa(v){const u=usadas(v),j=$('#jugadas');
+ for(const c of [...j.querySelectorAll('.carta')])if(!u.has(c.dataset.h))c.remove();
+ for(const c of CARTAS)if(u.has(c[0])&&!j.querySelector(`[data-h=${c[0]}]`)){j.querySelector('p')?.remove();j.insertAdjacentHTML('beforeend',carta(c))}
+ if(!u.size)j.innerHTML='<p>Las cartas que uses al escribir irán apareciendo aquí.</p>';
+ const r=RETOS[ver],t=coste(u);$('#coste').textContent=`Coste ${t} · par ${r.par}`;puestas=u;for(const b of document.querySelectorAll('#abanico .carta'))b.classList.toggle('puesta',u.has(b.dataset.h))}
+function cabeza(){$('#bolsa').textContent=`${fichas()} de 36 fichas`;$('#manos').innerHTML=RETOS.map((r,i)=>{const o=E.ok[r.id];return `<button data-i="${i}" class="${o?'ok':''}" ${i>E.i?'disabled':''} aria-current="${i===ver}" aria-label="Mano ${i+1}${o?', '+o.f+' fichas':''}">${i+1}${o?`<small>${'●'.repeat(o.f)}${'○'.repeat(3-o.f)}</small>`:''}</button>`}).join('');const c=$('#manos'),a=$('[aria-current=true]',c);if(a)c.scrollLeft=a.offsetLeft-c.offsetLeft-60}
+function abanico(){const s=SOB[RETOS[Math.min(E.i,11)].sb][0];$('#abanico').innerHTML=CARTAS.filter(c=>HERR[c[0]].s<=s).sort((a,b)=>HERR[b[0]].s-HERR[a[0]].s).map(c=>carta(c)).join('')+SOB.filter(x=>x[0]>s).map(x=>`<div class="dorso"><span>Sesión ${x[0]}</span></div>`).join('')}
+function rival(){const r=RETOS[ver],n=E.pis[r.id]||0,ok=E.ok[r.id];
+ $('#rival').innerHTML=`<div>${retrato(r.q)}<p class="nom">${NOMBRES[r.q]}</p></div><div class="bocadillo"><p class="ses">Mano ${ver+1} · sesión ${r.s}</p><h2>${r.t}</h2><p>${r.p}</p>${n?`<ul>${r.pistas.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')}${n>2?`<li><code>${esc(r.sol)}</code></li>`:''}</ul>`:''}</div>`;
+ const q=$('#pista');q.hidden=!!ok||n>2;q.textContent=n<1?'Pedir una pista (−1 ficha)':n<2?'Otra pista':'Ver la solución (0 fichas)'}
+function sobre(n){const [s,t]=SOB[n];let d=$('#sobre');if(!d){d=document.createElement('dialog');d.id='sobre';document.body.append(d)}
+ d.innerHTML=`<form method="dialog"><h2>Sobre de la sesión ${s}: ${t}</h2><p>${n?'Cartas nuevas para tu mano.':'Vuelves a la mesa con todas las cartas de las unidades 6 y 7, y una nueva. El número es lo que cuesta cada una: gana la mano con la consulta correcta y gasta el par o menos para llevarte las 3 fichas.'}</p><div class="abre">${CARTAS.filter(c=>HERR[c[0]].s===s).map((c,i)=>carta(c).replace('<button','<div').replace('</button>','</div>').replace('class=',`style="animation-delay:${i*.12}s" class=`)).join('')}</div><div class="botones"><button class="pri">A la mesa</button></div></form>`;
+ E.sb=Math.max(E.sb,n);G.guardar();if(!d.open)d.showModal()}
+function abre(i){ver=i;const r=RETOS[i];$('#salida').innerHTML='';$('#jugadas').innerHTML='';cabeza();rival();abanico();ed.set(E.ok[r.id]?E.ok[r.id].sql:i===E.i?E.borr:'');if(r.sb>E.sb)sobre(r.sb)}
+function juega(){const r=RETOS[ver],s=$('#salida');let res;try{res=ejecutar(ed.get(),hasta(r.s))}catch(e){pintarError(s,e);return}
+ pintarRes(s,res);const c=corregir(res,r);if(!c.ok){pintarAviso(s,c.casi?'casi':'info',c.msg);return}
+ const t=coste(res.usa),n=E.pis[r.id]||0,f=n>2?0:Math.max(1,(t<=r.par?3:t===r.par+1?2:1)-(n?1:0)),ant=E.ok[r.id];
+ if(!ant||f>ant.f||(f===ant.f&&t<ant.c))E.ok[r.id]={sql:ed.get().trim(),f:ant&&n>2?ant.f:f,c:t,h:Date.now()};if(E.i===ver){E.i=Math.min(E.i+1,12);E.borr=''}G.guardar();cabeza();rival();
+ const a=pintarAviso(s,'bien','');a.innerHTML=`<p><b>${f===3?'Mano maestra':f?'Mano ganada':'Mano resuelta'}: ${f} ${f===1?'ficha':'fichas'}</b></p><p>${r.r} Has gastado ${t} y el par es ${r.par}.${t>r.par?' Puedes volver a jugarla con menos cartas.':''}</p>${ver<11?'<button class="pri" data-x="sig">Siguiente mano</button>':`<button class="pri" data-x="inf">Documento para Aules</button>`}`;$('button',a).focus({preventScroll:true})}
+function pon(h){const c=CARTAS.find(x=>x[0]===h),t=c[4];ed.insertar(t);const hueco=t.search(/\(\)|\(,|  |%%/);if(hueco>=0){const b=ed.caja,p=b.selectionStart-t.length+hueco+1;b.setSelectionRange(p,p)}$('#ed').scrollIntoView({block:'nearest',behavior:quieto()?'auto':'smooth'})}
+$('#abanico').onclick=e=>{const b=e.target.closest('.carta');if(b)pon(b.dataset.h)};
+$('#jugadas').onclick=()=>ed.foco();$('#run').onclick=juega;$('#pista').onclick=()=>{const r=RETOS[ver];E.pis[r.id]=(E.pis[r.id]||0)+1;G.guardar();rival()};
+$('#manos').onclick=e=>{const b=e.target.closest('button');if(b)abre(+b.dataset.i)};
+$('#salida').onclick=e=>{const x=e.target.dataset?.x;if(x==='sig'){abre(ver+1);$('#manos').scrollIntoView({behavior:quieto()?'auto':'smooth'})}if(x==='inf')informe()};
+const informe=()=>{const h=RETOS.filter(r=>E.ok[r.id]);abrirDoc(h.length?{juego:'El mazo de cláusulas 3',color:'#17527e',id:E.pid,desde:E.desde,noms:E.noms,alGenerar:G.guardar,fin:h.length===12,res:[['Manos',`${h.length} de 12`],['Fichas',`${fichas()} de 36`]],l:h.map(r=>({t:r.t,d:`Sesión ${r.s} · ${E.ok[r.id].f} ${E.ok[r.id].f===1?'ficha':'fichas'} · coste ${E.ok[r.id].c}, par ${r.par} · ${(n=>n>2?'con la solución':n?`${n} ${n===1?'pista':'pistas'}`:'sin pistas')(E.pis[r.id]||0)}`,q:E.ok[r.id].sql,h:E.ok[r.id].h}))}:null)};
+$('#inf').onclick=informe;$('#reglas').onclick=()=>sobre(0);$('#cero').onclick=()=>preguntar('Se perderán las manos ganadas y las fichas.','Empezar de cero',()=>{vaciarVistas();G.borrar();abre(0)});
+G.listo(()=>abre(Math.min(E.i,11)));cargarMotor(()=>{recreaVistas();mesa(ed.get())});
+</script></body></html>

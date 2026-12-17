@@ -1908,7 +1908,6 @@
 <span class="linenos" data-linenos="13 "></span><span class="c1">-- |      9 | 12124    | Mando Correa, Rosa          |     2 | 3100000.00 |</span>
 <span class="linenos" data-linenos="14 "></span><span class="c1">-- |     10 | NULL     | Mosc Amuerta, Mario         |     0 | 1300000.00 |</span>
 <span class="linenos" data-linenos="15 "></span><span class="c1">-- +--------+----------+-----------------------------+-------+------------+</span>
-<span class="linenos" data-linenos="16 "></span><span class="c1">-- 10 rows in set (0.000 sec)</span>
 </code></pre></div>
 <p>Por ejemplo, podemos obtener la cantidad que gasta la empresa en salarios de los empleados utilizaremos la función <code>SUM</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">SalEmp</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
@@ -1917,7 +1916,6 @@
 <span class="linenos" data-linenos="4 "></span><span class="c1">-- +-------------+</span>
 <span class="linenos" data-linenos="5 "></span><span class="c1">-- | 38900000.00 |</span>
 <span class="linenos" data-linenos="6 "></span><span class="c1">-- +-------------+</span>
-<span class="linenos" data-linenos="7 "></span><span class="c1">-- 1 row in set (0.001 sec)</span>
 </code></pre></div>
 <p>En el caso de <code>COUNT(expr)</code> es muy común emplear <code>COUNT(*)</code> para indicar todos los elementos de la consulta resultante. Dicho esto, también podemos hacerlo sobre una determinada columna, obteniendo cuantos de dichos elementos contienen valor. Si la columna contiene valores nulos, los obviará y no formarán parte del cálculo.</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">),</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">CodEmp</span><span class="p">),</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">ExTelEmp</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
@@ -1926,7 +1924,6 @@
 <span class="linenos" data-linenos="4 "></span><span class="c1">-- +----------+---------------+-----------------+</span>
 <span class="linenos" data-linenos="5 "></span><span class="c1">-- |       10 |            10 |               7 |</span>
 <span class="linenos" data-linenos="6 "></span><span class="c1">-- +----------+---------------+-----------------+</span>
-<span class="linenos" data-linenos="7 "></span><span class="c1">-- 1 row in set (0.001 sec)</span>
 </code></pre></div>
 <p>En este caso, obtenemos que tenemos diez registros, diez valores en código de empleado (que, al ser clave primaria, debe coincidir con el total de registros), pero en cambio sólo tenemos 7 extensiones telefónicas.</p>
 <p>Si lo que nos interesa es la cantidad de valores distintos que tenemos de una columna, podemos hacer un <code>COUNT(DISTINCT expr)</code>:</p>
@@ -1936,7 +1933,6 @@
 <span class="linenos" data-linenos="4 "></span><span class="c1">-- +----------+-----------------+---------------------------+--------------+------------------------+</span>
 <span class="linenos" data-linenos="5 "></span><span class="c1">-- |       10 |               7 |                         7 |           10 |                      3 |</span>
 <span class="linenos" data-linenos="6 "></span><span class="c1">-- +----------+-----------------+---------------------------+--------------+------------------------+</span>
-<span class="linenos" data-linenos="7 "></span><span class="c1">-- 1 row in set (0.000 sec)</span>
 </code></pre></div>
 <p>Aquí podemos observar cómo de las 7 extensiones telefónicas que teníamos, ninguna se repite. Pero en cambio, sabemos que todos los empleados tienen la cantidad de hijos anotada y que tenemos 3 posibles valores (<code>0</code>, <code>1</code> y <code>2</code> hijos).</p>
 <div class="admonition failure">
@@ -1947,9 +1943,9 @@
 <p class="admonition-title">COUNT(*) FILTER</p>
 <p>En <em>PostgreSQL</em> podemos utilizar <a href="https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-AGGREGATES">expresiones agregadas</a> sobre las funciones de agregación. Una de las expresiones más utilizadas es <a href="https://www.datacamp.com/doc/postgresql/filter"><code>FILTER</code></a>. Por ejemplo, podemos filtrar los elementos que queremos contar de una determinada expresión:</p>
 <div class="highlight"><span class="filename">PostgreSQL</span><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">),</span>
-<span class="hll"><span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="n">FILTER</span><span class="w"> </span><span class="p">(</span><span class="k">where</span><span class="w"> </span><span class="s1">'NumHi'</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">filtrado_sin_hijos</span>
+<span class="hll"><span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="n">FILTER</span><span class="w"> </span><span class="p">(</span><span class="k">where</span><span class="w"> </span><span class="ss">&quot;NumHi&quot;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">filtrado_sin_hijos</span>
 </span><span class="linenos" data-linenos="3 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="p">;</span>
-<span class="linenos" data-linenos="4 "></span><span class="c1">-- count | filtrado_sin_hijos </span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">--  count | filtrado_sin_hijos </span>
 <span class="linenos" data-linenos="5 "></span><span class="c1">-- -------+--------------------</span>
 <span class="linenos" data-linenos="6 "></span><span class="c1">--     10 |                  4</span>
 <span class="linenos" data-linenos="7 "></span><span class="c1">-- (1 row)</span>
@@ -1980,20 +1976,18 @@
 <span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Producción Zona Sur        | 108000000.00 | FAZS   |</span>
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- | Ventas Zona Sur            |  13500000.00 | OFZS   |</span>
 <span class="linenos" data-linenos="11 "></span><span class="c1">-- +----------------------------+--------------+--------+</span>
-<span class="linenos" data-linenos="12 "></span><span class="c1">-- 6 rows in set (0.000 sec)</span>
 </code></pre></div>
 <p>Podemos observar que tenemos 6 departamentos repartidos en 3 centros. ¿Y si quiero saber el presupuesto anual asignado a cada centro? Para ello, necesito agrupar por el código del centro y sumar los presupuestos. En la parte de <code>select</code> indicamos los datos a mostrar, y en <code>group by</code> las columnas por las que debe agrupar:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodCen</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">PreAnu</span><span class="p">)</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span>
 <span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">CodCen</span><span class="p">;</span>
 </span><span class="linenos" data-linenos=" 4 "></span><span class="c1">-- +--------+--------------+</span>
-<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- | CodCen | sum(PreAnu)  |</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- | CodCen | SUM(PreAnu)  |</span>
 <span class="linenos" data-linenos=" 6 "></span><span class="c1">-- +--------+--------------+</span>
 <span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | DIGE   |  51000000.00 |</span>
 <span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | FAZS   | 114200000.00 |</span>
 <span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | OFZS   |  27500000.00 |</span>
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- +--------+--------------+</span>
-<span class="linenos" data-linenos="11 "></span><span class="c1">-- 3 rows in set (0.002 sec)</span>
 </code></pre></div>
 <p>Es decir, el valor de <code>51000000.00</code> del centro <code>DIGE</code> se obtiene de sumar las filas de la tabla anterior de dicho centro, es decir, <code>26000000.00</code> y <code>25000000.00</code> de los departamentos <code>Dirección General</code> e <code>Investigación y Diseño</code>. Dicho de otro modo, al realizar una agrupación, se juntan las filas que tienen el mismo valor en la columna agrupada, y se realiza el cálculo indicado con dichas filas.</p>
 <p>¿Y si quiero obtener el nombre del centro en vez de su código? Podemos pensar que, si hago un <em>join</em> y muestro su nombre y el presupuesto, obtendré la misma información:</p>
@@ -2009,7 +2003,6 @@
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- | Oficinas Zona Sur  |  14000000.00 |</span>
 <span class="linenos" data-linenos="11 "></span><span class="c1">-- | Oficinas Zona Sur  |  13500000.00 |</span>
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- +--------------------+--------------+</span>
-<span class="linenos" data-linenos="13 "></span><span class="c1">-- 6 rows in set (0.002 sec)</span>
 </code></pre></div>
 <p>Pero no. Obtengo el resultado de realizar la combinación de las dos tablas, no el cálculo agregado sobre dichos centros. Así pues, necesito agrupar el resultado del <em>join</em>:</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="p">)</span>
@@ -2022,7 +2015,6 @@
 <span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Fábrica Zona Sur   |  114200000.00 |</span>
 <span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Oficinas Zona Sur  |   27500000.00 |</span>
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- +--------------------+---------------+</span>
-<span class="linenos" data-linenos="11 "></span><span class="c1">-- 3 rows in set (0.000 sec)</span>
 </code></pre></div>
 <h4 id="agrupaciones-con-combinaciones-externas">Agrupaciones con combinaciones externas<a class="headerlink" href="#agrupaciones-con-combinaciones-externas" title="Permanent link">&para;</a></h4>
 <p>En la unidad anterior obtuvimos las diferentes habilidades que tenían los empleados:</p>
@@ -2038,7 +2030,6 @@
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- |      5 | Alada Veraz, Juana          | RELPU  |      5 |      8 |</span>
 <span class="linenos" data-linenos="11 "></span><span class="c1">-- |      8 | Mascullas Alto, Eloísa      | FONTA  |      8 |      7 |</span>
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- +--------+-----------------------------+--------+--------+--------+</span>
-<span class="linenos" data-linenos="13 "></span><span class="c1">-- 6 rows in set (0.001 sec)</span>
 </code></pre></div>
 <p>Si queremos calcular cuantas habilidades tiene un empleado haremos:</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">he</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span>
@@ -2052,7 +2043,6 @@
 <span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Monforte Cid, Roldán        |                1 |</span>
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- | Saladino Mandamás, Augusto  |                2 |</span>
 <span class="linenos" data-linenos="11 "></span><span class="c1">-- +-----------------------------+------------------+</span>
-<span class="linenos" data-linenos="12 "></span><span class="c1">-- 4 rows in set (0.000 sec)</span>
 </code></pre></div>
 <p>El problema es que sólo aparecen los empleados que tienen habilidades, y realmente nos interesa que aparezcan todos los empleados, y si no tienen habilidades, que salga 0. Así pues, necesitamos hacer un <em>left join</em> para que salgan todos los empleados, independientemente de si tienen alguna habilidad:</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">he</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span>
@@ -2072,7 +2062,6 @@
 <span class="linenos" data-linenos="15 "></span><span class="c1">-- | Saladino Mandamás, Augusto  |                2 |</span>
 <span class="linenos" data-linenos="16 "></span><span class="c1">-- | Topaz Illán, Carlos         |                0 |</span>
 <span class="linenos" data-linenos="17 "></span><span class="c1">-- +-----------------------------+------------------+</span>
-<span class="linenos" data-linenos="18 "></span><span class="c1">-- 10 rows in set (0.000 sec)</span>
 </code></pre></div>
 <h4 id="agrupaciones-compuestas">Agrupaciones compuestas<a class="headerlink" href="#agrupaciones-compuestas" title="Permanent link">&para;</a></h4>
 <p>También es posible agrupar por más de una columna. Por ejemplo, podemos obtener el gasto en salario de empleados por centros y departamentos. Para ello, primero necesito combinar las tres tablas, y luego agrupar por el criterio deseado:</p>
@@ -2090,7 +2079,6 @@
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- | Oficinas Zona Sur  | Administración Zona Sur    |    6200000.00 |</span>
 <span class="linenos" data-linenos="13 "></span><span class="c1">-- | Oficinas Zona Sur  | Ventas Zona Sur            |    8400000.00 |</span>
 <span class="linenos" data-linenos="14 "></span><span class="c1">-- +--------------------+----------------------------+---------------+</span>
-<span class="linenos" data-linenos="15 "></span><span class="c1">-- 6 rows in set (0.001 sec)</span>
 </code></pre></div>
 <h4 id="select-n-group-by-n"><code>SELECT</code> N - <code>GROUP BY</code> N<a class="headerlink" href="#select-n-group-by-n" title="Permanent link">&para;</a></h4>
 <p>Es importante destacar que todas las columnas de la proyección (<code>SELECT</code>) que no forman parte de una función de agregación deben aparecer en el <code>GROUP BY</code>. Dicho de otro modo, si en el <code>SELECT</code> ponemos tres columnas y dos cálculos, en el <code>GROUP BY</code> deberemos poner las tres mismas columnas.</p>
@@ -2106,7 +2094,6 @@
 <span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Fábrica Zona Sur   | Jefatura Fábrica Zona Sur  |   12600000.00 |</span>
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- | Oficinas Zona Sur  | Administración Zona Sur    |   14600000.00 |</span>
 <span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------------------+----------------------------+---------------+</span>
-<span class="linenos" data-linenos="12 "></span><span class="c1">-- 3 rows in set (0.000 sec)</span>
 </code></pre></div>
 <p>En cambio, sí que es correcto agrupar por más columnas de las que mostramos (aunque su uso es cuestionable):</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">SELECT</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">SalEmp</span><span class="p">)</span>
@@ -2123,7 +2110,6 @@
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- | Administración Zona Sur    |    6200000.00 |</span>
 <span class="linenos" data-linenos="13 "></span><span class="c1">-- | Ventas Zona Sur            |    8400000.00 |</span>
 <span class="linenos" data-linenos="14 "></span><span class="c1">-- +----------------------------+---------------+</span>
-<span class="linenos" data-linenos="15 "></span><span class="c1">-- 6 rows in set (0.000 sec)</span>
 </code></pre></div>
 <h4 id="rollup"><code>ROLLUP</code><a class="headerlink" href="#rollup" title="Permanent link">&para;</a></h4>
 <p>Cuando hacemos una consulta con una agregación, podemos emplear la cláusula <a href="https://mariadb.com/kb/en/select-with-rollup/">SELECT ... WITH ROLLUP</a> para que añada filas extras con totales de la agregación.</p>
@@ -2139,7 +2125,6 @@
 <span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | OFZS   |  27500000.00 |</span>
 <span class="hll"><span class="linenos" data-linenos="10 "></span><span class="c1">-- | NULL   | 192700000.00 |</span>
 </span><span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------+--------------+</span>
-<span class="linenos" data-linenos="12 "></span><span class="c1">-- 4 rows in set (0.004 sec)</span>
 </code></pre></div>
 <p>En el caso de que la consulta agrupe por más de un valor, mostrará los diferentes subtotales:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span><span class="p">,</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">SalEmp</span><span class="p">)</span>
@@ -2161,7 +2146,6 @@
 <span class="hll"><span class="linenos" data-linenos="17 "></span><span class="c1">-- | Oficinas Zona Sur  | NULL                       |   14600000.00 |</span>
 </span><span class="hll"><span class="linenos" data-linenos="18 "></span><span class="c1">-- | NULL               | NULL                       |   38900000.00 |</span>
 </span><span class="linenos" data-linenos="19 "></span><span class="c1">-- +--------------------+----------------------------+---------------+</span>
-<span class="linenos" data-linenos="20 "></span><span class="c1">-- 10 rows in set (0.001 sec)</span>
 </code></pre></div>
 <div class="admonition info">
 <p class="admonition-title">PostgreSQL</p>
@@ -2179,7 +2163,7 @@
 <p>Para estos ejemplos, nos vamos a centrar en el presupuesto anual de los centros. Para ello, agrupamos por el nombre del centro y sumamos los presupuestos anuales de cada departamento:</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">,</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">PreCen</span>
 </span><span class="linenos" data-linenos=" 2 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodCen</span><span class="o">=</span><span class="k">c</span><span class="p">.</span><span class="n">CodCen</span>
-<span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="p">(</span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">);</span>
+<span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">;</span>
 </span><span class="linenos" data-linenos=" 4 "></span><span class="c1">-- +--------------------+--------------+</span>
 <span class="linenos" data-linenos=" 5 "></span><span class="c1">-- | NomCen             | PreCen       |</span>
 <span class="linenos" data-linenos=" 6 "></span><span class="c1">-- +--------------------+--------------+</span>
@@ -2187,47 +2171,44 @@
 <span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Fábrica Zona Sur   | 114200000.00 |</span>
 <span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Oficinas Zona Sur  |  27500000.00 |</span>
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- +--------------------+--------------+</span>
-<span class="linenos" data-linenos="11 "></span><span class="c1">-- 3 rows in set (0.002 sec)</span>
 </code></pre></div>
 <p>Si de este resultado quiero filtrar aquellos con más de 100.000.000 de presupuesto, necesito hacerlo mediante la cláusula <code>HAVING</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">,</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">PreCen</span>
-<span class="linenos" data-linenos=" 2 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodCen</span><span class="o">=</span><span class="k">c</span><span class="p">.</span><span class="n">CodCen</span>
-<span class="linenos" data-linenos=" 3 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="p">(</span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">)</span>
-<span class="hll"><span class="linenos" data-linenos=" 4 "></span><span class="k">HAVING</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100000000</span><span class="p">;</span>
-</span><span class="linenos" data-linenos=" 5 "></span><span class="c1">-- +-------------------+--------------+</span>
-<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- | NomCen            | PreCen       |</span>
-<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- +-------------------+--------------+</span>
-<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Fábrica Zona Sur  | 114200000.00 |</span>
-<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- +-------------------+--------------+</span>
-<span class="linenos" data-linenos="10 "></span><span class="c1">-- 1 row in set (0.007 sec)</span>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">,</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">PreCen</span>
+<span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodCen</span><span class="o">=</span><span class="k">c</span><span class="p">.</span><span class="n">CodCen</span>
+<span class="linenos" data-linenos="3 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span>
+<span class="hll"><span class="linenos" data-linenos="4 "></span><span class="k">HAVING</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100000000</span><span class="p">;</span>
+</span><span class="linenos" data-linenos="5 "></span><span class="c1">-- +-------------------+--------------+</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- | NomCen            | PreCen       |</span>
+<span class="linenos" data-linenos="7 "></span><span class="c1">-- +-------------------+--------------+</span>
+<span class="linenos" data-linenos="8 "></span><span class="c1">-- | Fábrica Zona Sur  | 114200000.00 |</span>
+<span class="linenos" data-linenos="9 "></span><span class="c1">-- +-------------------+--------------+</span>
 </code></pre></div>
 <p>Por supuesto, también podemos incluir un filtrado previo a la ejecución. Por ejemplo, para obtener el centro y presupuesto anual de aquellos centros con más de 100.000.000 de presupuesto y que sus departamentos tengan un presupuesto anual superior a 20.000.000, haríamos:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="p">)</span>
 <span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodCen</span><span class="o">=</span><span class="k">c</span><span class="p">.</span><span class="n">CodCen</span>
 <span class="hll"><span class="linenos" data-linenos="3 "></span><span class="k">where</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">20000000</span>
-</span><span class="linenos" data-linenos="4 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="p">(</span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">)</span>
+</span><span class="linenos" data-linenos="4 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span>
 <span class="hll"><span class="linenos" data-linenos="5 "></span><span class="k">HAVING</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100000000</span><span class="p">;</span>
 </span></code></pre></div>
 <p>Hagamos otro ejemplo. Supongamos que queremos recuperar el número de empleados que tiene cada departamento, pero sólo aquellos departamentos que tengan justo 2 empleados. Para ello, primero necesitamos hacer un <code>join</code> entre las tablas de departamento y empleado, luego agrupar por el nombre del departamento y contar el número de empleados. Finalmente, filtramos por aquellos departamentos que tengan exactamente 2 empleados:</p>
-<div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumEmp</span>
-</span><span class="linenos" data-linenos=" 2 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span>
-<span class="linenos" data-linenos=" 3 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span>
-<span class="hll"><span class="linenos" data-linenos=" 4 "></span><span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
-</span><span class="linenos" data-linenos=" 5 "></span><span class="c1">-- +-----------------+--------+</span>
-<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- | NomDep          | NumEmp |</span>
-<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- +-----------------+--------+</span>
-<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Ventas Zona Sur |      2 |</span>
-<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- +-----------------+--------+</span>
-<span class="linenos" data-linenos="10 "></span><span class="c1">-- 1 row in set (0.006 sec)</span>
+<div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumEmp</span>
+</span><span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span>
+<span class="linenos" data-linenos="3 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span>
+<span class="hll"><span class="linenos" data-linenos="4 "></span><span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</span><span class="linenos" data-linenos="5 "></span><span class="c1">-- +-----------------+--------+</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- | NomDep          | NumEmp |</span>
+<span class="linenos" data-linenos="7 "></span><span class="c1">-- +-----------------+--------+</span>
+<span class="linenos" data-linenos="8 "></span><span class="c1">-- | Ventas Zona Sur |      2 |</span>
+<span class="linenos" data-linenos="9 "></span><span class="c1">-- +-----------------+--------+</span>
 </code></pre></div>
 <p>En este caso, como estamos filtrando sobre el resultado de una función de agregación (<code>count</code>), debemos utilizar <code>HAVING</code>.</p>
-<p>Fíjate en que en el <code>HAVING</code> repetimos la función de agregación en vez de usar el alias <code>NumEmp</code>: según el orden de ejecución, el <code>HAVING</code> se evalúa antes que el <code>SELECT</code>. <em>MariaDB</em> acepta el alias como extensión, pero <em>PostgreSQL</em> devuelve un error.</p>
+<p>Fíjate en que en el <code>HAVING</code> repetimos la función de agregación en vez de usar el alias <code>NumEmp</code>: según el <a href="#orden-de-ejecucion">orden de ejecución</a>, el <code>HAVING</code> se evalúa antes que el <code>SELECT</code>. <em>MariaDB</em> acepta el alias como extensión, pero <em>PostgreSQL</em> devuelve un error.</p>
 <p>En cambio, si intentamos hacerlo con <code>WHERE</code>, obtendremos un error:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumEmp</span>
 <span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span>
 <span class="linenos" data-linenos="3 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span>
 <span class="linenos" data-linenos="4 "></span><span class="k">WHERE</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
-<span class="hll"><span class="linenos" data-linenos="5 "></span><span class="c1">-- ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'WHERE COUNT(e.CodEmp) = 2' at line 4</span>
+<span class="hll"><span class="linenos" data-linenos="5 "></span><span class="c1">-- ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near &#39;WHERE COUNT(e.CodEmp) = 2&#39; at line 4</span>
 </span></code></pre></div>
 <div class="admonition info">
 <p class="admonition-title">Recuerda</p>
@@ -2258,7 +2239,7 @@
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- | NomCen            | PreCen       |</span>
 <span class="linenos" data-linenos="11 "></span><span class="c1">-- +-------------------+--------------+</span>
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- | Fábrica Zona Sur  | 108000000.00 |</span>
-<span class="linenos" data-linenos="13 "></span><span class="c1">-- +-------------------+--------------+                   -- 7</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- +-------------------+--------------+                  </span>
 </code></pre></div>
 <h2 id="errores-comunes">Errores comunes<a class="headerlink" href="#errores-comunes" title="Permanent link">&para;</a></h2>
 <!--
@@ -2314,7 +2295,6 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
     <figcaption>Funciones Ventana - https://learnsql.com</figcaption>
 </figure>
 
-<hr />
 <p>Vamos a realizar un ejemplo para entender mejor qué podemos obtener mediante su uso. Para ello, vamos a recuperar para cada empleado, cuantos empleados trabajan en su mismo departamento, es decir, cuantos compañeros tiene.</p>
 <p>Nuestra primera idea, para obtener cuantas personas trabajan en un departamento, es agrupar por el código del departamento y contar cuantas personas trabajan.</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodDep</span><span class="p">;</span>
@@ -2328,7 +2308,6 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | PROZS  |        4 |</span>
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- | VENZS  |        2 |</span>
 <span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------+----------+</span>
-<span class="linenos" data-linenos="12 "></span><span class="c1">-- 6 rows in set (0.000 sec)</span>
 </code></pre></div>
 <p>Pero realmente queremos saber para cada empleado, cuantas personas trabajan con él, y por lo tanto, necesitamos obtener, por ejemplo, su nombre. Si intentamos seleccionar la columna <code>NomEmp</code> sin agrupar por ella, recuperaremos unos datos que no son los esperados (o en algunos SGBD incluso un error), ya que nos muestra el primer empleado de cada departamento:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span>
@@ -2343,7 +2322,6 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- | Forzado López, Galeote      | PROZS  |        4 |</span>
 <span class="linenos" data-linenos="11 "></span><span class="c1">-- | Monforte Cid, Roldán        | VENZS  |        2 |</span>
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- +-----------------------------+--------+----------+</span>
-<span class="linenos" data-linenos="13 "></span><span class="c1">-- 6 rows in set (0.000 sec)</span>
 </code></pre></div>
 <p>Mientras que una cláusula <code>group by</code> devolverá un registro por cada valor de grupo coincidente, una función de ventana, la cual no contrae los resultados por grupo, puede devolver un registro distinto para cada fila.</p>
 <p>Así que, si quisiéramos obtener el nombre de todos los empleados, y además, cuantos compañeros tiene, podemos realizar una partición por el código del departamento. Para ello, hemos de utilizar la cláusula <strong><code>OVER (PARTITION BY campo)</code></strong> precedida de la función ventana que queramos emplear; en este caso, contaremos:</p>
@@ -2364,7 +2342,6 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="15 "></span><span class="c1">-- | Topaz Illán, Carlos         | VENZS  |           2 |</span>
 <span class="linenos" data-linenos="16 "></span><span class="c1">-- | Monforte Cid, Roldán        | VENZS  |           2 |</span>
 <span class="linenos" data-linenos="17 "></span><span class="c1">-- +-----------------------------+--------+-------------+</span>
-<span class="linenos" data-linenos="18 "></span><span class="c1">-- 10 rows in set (0.000 sec)</span>
 </code></pre></div>
 <h3 id="sintaxis">Sintaxis<a class="headerlink" href="#sintaxis" title="Permanent link">&para;</a></h3>
 <p>La <a href="https://mariadb.com/docs/server/reference/sql-functions/special-functions/window-functions/window-functions-overview">sintaxis</a> básica que emplearemos es:</p>
@@ -2401,7 +2378,6 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="15 "></span><span class="c1">-- |      1 |      4 | Topaz Illán, Carlos         | VENZS  |</span>
 <span class="linenos" data-linenos="16 "></span><span class="c1">-- |      2 |      3 | Monforte Cid, Roldán        | VENZS  |</span>
 <span class="linenos" data-linenos="17 "></span><span class="c1">-- +--------+--------+-----------------------------+--------+</span>
-<span class="linenos" data-linenos="18 "></span><span class="c1">-- 10 rows in set (0.001 sec)</span>
 </code></pre></div>
 </li>
 <li>
@@ -2423,7 +2399,6 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="15 "></span><span class="c1">-- |      1 | Monforte Cid, Roldán        | VENZS  | 5200000.00 |</span>
 <span class="linenos" data-linenos="16 "></span><span class="c1">-- |      2 | Topaz Illán, Carlos         | VENZS  | 3200000.00 |</span>
 <span class="linenos" data-linenos="17 "></span><span class="c1">-- +--------+-----------------------------+--------+------------+</span>
-<span class="linenos" data-linenos="18 "></span><span class="c1">-- 10 rows in set (0.001 sec)</span>
 </code></pre></div>
 </li>
 <li>
@@ -2470,7 +2445,6 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="18 "></span><span class="c1">-- | Monforte Cid, Roldán        | 5200000.00 | VENZS  |       NULL | 3200000.00 |        NULL | -2000000.00 |</span>
 <span class="linenos" data-linenos="19 "></span><span class="c1">-- | Topaz Illán, Carlos         | 3200000.00 | VENZS  | 5200000.00 |       NULL | -2000000.00 |        NULL |</span>
 <span class="linenos" data-linenos="20 "></span><span class="c1">-- +-----------------------------+------------+--------+------------+------------+-------------+-------------+</span>
-<span class="linenos" data-linenos="21 "></span><span class="c1">-- 10 rows in set (0.001 sec)</span>
 </code></pre></div>
 </li>
 </ul>
@@ -2489,20 +2463,19 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
 <span class="linenos" data-linenos="4 "></span><span class="w">    </span><span class="k">where</span><span class="w"> </span><span class="n">NumHi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 </code></pre></div>
-<p>Una vez creada, podemos hacer consultas sobre la vista:</p>
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="p">;</span>
-<span class="linenos" data-linenos=" 2 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
-<span class="linenos" data-linenos=" 3 "></span><span class="c1">-- | CodEmp | CodDep | ExTelEmp | FecInEmp   | FecNaEmp   | NifEmp    | NomEmp                   | NumHi | SalEmp     |</span>
-<span class="linenos" data-linenos=" 4 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
-<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- |      2 | IN&amp;DI  | 2233     | 1991-06-14 | 1970-06-08 | 21231347K | Manrique Bacterio, Luisa |     0 | 4500000.00 |</span>
-<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- |      4 | VENZS  | 3838     | 1990-08-09 | 1975-02-21 | 38293923L | Topaz Illán, Carlos      |     0 | 3200000.00 |</span>
-<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- |      7 | PROZS  | NULL     | 1994-06-30 | 1975-08-07 | 47123132D | Forzado López, Galeote   |     0 | 1600000.00 |</span>
-<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- |     10 | PROZS  | NULL     | 1993-11-02 | 1975-01-07 | 32939393D | Mosc Amuerta, Mario      |     0 | 1300000.00 |</span>
-<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
-<span class="linenos" data-linenos="10 "></span><span class="c1">-- 4 rows in set (0.000 sec)</span>
+<p>Una vez creada la vista, podemos hacer consultas sobre ella como si fuera una tabla más. Por ejemplo, para recuperar todos los empleados que no tienen hijos:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="p">;</span>
+<span class="linenos" data-linenos="2 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
+<span class="linenos" data-linenos="3 "></span><span class="c1">-- | CodEmp | CodDep | ExTelEmp | FecInEmp   | FecNaEmp   | NifEmp    | NomEmp                   | NumHi | SalEmp     |</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- |      2 | IN&amp;DI  | 2233     | 1991-06-14 | 1970-06-08 | 21231347K | Manrique Bacterio, Luisa |     0 | 4500000.00 |</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- |      4 | VENZS  | 3838     | 1990-08-09 | 1975-02-21 | 38293923L | Topaz Illán, Carlos      |     0 | 3200000.00 |</span>
+<span class="linenos" data-linenos="7 "></span><span class="c1">-- |      7 | PROZS  | NULL     | 1994-06-30 | 1975-08-07 | 47123132D | Forzado López, Galeote   |     0 | 1600000.00 |</span>
+<span class="linenos" data-linenos="8 "></span><span class="c1">-- |     10 | PROZS  | NULL     | 1993-11-02 | 1975-01-07 | 32939393D | Mosc Amuerta, Mario      |     0 | 1300000.00 |</span>
+<span class="linenos" data-linenos="9 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
 </code></pre></div>
 <p>Las vistas, como estructuras virtuales, son dinámicas, al reflejar los cambios que se producen en las tablas de origen. Así pues, si insertamos un nuevo registro en <code>empleado</code> con <code>NumHi=0</code>, si volvemos a consultar <code>empleadosSinHijos</code>, veremos dicho valor:</p>
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">insert</span><span class="w"> </span><span class="k">into</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">values</span><span class="w"> </span><span class="p">(</span><span class="mi">33</span><span class="p">,</span><span class="w"> </span><span class="s1">'PROZS'</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="s1">'2024-11-30'</span><span class="p">,</span><span class="w"> </span><span class="s1">'1977-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'12345678A'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Casas García, Pedro'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1234567</span><span class="p">.</span><span class="mi">89</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">insert</span><span class="w"> </span><span class="k">into</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">values</span><span class="w"> </span><span class="p">(</span><span class="mi">33</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;PROZS&#39;</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-11-30&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;1977-01-01&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;12345678A&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Casas García, Pedro&#39;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1234567</span><span class="p">.</span><span class="mi">89</span><span class="p">);</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="p">;</span>
 <span class="linenos" data-linenos=" 3 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
 <span class="linenos" data-linenos=" 4 "></span><span class="c1">-- | CodEmp | CodDep | ExTelEmp | FecInEmp   | FecNaEmp   | NifEmp    | NomEmp                   | NumHi | SalEmp     |</span>
@@ -2513,7 +2486,6 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos=" 9 "></span><span class="c1">-- |     10 | PROZS  | NULL     | 1993-11-02 | 1975-01-07 | 32939393D | Mosc Amuerta, Mario      |     0 | 1300000.00 |</span>
 <span class="hll"><span class="linenos" data-linenos="10 "></span><span class="c1">-- |     33 | PROZS  | NULL     | 2024-11-30 | 1977-01-01 | 12345678A | Casas García, Pedro      |     0 | 1234567.89 |</span>
 </span><span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
-<span class="linenos" data-linenos="12 "></span><span class="c1">-- 5 rows in set (0.000 sec)</span>
 </code></pre></div>
 <p>Claramente, dicho registro forma parte de la tabla <code>empleado</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
@@ -2530,9 +2502,8 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- |      8 | PROZS  | NULL     | 1994-08-15 | 1976-06-15 | 32132154H | Mascullas Alto, Eloísa      |     1 | 1600000.00 |</span>
 <span class="linenos" data-linenos="13 "></span><span class="c1">-- |      9 | PROZS  | 12124    | 1982-06-10 | 1968-07-19 | 11312121D | Mando Correa, Rosa          |     2 | 3100000.00 |</span>
 <span class="linenos" data-linenos="14 "></span><span class="c1">-- |     10 | PROZS  | NULL     | 1993-11-02 | 1975-01-07 | 32939393D | Mosc Amuerta, Mario         |     0 | 1300000.00 |</span>
-<span class="hll"><span class="linenos" data-linenos="15 "></span><span class="c1">-- |     33 | PROZS  | 6666     | 2024-11-30 | 1977-01-01 | 12345678A | Casas García, Pedro         |     0 | 2345678.90 |</span>
+<span class="hll"><span class="linenos" data-linenos="15 "></span><span class="c1">-- |     33 | PROZS  | 6666     | 2024-11-30 | 1977-01-01 | 12345678A | Casas García, Pedro         |     0 | 1234567.89 |</span>
 </span><span class="linenos" data-linenos="16 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+-----------------------------+-------+------------+</span>
-<span class="linenos" data-linenos="17 "></span><span class="c1">-- 11 rows in set (0.000 sec)</span>
 </code></pre></div>
 <p>Además, en algunos casos, podemos utilizar una <a href="https://mariadb.com/kb/en/inserting-and-updating-with-views/">vista para insertar o modificar datos</a>, lo que repercute directamente en la tabla (o tablas) de la que procede:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">update</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="w"> </span><span class="k">set</span><span class="w"> </span><span class="n">ExTelEmp</span><span class="o">=</span><span class="mi">6666</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span><span class="o">=</span><span class="mi">2345678</span><span class="p">.</span><span class="mi">90</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodEmp</span><span class="o">=</span><span class="mi">33</span><span class="p">;</span>
@@ -2546,10 +2517,9 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos=" 9 "></span><span class="c1">-- |     10 | PROZS  | NULL     | 1993-11-02 | 1975-01-07 | 32939393D | Mosc Amuerta, Mario      |     0 | 1300000.00 |</span>
 <span class="hll"><span class="linenos" data-linenos="10 "></span><span class="c1">-- |     33 | PROZS  | 6666     | 2024-11-30 | 1977-01-01 | 12345678A | Casas García, Pedro      |     0 | 2345678.90 |</span>
 </span><span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
-<span class="linenos" data-linenos="12 "></span><span class="c1">-- 5 rows in set (0.000 sec)</span>
 </code></pre></div>
 <p>¿Y si inserto un nuevo empleado en la vista pero que sí tiene hijos?</p>
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">insert</span><span class="w"> </span><span class="k">into</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="w"> </span><span class="k">values</span><span class="w"> </span><span class="p">(</span><span class="mi">44</span><span class="p">,</span><span class="w"> </span><span class="s1">'PROZS'</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="s1">'2024-11-30'</span><span class="p">,</span><span class="w"> </span><span class="s1">'1977-01-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">'87654321A'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Blasco Antón, Estefanía'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1234567</span><span class="p">.</span><span class="mi">89</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">insert</span><span class="w"> </span><span class="k">into</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="w"> </span><span class="k">values</span><span class="w"> </span><span class="p">(</span><span class="mi">44</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;PROZS&#39;</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2024-11-30&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;1977-01-01&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;87654321A&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;Blasco Antón, Estefanía&#39;</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1234567</span><span class="p">.</span><span class="mi">89</span><span class="p">);</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="p">;</span>
 <span class="linenos" data-linenos=" 3 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
 <span class="linenos" data-linenos=" 4 "></span><span class="c1">-- | CodEmp | CodDep | ExTelEmp | FecInEmp   | FecNaEmp   | NifEmp    | NomEmp                   | NumHi | SalEmp     |</span>
@@ -2560,7 +2530,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos=" 9 "></span><span class="c1">-- |     10 | PROZS  | NULL     | 1993-11-02 | 1975-01-07 | 32939393D | Mosc Amuerta, Mario      |     0 | 1300000.00 |</span>
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- |     33 | PROZS  | 6666     | 2024-11-30 | 1977-01-01 | 12345678A | Casas García, Pedro      |     0 | 2345678.90 |</span>
 <span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+--------------------------+-------+------------+</span>
-<span class="linenos" data-linenos="12 "></span><span class="c1">-- 5 rows in set (0.000 sec)</span>
+<span class="linenos" data-linenos="12 "></span>
 <span class="linenos" data-linenos="13 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
 <span class="linenos" data-linenos="14 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+-----------------------------+-------+------------+</span>
 <span class="linenos" data-linenos="15 "></span><span class="c1">-- | CodEmp | CodDep | ExTelEmp | FecInEmp   | FecNaEmp   | NifEmp    | NomEmp                      | NumHi | SalEmp     |</span>
@@ -2578,7 +2548,6 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="27 "></span><span class="c1">-- |     33 | PROZS  | 6666     | 2024-11-30 | 1977-01-01 | 12345678A | Casas García, Pedro         |     0 | 2345678.90 |</span>
 <span class="hll"><span class="linenos" data-linenos="28 "></span><span class="c1">-- |     44 | PROZS  | NULL     | 2024-11-30 | 1977-01-01 | 87654321A | Blasco Antón, Estefanía     |     1 | 1234567.89 |</span>
 </span><span class="linenos" data-linenos="29 "></span><span class="c1">-- +--------+--------+----------+------------+------------+-----------+-----------------------------+-------+------------+</span>
-<span class="linenos" data-linenos="30 "></span><span class="c1">-- 12 rows in set (0.000 sec)</span>
 </code></pre></div>
 <div class="admonition question">
 <p class="admonition-title">Autoevaluación</p>
@@ -2620,13 +2589,44 @@ You cannot associate a trigger with a view.
 -->
 
 <h3 id="gestionando">Gestionando<a class="headerlink" href="#gestionando" title="Permanent link">&para;</a></h3>
-<p>Las vistas no se pueden modificar. Si necesitamos cambiar su estado, necesitamos borrarla y volverla a crear. Para ello, usaremos la sentencia <a href="https://mariadb.com/kb/en/drop-view/"><code>DROP VIEW nombre</code></a>:</p>
+<p>Para modificar una vista, podemos utilizar la sentencia <a href="https://mariadb.com/docs/server/server-usage/views/alter-view"><code>ALTER VIEW</code></a>, que nos permite cambiar la definición de una vista existente. Por ejemplo, si queremos modificar la vista <code>empleadosSinHijos</code> para incluir también a los empleados con un salario mayor a 2,000,000, podemos hacerlo así:</p>
+<div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos="1 "></span><span class="k">ALTER</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="w"> </span><span class="k">AS</span>
+</span><span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="o">*</span>
+<span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
+<span class="linenos" data-linenos="4 "></span><span class="w">    </span><span class="k">where</span><span class="w"> </span><span class="n">NumHi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">2000000</span><span class="p">;</span>
+</code></pre></div>
+<p>Recuerda que, al igual que con las tablas, podemos sustituir la vista si ya existe, utilizando <code>CREATE OR REPLACE VIEW</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos="1 "></span><span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="w"> </span><span class="k">AS</span>
+</span><span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="o">*</span>
+<span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
+<span class="linenos" data-linenos="4 "></span><span class="w">    </span><span class="k">where</span><span class="w"> </span><span class="n">NumHi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">2000000</span><span class="p">;</span>
+</code></pre></div>
+<p>Finalmente, si queremos eliminar una vista, podemos utilizar la sentencia <a href="https://mariadb.com/kb/en/drop-view/"><code>DROP VIEW</code></a>:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">DROP</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="p">;</span>
 </code></pre></div>
-<p>No hay una sentencia para recuperar las vistas de una base de datos, pero sí que podemos consultar los metadatos almacenados en <code>information_schema.VIEWS</code>:</p>
+<p>Para recuperar las vistas de una base de datos podemos utilizar la sentencia <a href="https://mariadb.com/kb/en/show-tables/"><code>SHOW FULL TABLES</code></a>, que además del nombre de cada tabla indica su tipo (<code>BASE TABLE</code> o <code>VIEW</code>). Así pues, si filtramos por el tipo, obtendremos únicamente las vistas:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">SHOW</span><span class="w"> </span><span class="k">FULL</span><span class="w"> </span><span class="n">TABLES</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">Table_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;VIEW&#39;</span><span class="p">;</span>
+<span class="linenos" data-linenos="2 "></span><span class="c1">-- +------ -------------+------------+</span>
+<span class="linenos" data-linenos="3 "></span><span class="c1">-- | Tables_in_empresa | Table_type |</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- +-------------------+------------+</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- | empleadosSinHijos | VIEW       |</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- +-------------------+------------+</span>
+<span class="linenos" data-linenos="7 "></span><span class="c1">-- 1 row in set (0.001 sec)</span>
+</code></pre></div>
+<p>Si queremos consultar la definición de una vista concreta, usaremos <a href="https://mariadb.com/kb/en/show-create-view/"><code>SHOW CREATE VIEW nombre</code></a>. Al tratarse de una salida muy ancha, es mejor terminar la sentencia con <code>\G</code> para que muestre cada columna en una línea:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">SHOW</span><span class="w"> </span><span class="k">CREATE</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">empleadosSinHijos</span><span class="err">\</span><span class="k">G</span>
+<span class="linenos" data-linenos="2 "></span><span class="c1">-- *************************** 1. row ***************************</span>
+<span class="linenos" data-linenos="3 "></span><span class="c1">--                 View: empleadosSinHijos</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">--          Create View: CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `empleadosSinHijos` AS select `empleado`.`CodEmp` AS `CodEmp`, ... from `empleado` where `empleado`.`NumHi` = 0</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- character_set_client: utf8mb4</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- collation_connection: utf8mb4_general_ci</span>
+<span class="linenos" data-linenos="7 "></span><span class="c1">-- 1 row in set (0.000 sec)</span>
+</code></pre></div>
+<p>Fíjate en que <em>MariaDB</em> no guarda la consulta tal cual la escribimos: sustituye el <code>*</code> por la lista de columnas existentes en el momento de crear la vista. Por ello, si después añadimos una columna a <code>empleado</code>, la vista no la mostrará hasta que la volvamos a crear.</p>
+<p>Por último, también podemos consultar los metadatos de las vistas almacenados en la tabla <a href="https://mariadb.com/kb/en/information-schema-views-table/"><code>information_schema.VIEWS</code></a>, lo que nos permite filtrar y combinar la información como en cualquier otra consulta:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="k">TABLE_NAME</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">vistas</span>
 <span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">VIEWS</span>
-<span class="linenos" data-linenos="3 "></span><span class="k">where</span><span class="w"> </span><span class="n">TABLE_SCHEMA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'empresa'</span><span class="p">;</span>
+<span class="linenos" data-linenos="3 "></span><span class="k">where</span><span class="w"> </span><span class="n">TABLE_SCHEMA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;empresa&#39;</span><span class="p">;</span>
 <span class="linenos" data-linenos="4 "></span><span class="c1">-- +-------------------+</span>
 <span class="linenos" data-linenos="5 "></span><span class="c1">-- | vistas            |</span>
 <span class="linenos" data-linenos="6 "></span><span class="c1">-- +-------------------+</span>
@@ -2866,7 +2866,6 @@ You cannot associate a trigger with a view.
 <span class="linenos" data-linenos="12 "></span>| VENZS  | Monforte Cid, Roldán        | 1984-06-08 | 1990-08-09     |               2253 |
 <span class="linenos" data-linenos="13 "></span>| VENZS  | Topaz Illán, Carlos         | 1990-08-09 | NULL           |               NULL |
 <span class="linenos" data-linenos="14 "></span>+--------+-----------------------------+------------+----------------+--------------------+
-<span class="linenos" data-linenos="15 "></span>10 rows in set (0.002 sec)
 </code></pre></div>
 </li>
 </ol>

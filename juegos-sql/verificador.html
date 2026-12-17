@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verificador de entregas SQL</title>
+<meta name="claude:search" content="Herramienta para el profesor que comprueba los documentos que generan los juegos SQL de las unidades 6 y 7. Se arrastra el zip de entregas de Aules o los PDF sueltos y señala partidas repetidas, documentos modificados y nombres que no coinciden con quien entrega.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--cielo:light-dark(#4fb3e8,#1d6f9e);--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#eaf2fa);--sua:light-dark(#4d5d73,#a9bbd0);--lin:light-dark(#d5e0ea,#26394f);--caja:light-dark(#eef6fb,#13263b);
+--mal:light-dark(#b3261e,#ff9d94);--ojo:light-dark(#9a4a00,#ffb366);--ok:light-dark(#17663a,#7fdca4);--nar:#ff7a1a;--mono:"JetBrains Mono",Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",sans-serif;overflow-x:clip}h1,h2,p{margin:0}button,textarea{font:inherit;color:inherit}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--nar);outline-offset:2px}
+.an{max-width:1200px;margin:0 auto;padding-inline:20px}h1{font:600 clamp(32px,5vw,50px)/1.05 Outfit,sans-serif}
+</style></head><body>
+<style>
+.sup{background:var(--cielo);color:#0c1c30;padding:34px 0 30px}:root[data-theme=dark] .sup{color:#fff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sup{color:#fff}}
+.sup p{margin-top:10px;max-width:66ch;font-size:17px}
+.zona{margin-top:22px;background:#fff;color:#10223a;border-radius:14px;padding:26px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;border:3px dashed #10223a}.zona.enc{background:#ffe3cc}.zona b{font:600 22px/1.2 Outfit,sans-serif;display:block}.zona div{flex:1 1 300px}
+.b{border:0;border-radius:9px;min-height:46px;padding:10px 20px;font-weight:700;cursor:pointer;background:var(--nar);color:#10223a}.b.s{background:none;box-shadow:inset 0 0 0 2px currentColor}
+</style>
+<header class="sup"><div class="an"><h1>Verificador de entregas SQL</h1><p>Comprueba los documentos de los juegos SQL de las unidades 6 y 7. Los archivos se leen en este navegador y no se envían a ningún sitio.</p>
+<div class="zona" id="zona"><div><b>Arrastra aquí el zip de entregas de Aules</b>También valen los PDF y los textos sueltos, todos a la vez.</div><button class="b" id="elige">Elegir archivos</button><button class="b s" id="ej">Ver un ejemplo</button><input type="file" id="arch" multiple hidden accept=".zip,.pdf,.txt,.html,.htm"></div></div></header>
+<style>
+main{padding-block:26px 60px}#est:not(:empty){margin-bottom:14px}.cifras{display:flex;flex-wrap:wrap;gap:8px 44px;margin-bottom:20px}.cifras div{font-size:16px;color:var(--sua)}.cifras b{display:block;font:600 44px/1 Outfit,sans-serif;color:var(--ink)}.cifras .m b{color:var(--mal)}.cifras .o b{color:var(--ojo)}
+.doc{border-top:1px solid var(--lin)}.doc summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:190px minmax(0,1.3fr) minmax(0,1.2fr) 168px;gap:4px 20px;padding:14px 4px;align-items:start}.doc summary::-webkit-details-marker{display:none}.doc summary:hover{background:var(--caja)}
+.doc .e{font-weight:700}.doc.mal .e{color:var(--mal)}.doc.ojo .e{color:var(--ojo)}.doc.ok .e{color:var(--ok)}.doc small{display:block;font-size:14px;color:var(--sua);overflow-wrap:anywhere}.doc .cod{font:700 15px/1.5 var(--mono)}.doc .por{grid-column:2/-1;font-size:15px}
+.det{background:var(--caja);border-radius:10px;padding:16px 18px;margin:0 0 16px}.det ol{margin:12px 0 0;padding-left:24px}.det li+li{margin-top:10px}.det pre{margin:4px 0 0;font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.pega{margin-top:30px}.pega label{font-weight:700;display:block;margin-bottom:6px}.pega textarea{width:100%;min-height:96px;background:var(--bg);border:2px solid var(--lin);border-radius:9px;padding:10px 12px;font:15px/1.5 var(--mono)}.acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.b.s2{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
+.guia{margin-top:34px}.guia h2{font:600 25px/1.2 Outfit,sans-serif;margin-bottom:10px}.guia dl{margin:0;display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px 20px}.guia dt{font-weight:700}.guia dd{margin:0}
+@media(max-width:820px){.doc summary{grid-template-columns:minmax(0,1fr)}.doc .por{grid-column:1}.guia dl{grid-template-columns:minmax(0,1fr)}.guia dd{margin-bottom:8px}}
+</style>
+<main class="an"><p id="est" role="status"></p><div class="cifras" id="cif"></div><div id="lista"></div>
+<div class="acc" id="acc" hidden><button class="b s2" id="cop">Copiar la tabla</button><button class="b s2" id="lim">Vaciar la lista</button></div>
+<section class="pega"><label for="txt">¿Te han entregado el documento como texto? Pégalo aquí</label><textarea id="txt"></textarea><div class="acc"><button class="b s2" id="anade">Añadir a la lista</button></div></section>
+<section class="guia"><h2>Qué significa cada aviso</h2><dl><dt>Partida repetida</dt><dd>Hay dos o más entregas con el mismo código de partida. Salen del mismo juego, aunque el nombre sea distinto.</dd><dt>Documento modificado</dt><dd>La huella no cuadra con los datos: alguien ha cambiado algo después de generarlo.</dd><dt>Revisar</dt><dd>El nombre no coincide con el de quien entrega, esa partida ya generó un documento a otro nombre o la han jugado en pareja.</dd><dt>Sin sello</dt><dd>El archivo no es un documento del juego, o se ha vuelto a guardar con otro programa. Pide el original.</dd><dt>Correcto</dt><dd>El sello cuadra y nadie más ha entregado esa partida.</dd></dl></section></main>
+<script>
+/* ===== Sello de los documentos: código de partida + huella SHA-256 ===== */
+const CLAVE_SELLO='empresa·ut6·Gozque-200000·v1';
+function sha256(txt){const K=[],H=[];let n=2;const fr=x=>((x-Math.floor(x))*4294967296)|0;while(K.length<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){if(H.length<8)H.push(fr(Math.sqrt(n)));K.push(fr(Math.cbrt(n)))}n++}
+ const b=new TextEncoder().encode(txt),L=((b.length+8)>>6)*16+16,w=new Int32Array(L);b.forEach((c,i)=>w[i>>2]|=c<<(24-i%4*8));w[b.length>>2]|=0x80<<(24-b.length%4*8);w[L-1]=b.length*8;
+ const r=(x,k)=>x>>>k|x<<32-k;for(let o=0;o<L;o+=16){const W=Array.from(w.subarray(o,o+16));for(let i=16;i<64;i++){const a=W[i-15],e=W[i-2];W[i]=(W[i-16]+(r(a,7)^r(a,18)^a>>>3)+W[i-7]+(r(e,17)^r(e,19)^e>>>10))|0}
+  let [a,c,d,e,f,g,h,j]=H;for(let i=0;i<64;i++){const t=(j+(r(f,6)^r(f,11)^r(f,25))+(f&g^~f&h)+K[i]+W[i])|0,u=((r(a,2)^r(a,13)^r(a,22))+(a&c^a&d^c&d))|0;j=h;h=g;g=f;f=(e+t)|0;e=d;d=c;c=a;a=(t+u)|0}
+  [a,c,d,e,f,g,h,j].forEach((v,i)=>H[i]=(H[i]+v)|0)}return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+const b64=s=>{let o='';for(const c of new TextEncoder().encode(s))o+=String.fromCharCode(c);return btoa(o).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const deb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+const nuevoCodigo=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+const enGrupos=s=>s.match(/.{4}/g).join('-');
+const huella=json=>sha256(CLAVE_SELLO+json).slice(0,16).toUpperCase();
+function sellar(d){const j=JSON.stringify(d),h=huella(j);return {h,sello:`BDUT${typeof UT==='undefined'?6:UT}:${b64(j)}.${h}:FIN`}}
+/* Busca el sello en el contenido de un archivo. null si no hay; {d,h,ok} si lo hay */
+function leerSello(txt){const rx=/BDUT\d+:([\w-]{20,})\.([0-9A-F]{16}):FIN/;const m=rx.exec(txt)||rx.exec(txt.replace(/<[^>]*>/g,'').replace(/\s+/g,''));if(!m)return null;
+ try{const j=deb64(m[1]),d=JSON.parse(j);if(!d||typeof d!=='object'||!Array.isArray(d.l))return null;return {d,h:m[2],ok:huella(j)===m[2]}}catch(e){return {d:null,h:m[2],ok:false}}}
+
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),p2=n=>String(n).padStart(2,'0');
+const fe=ms=>{const d=new Date(ms);return isNaN(d)?'—':`${p2(d.getDate())}/${p2(d.getMonth()+1)} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const llano=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),pal=s=>llano(s).split(/[^a-z0-9]+/).filter(x=>x.length>2);
+let L=[],num=0;
+/* Aules: «Apellidos, Nombre_12345_assignsubmission_file_/archivo.pdf» */
+const quien=r=>{const m=/([^/]+?)_\d+_assignsubmission_/.exec(r);return m?m[1].trim():''};
+const texto=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return s};
+function mete(ruta,t){const s=leerSello(t);L.push({k:num++,f:ruta.split('/').pop(),q:quien(ruta),s})}
+async function archivos(fs){const est=$('#est');est.textContent='Leyendo los archivos…';let mal=0;
+ for(const f of fs){try{const b=new Uint8Array(await f.arrayBuffer());
+  if(b[0]===0x50&&b[1]===0x4b){const z=await JSZip.loadAsync(b);for(const e of Object.values(z.files)){if(e.dir||!/\.(pdf|txt|html?)$/i.test(e.name)||/^__MACOSX|\/\._/.test(e.name))continue;mete(e.name,texto(await e.async('uint8array')))}}
+  else mete(f.name,texto(b))}catch(e){console.error(e);mal++}}
+ est.textContent=mal?`No se ${mal===1?'ha podido leer 1 archivo':`han podido leer ${mal} archivos`}.`:'';pinta()}
+function juzga(){const G=new Map();for(const x of L){if(x.s?.d?.id){const g=G.get(x.s.d.id)||[];g.push(x);G.set(x.s.d.id,g)}}
+ for(const x of L){const d=x.s?.d;x.n=[];
+  if(!x.s){x.c='mal';x.e='Sin sello';x.n.push('No contiene los datos del juego.');continue}
+  if(!d){x.c='mal';x.e='Documento modificado';x.n.push('El sello está dañado.');continue}
+  const g=G.get(d.id).filter(y=>y!==x),mismo=y=>(x.q&&x.q===y.q),otros=g.filter(y=>!mismo(y)),nom=y=>y.q||y.s.d.n;
+  x.c='ok';x.e='Correcto';
+  if(g.length>otros.length)x.n.push('Ha entregado varias versiones de la misma partida.');
+  const par=otros.length===1&&d.p&&otros[0].s.d.n===d.n&&otros[0].s.d.p===d.p;
+  if(par){x.c='ojo';x.e='Revisar';x.n.push(`Partida en pareja, entregada también por ${nom(otros[0])}.`)}
+  if(x.q){const t=new Set(pal(x.q)),va=n=>{const w=pal(n);return w.filter(p=>t.has(p)).length>=Math.min(2,w.length)};if(!va(d.n)&&!(d.p&&va(d.p))){x.c='ojo';x.e='Revisar';x.n.push(`El documento está a nombre de ${d.n}, pero lo entrega ${x.q}.`)}}
+  if(d.a?.length){x.c='ojo';x.e='Revisar';x.n.push(`Esta partida ya había generado un documento a nombre de ${d.a.join(', ')}.`)}
+  if(otros.length&&!par){x.c='mal';x.e='Partida repetida';x.n.unshift(`Misma partida que ${[...new Set(otros.map(y=>nom(y)+(nom(y)===nom(x)?` (${y.f})`:'')))].join(', ')}.`)}
+  if(!x.s.ok){x.c='mal';x.e='Documento modificado';x.n.unshift('La huella no cuadra con los datos.')}
+  if(!d.ok)x.n.push('La partida no estaba terminada.')}}
+function pinta(){juzga();const O={mal:0,ojo:1,ok:2},v=[...L].sort((a,b)=>O[a.c]-O[b.c]||String(a.s?.d?.id).localeCompare(String(b.s?.d?.id))||a.k-b.k),c=t=>L.filter(x=>x.c===t).length;
+ $('#acc').hidden=!L.length;$('#cif').innerHTML=L.length?`<div><b>${L.length}</b>${L.length===1?'documento':'documentos'}</div><div class="${c('mal')?'m':''}"><b>${c('mal')}</b>con problemas</div><div class="${c('ojo')?'o':''}"><b>${c('ojo')}</b>por revisar</div><div><b>${c('ok')}</b>correctos</div>`:'';
+ $('#lista').innerHTML=v.map(x=>{const d=x.s?.d,l=d&&d.l||[];return `<details class="doc ${x.c}"><summary><span class="e">${x.e}</span><span>${d?`<b>${esc(d.n)}${d.p?' y '+esc(d.p):''}</b>`:'<b>Desconocido</b>'}<small>${x.q?'Entrega: '+esc(x.q)+' · ':''}${esc(x.f)}</small></span><span>${d?`${esc(d.j)}<small>${(d.r||[]).map(([a,b])=>`${esc(a)}: ${esc(b)}`).join(' · ')}</small>`:''}</span><span class="cod">${d?.id?esc(String(d.id).replace(/(.{4})(?=.)/g,'$1-')):''}</span>${x.n.length?`<span class="por">${x.n.map(esc).join(' ')}</span>`:''}</summary>${d?`<div class="det"><p>Empezó el ${fe(d.i)} y generó el documento el ${fe(d.f)}. Huella: <span style="font-family:var(--mono)">${esc(x.s.h)}</span></p><ol>${l.map(r=>`<li><b>${esc(r[0])}</b> · ${esc(r[1])}${r[3]?' · '+fe(r[3]):''}<pre>${esc(r[2])}</pre></li>`).join('')}</ol></div>`:''}</details>`}).join('')}
+$('#elige').onclick=()=>$('#arch').click();$('#arch').onchange=e=>{archivos([...e.target.files]);e.target.value=''};
+const Z=$('#zona');for(const t of ['dragover','dragleave','drop'])addEventListener(t,e=>{e.preventDefault();Z.classList.toggle('enc',t==='dragover');if(t==='drop'&&e.dataTransfer.files.length)archivos([...e.dataTransfer.files])});
+$('#anade').onclick=()=>{const t=$('#txt');if(!t.value.trim())return;mete('Texto pegado',t.value);t.value='';pinta();$('#cif').scrollIntoView({block:'center'})};
+$('#lim').onclick=()=>{L=[];pinta()};
+$('#cop').onclick=async()=>{const t=['Estado\tAlumno/a\tEntrega\tJuego\tResultado\tCódigo\tNotas',...L.map(x=>{const d=x.s?.d;return [x.e,d?d.n+(d.p?' y '+d.p:''):'',x.q||x.f,d?.j||'',(d?.r||[]).map(r=>r.join(': ')).join(' · '),d?.id||'',x.n.join(' ')].join('\t')})].join('\n');try{await navigator.clipboard.writeText(t);$('#est').textContent='Tabla copiada. Puedes pegarla en una hoja de cálculo.'}catch(e){$('#est').textContent='No se ha podido copiar la tabla.'}};
+$('#ej').onclick=()=>{L=[];const a=Date.now(),h=36e5,D=(n,id,x={})=>({v:1,j:'El mazo de cláusulas',n,id,i:a-30*h,f:a-28*h,ok:true,r:[['Manos','12 de 12'],['Fichas','31 de 36']],l:[['Los niveles','Sesión 2 · 3 fichas','select distinct NivHab from habemp',a-29.500*h]],...x});
+ const E=(q,d,mal)=>{let s=sellar(d).sello;if(mal)s=s.replace(/:[\w-]+\./,':'+b64(JSON.stringify({...d,r:[['Manos','12 de 12'],['Fichas','36 de 36']]}))+'.');mete(`${q}_10${num}_assignsubmission_file_/mazo_ut6.pdf`,s)};
+ E('Ejemplo Uno Ana',D('Ana Ejemplo Uno','3F9A11C2D04E'));E('Ejemplo Dos Luis',D('Luis Ejemplo Dos','3F9A11C2D04E',{a:['Ana Ejemplo Uno']}));E('Ejemplo Tres Eva',D('Eva Ejemplo Tres','B07712AA90FE'),true);E('Ejemplo Cuatro Iván',D('Iván Ejemplo Cuatro','51D0E7C43B88'));E('Ejemplo Cinco Noa',D('Pau Ejemplo Seis','9C2E04F7A1B6'));mete('Ejemplo Siete Leo_109_assignsubmission_file_/apuntes.pdf','nada');
+ $('#est').textContent='Entregas inventadas para que veas cómo queda.';pinta()};
+for(const b of [$('#elige'),$('#ej')])b.disabled=false;
+(u=>{const p=u=>{if(!u.length)return;const s=document.createElement('script');s.src=u[0];s.onerror=()=>p(u.slice(1));document.head.append(s)};p(u)})(['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js']);
+</script></body></html>

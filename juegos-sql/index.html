@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juegos de SQL</title>
+<meta name="claude:search" content="Portada en español de los juegos para practicar consultas SQL con la base de datos empresa. Tarjetas ilustradas (auditoría con fotos e hilo, escape room en un edificio, baraja de cláusulas y becario en pixel art), cada uno con tres niveles: unidad 6, unidad 7 y unidad 8.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Courier+Prime:wght@400;700&family=Lilita+One&family=Nunito:wght@500;700;900&family=Yeseva+One&family=Work+Sans:wght@400;600;700&family=Pixelify+Sans:wght@400;700&family=Karla:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17130d}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Karla,Verdana,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,p{margin:0}a{color:inherit}:focus-visible{outline:4px solid var(--foco,#17130d);outline-offset:3px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cab{display:flex;flex-wrap:wrap;gap:6px 40px;align-items:baseline;justify-content:space-between;padding:20px clamp(18px,3vw,40px) 18px}
+.cab h1{font:400 clamp(32px,4.200vw,50px)/1 "Bowlby One","Arial Black",sans-serif}.cab p{flex:1 1 320px;font-size:18px}.cab b{font-size:18px}
+/* Rejilla: caben tantas columnas como permita la pantalla y las tarjetas nuevas se colocan solas */
+main{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));gap:clamp(22px,2.600vw,36px);align-content:start;padding:6px clamp(18px,3vw,40px) clamp(28px,4vw,48px)}
+.cab,main,.pie{width:100%;max-width:1480px;margin-inline:auto}
+</style></head><body>
+<header class="cab"><h1>Juegos de SQL</h1><p>Para practicar consultas con la base de datos empresa. Cada juego tiene un nivel por unidad.</p><b id="tot" hidden></b></header>
+<style>
+.j{--f:#dfe6ea;--t:#17130d;--b:#22343f;--bt:#fff;--foco:#fff;--h:700 clamp(25px,2.600vw,34px)/1.1 Karla,sans-serif;--n:#fff;--nt:#17130d;--hn:700 21px Karla,sans-serif;--r:10px;--barra:#17130d26;--lleno:#22343f;--lin:#ffffff8c;
+display:flex;flex-direction:column;background:var(--f);color:var(--t);overflow:hidden;border-radius:20px}.arte img{display:block;width:100%;height:100%;object-fit:cover}
+.arte{height:clamp(176px,23vh,236px);position:relative;overflow:hidden;flex:none}
+.txt{flex:1;display:flex;flex-direction:column;padding:20px clamp(18px,2vw,28px) 28px;background:var(--b);color:var(--bt)}.txt h2{font:var(--h);margin-bottom:5px}.txt>p{max-width:58ch}
+.niv{list-style:none;margin:auto 0 0;padding-top:18px!important;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:12px}
+.n{display:flex;flex-direction:column;gap:2px;height:100%;min-height:126px;padding:13px 15px 14px;text-decoration:none;background:var(--n);color:var(--nt);border-radius:var(--r,10px);transition:transform .16s}
+a.n:hover{transform:translateY(-4px)}.n b{font:var(--hn);line-height:1.1}.n span{line-height:1.3;font-size:16px}.n .p{margin-top:auto;padding-top:9px;font-size:15px;font-weight:700}
+.n i{display:block;height:8px;background:var(--barra);border-radius:4px;margin-top:5px;overflow:hidden}.n i::before{content:"";display:block;height:100%;width:var(--w,0%);background:var(--lleno)}
+@media(max-width:560px){.niv{grid-template-columns:minmax(0,1fr)}.n{min-height:0}.n .p{padding-top:5px}}
+/* auditoría */
+#auditoria{--f:#f5b81c;--t:#1a1512;--b:#0e4f57;--bt:#fff;--foco:#fff;--h:400 clamp(25px,2.600vw,34px)/1.05 "Bowlby One","Arial Black",sans-serif;--n:#fdf3cf;--nt:#1a1512;--hn:700 21px "Courier Prime",monospace;--r:3px;--barra:#1a151226;--lleno:#cf1f36;--lin:#ffffff8c}
+#auditoria .n{box-shadow:0 3px 0 #0003}
+.fotos{position:absolute;left:4%;right:4%;top:50%;transform:translateY(-46%);display:flex;justify-content:space-between;gap:2.500%;max-width:760px;margin:0 auto}.fotos div{position:relative;flex:1;background:#fff;padding:1.300% 1.300% 4.500%;box-shadow:0 6px 14px #5a3d0066}.fotos div::before{content:"";position:absolute;z-index:2;left:50%;top:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#cf1f36;box-shadow:inset -2px -3px 0 #0003}.fotos svg{display:block;width:100%;height:auto}.fotos .hilo{position:absolute;z-index:1;left:0;top:-4px;width:100%;height:26px}
+@media(max-width:560px){.fotos div:nth-child(n+4){display:none}.fotos{left:9%;right:9%}.fotos .c5{display:none}}@media(min-width:561px){.fotos .c3{display:none}}
+/* escape */
+#escape{--f:#ff7d66;--t:#2d1238;--b:#2d1238;--bt:#fff;--foco:#19c2ad;--h:400 clamp(27px,2.800vw,37px)/1.05 "Lilita One","Arial Black",sans-serif;--n:#ffedc2;--nt:#2d1238;--hn:400 23px "Lilita One",sans-serif;--r:16px;--barra:#2d123826;--lleno:#12a08e;--lin:#ffffff80;font-family:Nunito,sans-serif}
+.sol{position:absolute;width:250px;height:250px;border-radius:50%;background:#ffb38a;right:-40px;top:-70px}
+.edif{position:absolute;left:clamp(14px,3vw,40px);right:clamp(14px,3vw,40px);bottom:0;background:#2d1238;padding:9px 9px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.edif::before{content:"EMPRESA";position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font:400 22px/1 "Lilita One",sans-serif;letter-spacing:.14em;color:#ffedc2;background:#2d1238;padding:8px 10px 6px 14px;border-radius:8px 8px 0 0}
+.edif svg{display:block;width:100%;height:auto;border-radius:4px 4px 0 0}.edif .osc{filter:brightness(.36) saturate(.6)}
+/* mazo */
+#mazo{--f:#0f7a4f;--t:#fff;--b:#93501f;--bt:#fff;--foco:#f4bd1f;--h:400 clamp(27px,2.800vw,37px)/1.08 "Yeseva One",Georgia,serif;--n:#fffef8;--nt:#17201b;--hn:400 23px "Yeseva One",serif;--r:9px;--barra:#17201b26;--lleno:#d7332a;--lin:#ffffff8c;font-family:"Work Sans",sans-serif}
+#mazo .txt{border-top:10px solid #7a3d1c}#mazo .n{box-shadow:inset 0 0 0 5px #fffef8,inset 0 0 0 7px var(--p)}#mazo .n{padding:17px 18px}#mazo li:nth-child(1){--p:#1f67c2}#mazo li:nth-child(2){--p:#b07f00}#mazo li:nth-child(3){--p:#2c8a3c}
+.abanico{position:absolute;left:50%;top:34px}.carta{position:absolute;left:-50px;top:0;width:100px;height:146px;background:#fffef8;border-radius:9px;color:var(--p);box-shadow:0 4px 10px #00331d77;transform-origin:50% 480px;transform:rotate(var(--g))}
+.carta::before{content:"";position:absolute;inset:6px;border:2px solid var(--p);border-radius:5px}.carta .v{position:absolute;left:10px;top:8px;font:400 21px/1 "Yeseva One",serif;background:#fffef8;padding:0 3px 2px}.carta .d{position:absolute;left:12px;right:12px;top:32px;height:56px;display:flex;justify-content:center;align-items:center;gap:1px}.carta .d svg{height:100%;max-height:52px;width:auto;flex:0 1 auto}.carta .n2 svg{max-width:34px}.carta .n3 svg{max-width:24px}.carta .e{position:absolute;left:8px;right:8px;top:93px;text-align:center;font:700 13.500px/1.1 "Work Sans",sans-serif;color:#17201b}
+.oros{--p:#b07f00}.copas{--p:#d7332a}.espadas{--p:#1f67c2}.bastos{--p:#2c8a3c}
+/* becario */
+#becario{--f:#ffd23f;--t:#0c0f2e;--b:#2b40d9;--bt:#fff;--foco:#ffd23f;--h:700 clamp(27px,2.800vw,37px)/1.05 "Pixelify Sans",monospace;--n:#fff;--nt:#0c0f2e;--hn:700 23px "Pixelify Sans",monospace;--r:0;--barra:#0c0f2e26;--lleno:#ff6fa5;--lin:#ffffff8c}
+#becario .txt{border-top:4px solid #0c0f2e}#becario .n{box-shadow:0 0 0 3px #0c0f2e,7px 7px 0 #0c0f2e}#becario .n i{border-radius:0}#becario .niv{gap:20px}
+#becario canvas{position:absolute;right:0;bottom:0;height:100%;min-width:100%;width:auto;object-fit:cover;object-position:78% 100%;image-rendering:pixelated}@media(max-width:560px){#becario canvas{width:100%;object-position:58% 100%}}
+.pie{padding:16px clamp(18px,3vw,40px);font-size:16px;display:flex;flex-wrap:wrap;gap:4px 40px;justify-content:space-between}
+</style>
+<main id="m"></main>
+<footer class="pie"><p id="pie" hidden>Tu progreso se guarda en este navegador. Si cambias de equipo, empezarás de cero.</p><p>Creado por <a href="https://aitor-medrano.github.io/">Aitor Medrano</a> y Claude. Licencia <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a></p></footer>
+<script>
+/* ===== Para añadir un juego, copia una ficha de JUEGOS y cambia sus datos =====
+   id       nombre corto, sin espacios ni tildes
+   t, p     título y descripción
+   niveles  unidad: archivo del juego. Puede tener uno o varios
+   img      (opcional) imagen de la cabecera, por ejemplo 'img/nuevo.png'
+   color    (opcional) color de fondo de la tarjeta, por ejemplo '#22343f'
+   Una unidad nueva se da de alta en UNIDADES. */
+const UNIDADES={6:'Consultas sencillas y joins',7:'Grupos, ventanas y vistas',8:'Subconsultas y CTE'};
+const JUEGOS=[
+ {id:'auditoria',que:'indicios',t:'Auditoría en la empresa',
+  p:'Una nómina rara, una factura sin dueño y una cafetera que desaparece. Sigue los indicios, descarta sospechosos y señala a quien ha sido.',
+  niveles:{6:'06juego-auditoria.html',7:'07juego-auditoria.html',8:'08juego-auditoria.html'}},
+ {id:'escape',que:'candados',t:'Escape room',
+  p:'El edificio se ha cerrado con vosotros dentro. Tres plantas, doce candados y el reloj en marcha. Mejor en pareja.',
+  niveles:{6:'06juego-escape.html',7:'07juego-escape.html',8:'08juego-escape.html'}},
+ {id:'mazo',que:'manos',t:'El mazo de cláusulas',
+  p:'Cada cláusula es una carta y cada carta tiene un precio. Gana la mano gastando lo menos posible.',
+  niveles:{6:'06juego-mazo.html',7:'07juego-mazo.html',8:'08juego-mazo.html'}},
+ {id:'becario',t:'El becario ha roto la consulta',
+  p:'Seis consultas rotas y tres servidores. Arréglalas antes de que caiga producción.',
+  niveles:{6:'06juego-becario.html',7:'07juego-becario.html',8:'08juego-becario.html'}}
+];
+const WEB=true; // true: los juegos están en la misma carpeta que esta página
+const $=s=>document.querySelector(s);
+const ARTE={};
+function retrato(id,clase=''){
+ const piel={1:'#f3c9a5',2:'#d79a6b',3:'#eab68c',4:'#a9683f',5:'#f5d2b3',6:'#f7cfae',7:'#c98a5b',8:'#efbf98',9:'#8a5230',10:'#e7b78f'}[id],s='#2a1a14';
+ const ojos=(y=62,r=3.2)=>`<circle cx="49" cy="${y}" r="${r}" fill="${s}"/><circle cx="71" cy="${y}" r="${r}" fill="${s}"/>`;
+ const cara=`<path d="M50 82h20v20H50z" fill="${piel}"/><path d="M50 90q10 8 20 0v-8H50z" fill="#000" opacity=".16"/><circle cx="35" cy="63" r="6" fill="${piel}"/><circle cx="85" cy="63" r="6" fill="${piel}"/><path d="M36 54q0-24 24-24t24 24v10q0 25-24 25T36 64z" fill="${piel}"/>`;
+ const cuerpo=(c,x='')=>`<path d="M14 140q0-34 30-39l16 8 16-8q30 5 30 39z" fill="${c}"/>${x}`;
+ const ceja=(a,b,c=s,w=3)=>`<path d="M43 ${a}q6-4 12 0M65 ${b}q6-4 12 0" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+ const boca=d=>`<path d="${d}" stroke="${s}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,nariz=`<path d="M60 62l-3 9h6" stroke="#000" stroke-opacity=".32" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const D={
+ 1:['#8fb9d6',cuerpo('#22304d','<path d="M47 102l13 14 13-14-4-3H51z" fill="#fff"/><path d="M50 108l10 5 10-5v10l-10-4-10 4z" fill="#c8283c"/>'),cara+`<path d="M35 60q-7-16 4-22-2 10 0 16zM85 60q7-16-4-22 2 10 0 16z" fill="#f2f2ee"/>`+ojos()+ceja(54,54,'#f2f2ee',4)+nariz+'<path d="M44 78q8-9 16-3 8-6 16 3-8 4-16 0-8 4-16 0z" fill="#f2f2ee"/>'],
+ 2:['#f3b7c6',cuerpo('#f7f7f4','<path d="M46 102l14 22 14-22" fill="#3d8f86"/><path d="M80 118h12v3H80z" fill="#c9d0d4"/>'),'<circle cx="60" cy="22" r="13" fill="#1d1620"/>'+cara+'<path d="M35 58q-2-30 25-30t25 30q-6-16-25-17-19 1-25 17z" fill="#1d1620"/>'+ojos()+`<g fill="none" stroke="#c8283c" stroke-width="3"><circle cx="48" cy="62" r="9.5"/><circle cx="72" cy="62" r="9.5"/><path d="M57.500 61h5"/></g>`+nariz+boca('M53 79q7 5 14 0')],
+ 3:['#f7d154',cuerpo('#7a3fb0','<path d="M48 102l12 10 12-10-3-3H51z" fill="#fff"/><path d="M56 109h8l3 22-7 8-7-8z" fill="#ff5d8f"/>'),cara+'<path d="M34 52q0-28 32-27 20 1 19 25-8-12-24-13-18 0-27 15z" fill="#4a2a18"/>'+ojos()+ceja(53,51,'#4a2a18')+nariz+'<path d="M49 76h22q-2 10-11 10t-11-10z" fill="#fff" stroke="#2a1a14" stroke-width="2"/><path d="M54 90h12l-6 7z" fill="#4a2a18"/>'],
+ 4:['#a6dcc0',cuerpo('#ef7d32','<path d="M48 102q12 12 24 0l-2-4H50z" fill="#fff"/>'),`<g fill="#20130f"><circle cx="40" cy="38" r="11"/><circle cx="54" cy="29" r="12"/><circle cx="69" cy="30" r="12"/><circle cx="81" cy="40" r="10"/></g>`+cara+`<g fill="#20130f"><circle cx="44" cy="38" r="8"/><circle cx="58" cy="35" r="8"/><circle cx="73" cy="37" r="8"/></g>`+ojos()+ceja(54,54)+nariz+boca('M54 79q6 4 12 0')+'<path d="M33 62V50a27 25 0 0 1 54 0v12" fill="none" stroke="#333a45" stroke-width="4"/><rect x="28" y="56" width="10" height="16" rx="4" fill="#333a45"/><rect x="82" y="56" width="10" height="16" rx="4" fill="#333a45"/><path d="M33 72q4 14 20 13" fill="none" stroke="#333a45" stroke-width="3"/>'],
+ 5:['#e7a98c',cuerpo('#1c6b73','<path d="M46 102l14 16 14-16-4-4H50z" fill="#f5d2b3"/><g fill="#fff"><circle cx="50" cy="105" r="3"/><circle cx="55" cy="109" r="3"/><circle cx="60" cy="111" r="3"/><circle cx="65" cy="109" r="3"/><circle cx="70" cy="105" r="3"/></g>'),'<path d="M28 84V52q0-30 32-30t32 30v32q-10 4-14-2V52H42v30q-4 6-14 2z" fill="#b9bcc4"/>'+cara+'<path d="M35 58q-1-30 27-30 24 0 23 28-14-2-24-14-8 12-26 16z" fill="#b9bcc4"/>'+ojos()+ceja(53,53,'#8b8e98')+nariz+'<path d="M52 78q4-3 8-1 4-2 8 1-8 8-16 0z" fill="#c8283c"/>'],
+ 6:['#c9c2e8',cuerpo('#7b4a24','<path d="M47 102l13 12 13-12-4-3H51z" fill="#fff"/><path d="M56 111h8l2 20-6 7-6-7z" fill="#2f7a3d"/>'),cara+'<path d="M34 56q-2-30 26-30 27 0 25 28-4-10-10-12-16 4-30-2-8 4-11 16z" fill="#c9481f"/>'+ojos(63,2.9)+`<path d="M43 56q6-2 12 1M65 53q6-6 12-2" stroke="#a83a17" stroke-width="3.4" fill="none" stroke-linecap="round"/>`+nariz+'<path d="M46 76q7-5 14-1 7-4 14 1" stroke="#a83a17" stroke-width="3.2" fill="none" stroke-linecap="round"/>'+boca('M55 82q6 1 10-3')],
+ 7:['#f2a65a',cuerpo('#2c4f9e','<path d="M50 100l10 8 10-8v40H50z" fill="#e8e3d6"/>'),cara+'<path d="M38 70q2 20 22 20t22-20q-8 8-22 8t-22-8z" fill="#3a2418" opacity=".45"/><path d="M30 48q2-26 30-26t30 26z" fill="#ffd028"/><path d="M26 46h68v6H26z" fill="#e0ad00"/><path d="M55 22h10v24H55z" fill="#e0ad00"/>'+ojos(63)+nariz+boca('M53 81h13')],
+ 8:['#9fd0e8',cuerpo('#3f6ab5','<path d="M34 103h9v37h-9zM77 103h9v37h-9z" fill="#2c4f9e"/><path d="M46 112h28v28H46z" fill="#2c4f9e"/>'),'<path d="M78 40q22 4 16 40-8-4-12-22z" fill="#6b3a1c"/>'+cara+'<path d="M35 56q-1-28 25-28t25 28q-8-10-25-10t-25 10z" fill="#6b3a1c"/><path d="M34 50q4-20 26-20t26 20q-12-8-26-8t-26 8z" fill="#d8342b"/><g fill="#fff"><circle cx="46" cy="41" r="2"/><circle cx="60" cy="36" r="2"/><circle cx="74" cy="41" r="2"/></g>'+ojos()+ceja(55,55,'#6b3a1c',2.6)+nariz+boca('M52 78q8 7 16 0')],
+ 9:['#ffd9a0',cuerpo('#c8283c','<path d="M46 101q14 16 28 0l-4-4H50z" fill="#8a5230"/>'),'<circle cx="60" cy="46" r="34" fill="#1b1211"/><circle cx="32" cy="60" r="13" fill="#1b1211"/><circle cx="88" cy="60" r="13" fill="#1b1211"/>'+cara+'<path d="M37 52q8-18 23-18t23 18q-10-8-23-8t-23 8z" fill="#1b1211"/>'+ojos()+ceja(54,54,'#1b1211')+nariz+boca('M52 77q8 8 16 0')+'<g fill="none" stroke="#f2b91d" stroke-width="2.600"><circle cx="34" cy="76" r="5.500"/><circle cx="86" cy="76" r="5.500"/></g>'],
+ 10:['#b7c7a0',cuerpo('#5c6470','<path d="M46 101q14 12 28 0v6q-14 12-28 0z" fill="#454c57"/>'),cara+'<path d="M33 52q0-30 27-30t27 30z" fill="#2f7a3d"/><path d="M31 46h58v10H31z" fill="#25602f"/><circle cx="60" cy="20" r="6" fill="#25602f"/>'+`<path d="M44 63h11M65 63h11" stroke="${s}" stroke-width="3.200" stroke-linecap="round"/><path d="M44 69q5 3 11 0M65 69q5 3 11 0" stroke="#000" stroke-opacity=".25" stroke-width="2" fill="none"/>`+nariz+boca('M54 81q6-3 12 0')]}[id];
+ return `<svg class="retrato ${clase}" viewBox="0 0 120 140" aria-hidden="true"><rect width="120" height="140" fill="${D[0]}"/>${D[1]}${D[2]}</svg>`}
+{const F=[[1,-3],[5,2],[6,-1.500],[9,2.500],[4,-2]];ARTE.auditoria=`<div class="fotos">${F.map(([i,g])=>`<div style="transform:rotate(${g}deg)">${retrato(i).replace('0 0 120 140','0 12 120 118')}</div>`).join('')}<svg class="hilo c5" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M9 2Q19 14 29.500 2 40 14 50 2 60 14 70.500 2 81 14 91 2" fill="none" stroke="#cf1f36" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><svg class="hilo c3" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M16 2Q33 14 50 2 67 14 84 2" fill="none" stroke="#cf1f36" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div>`}
+{const R=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`,C=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,O='#2d1238';
+const ESC={
+luces:R(48,22,64,54,'#e9e2ef',4)+R(54,28,52,42,O,2)+[0,1,2,3].map(i=>R(58+i*12,34,8,14,i<2?'#ffd23f':'#7b5c86',2)+R(60+i*12,54,4,9,i<2?'#19c2ad':'#7b5c86',2)).join('')+`<path d="M80 22V-200M112 60q20 4 20 40" stroke="${O}" stroke-width="3" fill="none"/>`+R(14,70,20,30,'#c65a4b',3)+C(24,62,11,'#3d9a6a'),
+caja:R(44,34,66,64,'#5b6b86',6)+R(51,41,52,50,'#8ea1c0',4)+C(77,66,15,O)+C(77,66,10,'#ffd23f')+`<path d="M77 66V57" stroke="${O}" stroke-width="3"/>`+R(96,58,5,16,O,2)+R(118,52,28,46,'#b5543f',2)+R(122,57,20,9,'#f0c08f')+R(122,70,20,9,'#f0c08f')+`<path d="M18 22h22v28H18z" fill="#fff"/><path d="M22 30h14M22 37h10" stroke="${O}" stroke-width="2"/>`,
+calendario:R(46,14,68,64,'#fff',4)+R(46,14,68,16,'#e5383b',4)+`<text x="80" y="26.500" font-size="12" font-weight="900" text-anchor="middle" fill="#fff" font-family="Nunito,sans-serif">JUNIO</text>`+[0,1,2,3].flatMap(f=>[0,1,2,3,4,5].map(c=>R(51+c*10,35+f*10,7,7,[7,9,16].includes(f*6+c)?'#19c2ad':'#e4d8ea',1))).join('')+R(126,72,20,28,'#c65a4b',3)+C(136,62,13,'#3d9a6a')+C(128,56,8,'#4fb07f')+R(10,66,24,34,'#8c5a3a',3)+R(13,40,18,28,'#b9794f',4),
+mesa:R(22,58,116,9,'#7a3f2a',4)+R(32,67,7,34,'#5a2c1c')+R(121,67,7,34,'#5a2c1c')+R(38,48,24,10,'#19c2ad',2)+R(68,48,24,10,'#ffd23f',2)+R(98,48,24,10,'#e5383b',2)+R(8,44,12,56,'#43204f',5)+R(140,44,12,56,'#43204f',5)+`<path d="M80 -200v218" stroke="${O}" stroke-width="2.500"/><path d="M64 28q16-20 32 0z" fill="#ffd23f"/>`,
+organigrama:R(34,10,92,68,'#fff',3)+`<path d="M80 26v12M54 48V38h52v10M54 58v8" stroke="${O}" stroke-width="2.500" fill="none"/>`+R(66,15,28,12,'#e5383b',2)+R(42,46,24,12,'#19c2ad',2)+R(94,46,24,12,'#ffd23f',2)+`<g transform="rotate(24 60 92)">${R(48,86,26,11,'#8e6bd6',2)}</g><g transform="rotate(-18 108 94)">${R(96,88,26,11,'#ff7d66',2)}</g>`,
+fichar:R(54,20,44,56,'#43204f',6)+R(60,27,32,15,'#8ff0e2',2)+`<text x="76" y="38.500" font-size="11" font-weight="900" text-anchor="middle" fill="${O}" font-family="JetBrains Mono,monospace">08:00</text>`+R(62,52,28,5,'#0b0410',2)+R(68,46,16,16,'#fff',1)+R(112,22,34,48,'#b5543f',3)+[0,1,2].flatMap(f=>[0,1,2].map(c=>R(116+c*10,27+f*14,7,10,(f+c)%2?'#fff':'#ffd23f',1))).join('')+R(12,62,22,38,'#2f8f6b',4)+C(23,52,13,'#3fb389'),
+calculadora:R(18,66,124,9,'#7a3f2a',3)+R(28,75,8,26,'#5a2c1c')+R(124,75,8,26,'#5a2c1c')+R(46,22,50,44,'#43204f',5)+R(51,27,40,11,'#8ff0e2',2)+[0,1].flatMap(f=>[0,1,2,3].map(c=>R(52+c*10,43+f*10,7,7,c===3?'#ff7d66':'#ffedc2',1.500))).join('')+`<path d="M56 22V4q12-6 22 2v16z" fill="#fff"/><path d="M60 10h13M60 16h9" stroke="${O}" stroke-width="2"/>`+R(106,48,22,18,'#fff',2)+R(110,42,22,6,'#19c2ad',1),
+placas:[12,62,112].map((x,i)=>R(x,24,38,77,['#19847a','#b5543f','#43204f'][i],3)+R(x+7,36,24,9,i===1?'#2a1a33':'#ffd23f',2)+C(x+31,66,3,'#ffedc2')).join('')+`<g transform="rotate(16 80 97)">${R(68,92,26,9,'#ffd23f',2)}</g>`,
+tablon:R(26,12,108,62,'#b9794f',3)+R(32,18,96,50,'#e8b27c',2)+`<g transform="rotate(-5 52 36)">${R(40,24,26,24,'#fff')}</g><g transform="rotate(4 82 40)">${R(70,26,26,32,'#8ff0e2')}</g><g transform="rotate(-3 112 34)">${R(101,22,22,20,'#ff9d8a')}</g>`+[[52,26],[82,28],[112,24]].map(p=>C(p[0],p[1],2.600,'#e5383b')).join('')+R(60,84,40,16,'#5b6b86',3),
+taquillas:[0,1,2,3,4].map(i=>R(14+i*27,20,25,80,i%2?'#2f8fa3':'#e5533b',2)+(i===1||i===3||i===4?R(17+i*27,24,19,72,'#1d0a26',1):R(19+i*27,28,15,3,'#0004')+R(19+i*27,34,15,3,'#0004')+C(34+i*27,62,2.500,'#ffedc2'))).join('')+`<path d="M49 46h13l-3 14h-7z" fill="#19c2ad"/>`,
+alarmas:R(42,24,76,54,'#5b6b86',5)+R(48,30,64,42,'#1d0a26',3)+[0,1,2,3,4,5,6,7].map(i=>C(58+(i%4)*15,42+Math.floor(i/4)*17,5.500,i===7?'#6b4a78':'#ff4d4d')).join('')+`<path d="M68 20q12-18 24 0z" fill="#e5383b"/>`+R(64,20,32,4,O)+`<path d="M58 8l-8-5M102 8l8-5M80 0v-6" stroke="#e5383b" stroke-width="3"/>`+R(128,60,20,40,'#b5543f',2)+R(10,74,24,26,'#c98b3c',2),
+puerta:R(40,14,82,86,'#43204f',2)+[0,1,2,3,4,5].map(i=>R(45,19+i*11,72,9,i%2?'#ffd23f':'#e0ad00')).join('')+R(45,85,72,15,'#8ff0e2')+R(8,70,28,30,'#b9794f',2)+R(12,48,22,22,'#d79a6b',2)+`<path d="M8 84h28M12 58h22" stroke="#7a4a28" stroke-width="2"/>`+R(128,62,26,38,'#b9794f',2)};
+const S=(e,p,s,o)=>`<svg viewBox="0 0 160 124" class="${o?'osc':''}"><rect width="160" height="124" fill="${p}"/><rect y="100" width="160" height="24" fill="${s}"/>${ESC[e]}</svg>`;
+ARTE.escape=`<div class="sol"></div><div class="edif">${S('caja','#f4b6a0','#8a4b5c')}${S('calendario','#f4b6a0','#8a4b5c',1)}${S('fichar','#9edbe0','#2f6f86')}${S('alarmas','#f7d27a','#8c6a24',1)}</div>`}
+{const PALO={oros:`<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="23" fill="#f4bd1f" stroke="#b07f00" stroke-width="3"/><circle cx="25" cy="25" r="15" fill="none" stroke="#b07f00" stroke-width="2.500" stroke-dasharray="4 3"/><path d="M25 14l3.400 7.200 7.800 1-5.700 5.500 1.400 7.800-6.900-3.800-6.900 3.800 1.400-7.800-5.700-5.500 7.800-1z" fill="#d7332a"/></svg>`,
+copas:`<svg viewBox="0 0 44 56"><path d="M4 6h36q0 26-18 28Q4 32 4 6z" fill="#d7332a"/><path d="M4 6h36v6H4z" fill="#f4bd1f"/><path d="M19 33h6v11h-6z" fill="#1f67c2"/><path d="M9 52q0-9 13-9t13 9z" fill="#f4bd1f"/><circle cx="22" cy="21" r="4" fill="#f4bd1f"/></svg>`,
+espadas:`<svg viewBox="0 0 30 60"><path d="M15 1l6 8v30H9V9z" fill="#5aa2ee"/><path d="M15 1v38H9V9z" fill="#1f67c2"/><path d="M2 38h26v6H2z" fill="#f4bd1f"/><path d="M12 44h6v10h-6z" fill="#d7332a"/><circle cx="15" cy="56" r="3.800" fill="#f4bd1f"/></svg>`,
+bastos:`<svg viewBox="0 0 34 60"><path d="M9 8Q17-4 25 8q5 12-2 28l-2 20q-4 5-8 0l-2-20Q4 20 9 8z" fill="#a8692f"/><path d="M14 12v8M21 16v8M16 28v7" stroke="#6b3d14" stroke-width="3" stroke-linecap="round"/><path d="M25 14l7-5v8zM8 22l-7-4v8z" fill="#2c8a3c"/><path d="M11 42h12v5H11z" fill="#d7332a"/></svg>`};
+const PEL={oros:['#f4bd1f','#b07f00'],copas:['#d7332a','#8d1710'],espadas:['#1f67c2','#12407d'],bastos:['#2c8a3c','#15551f']};
+/* Figuras de la baraja */
+function figura(t,p){const [a,b]=PEL[p],pi='#f3c9a5',s='#2a1a14',mini=(x,y,h)=>PALO[p].replace('<svg',`<svg x="${x}" y="${y}" height="${h}" width="${h}"`);
+ const cara=(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="${pi}"/><circle cx="${x-3}" cy="${y}" r="1.200" fill="${s}"/><circle cx="${x+3}" cy="${y}" r="1.200" fill="${s}"/><path d="M${x-2.500} ${y+4}q2.500 2 5 0" stroke="${s}" fill="none" stroke-width="1.200"/>`;
+ return `<svg viewBox="0 0 64 60">${{
+ sota:`<path d="M20 58l3-28q9-7 18 0l3 28z" fill="${a}"/><path d="M28 30h8v28h-8z" fill="#d7332a"/><path d="M41 33l9-7" stroke="${a}" stroke-width="5" stroke-linecap="round"/>${cara(32,20)}<path d="M22 15q10-12 20 0z" fill="#d7332a"/><path d="M41 13q8-5 7-12-7 2-10 9z" fill="${b}"/><path d="M23 17q-3 8 1 10M41 17q3 8-1 10" stroke="#7a3a14" stroke-width="3" fill="none"/>${mini(45,12,18)}`,
+ caballo:`<path d="M12 58V44q0-9 11-9h18q9 0 9 9v14h-7V47H20v11z" fill="#a8692f"/><path d="M42 40q0-16 6-20l10 6-2 6-6 0-2 10z" fill="#a8692f"/><path d="M44 22l4-6 3 5zM42 40q-2-12 4-18" fill="#5f3a17" stroke="#5f3a17" stroke-width="2.500"/><circle cx="51" cy="25" r="1.400" fill="${s}"/><path d="M13 40q-7 3-6 14" stroke="#5f3a17" stroke-width="3" fill="none"/><path d="M24 44l2-19q6-5 12 0l2 19z" fill="${a}"/><path d="M25 37l14 0" stroke="#f4bd1f" stroke-width="3"/>${cara(32,16)}<path d="M23 12q9-12 18 0l3 1H20z" fill="${b}"/>${mini(8,10,20)}`,
+ rey:`<path d="M14 58l5-28q13-8 26 0l5 28z" fill="${a}"/><path d="M26 29h12l3 29H23z" fill="#fff"/><path d="M29 32v26M35 32v26" stroke="#f4bd1f" stroke-width="2.500"/>${cara(32,20)}<path d="M24 21q0 13 8 14 8-1 8-14-2 5-8 5t-8-5z" fill="#e9e4da"/><path d="M22 14V3l5 5 5-7 5 7 5-5v11z" fill="#f4bd1f" stroke="#b07f00" stroke-width="1.200"/>${mini(46,22,18)}`,
+ as:`<circle cx="32" cy="30" r="27" fill="none" stroke="${a}" stroke-width="2" stroke-dasharray="3 4"/>${mini(8,5,50)}`}[t]}</svg>`}
+
+const K=[['copas',1,'SUM, AVG…'],['bastos',2,'JOIN'],['espadas',1,'WHERE'],['oros',2,'GROUP BY','sota'],['espadas',1,'HAVING','caballo'],['copas',3,'OVER','rey'],['bastos',3,'LEFT JOIN']];
+ARTE.mazo=`<div class="abanico">${K.map(([p,c,t,f],i)=>`<div class="carta ${p}" style="--g:${(i-3)*9.500}deg"><span class="v">${c}</span><span class="d n${f?0:c}">${f?figura(f,p):PALO[p].repeat(c)}</span><span class="e">${t}</span></div>`).join('')}</div>`}
+ARTE.becario='<canvas width="400" height="112"></canvas>';
+function becarioArte(){const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;let animo='mal';const cv=$('#becario canvas'),cx=cv.getContext('2d'),B=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(x,y,w,h)};
+const PAL={h:'#5a2f1a',f:'#f6c49c',e:'#0c0f2e',m:'#a3333f',s:'#2b40d9',w:'#fff',t:'#ff4d5e',b:'#7fd8ff'};
+const CARA=['.....hhh.hh.....','...hhhhhhhhhh...','..hhhhhhhhhhhh..','..hhhhfhhfhhhh..','..hhffffffffhh..','..hffffffffffh..','..hffeffffeffh..','.ffffeffffeffff.','..ffffffffffff..','..ffffffffffff..','...ffffmmffff...','....ffffffff....','......ffff......','...ssswttwsss...','..sssswttwssss..','.sssssswtwsssss.','.ssssssttssssss.','.ssssssttssssss.'];
+const MOD={ok:{},mal:{6:'..hfwwffffwwfh..',7:'.ffweffffffewff.',9:'b.ffffmmmmffff.b',10:'b..fffmmmmfff..b',4:'b.hhffffffffhh.b'},bien:{6:'..hffffffffffh..',7:'.ffeeeffffeeeff.',9:'..fffmffffmfff..',10:'...fffmmmmfff...'}};
+function sprite(x,y,z){CARA.forEach((l,j)=>{l=(MOD[animo]||{})[j]||l;[...l].forEach((c,i)=>{if(c!=='.'&&y+j*z<79)B(x+i*z,y+j*z,z,z,PAL[c])})})}
+let cuadro=0;
+function escena(){const v=2,q=cuadro;
+ B(0,0,400,112,'#ffd23f');for(let i=0;i<400;i+=20)B(i,0,10,92,'#ffca1f');B(0,92,400,20,'#ff6fa5');B(0,92,400,2,'#0c0f2e');for(let i=8;i<400;i+=32)B(i,102,16,2,'#e5528a');
+ // ventana
+ B(222,8,46,40,'#0c0f2e');B(225,11,40,34,'#2b40d9');[[230,15],[242,20],[256,14],[236,27]].forEach(([x,y],i)=>B(x,y,1+(i+q)%2,1,'#fff'));B(252,16,7,7,'#fff6c9');B(225,34,9,11,'#0c0f2e');B(236,30,8,15,'#0c0f2e');B(246,37,12,8,'#0c0f2e');B(239,33,2,2,'#ffd23f');B(250,40,2,2,'#ffd23f');B(244,11,2,34,'#0c0f2e');
+ // becario, mesa y monitor
+ sprite(170,animo==='bien'&&q%2?34:36,3);
+ B(150,84,108,5,'#0c0f2e');B(152,79,104,6,'#b5602b');B(156,89,96,17,'#8d4619');B(160,93,40,9,'#7a3a14');B(208,93,40,9,'#7a3a14');
+ B(222,50,34,25,'#0c0f2e');B(225,53,28,19,animo==='mal'?'#ff4d5e':'#1a2796');B(236,75,6,4,'#0c0f2e');if(animo==='mal'){B(238,56,2,8,'#fff');B(238,67,2,2,'#fff')}else[[0,12],[3,16],[3,9],[0,18]].forEach(([a,w],i)=>B(228+a,56+i*4,Math.max(2,w-(i===q%4?3:0)),2,['#ff9cc2','#fff','#ffd23f','#8fe3ff'][i]));
+ B(160,70,8,9,'#fff');B(168,72,2,4,'#fff');if(q%2)B(162,64,1,4,'#fff');else B(165,63,1,4,'#fff');
+ // servidores
+ for(let i=0;i<3;i++){const x=278+i*40,m=i>=v;B(x,22,32,72,'#0c0f2e');B(x+3,25,26,62,m?'#5a1426':'#26305f');for(let j=0;j<6;j++){B(x+5,28+j*10,22,7,'#0c0f2e');const on=(q+i+j)%3;B(x+7,30+j*10,3,3,m?'#ff4d5e':on?'#59d66f':'#1d7a30');B(x+12,30+j*10,3,3,m?'#7a1020':'#ffd23f');B(x+18,31+j*10,7,1,'#4b58a0')}
+  if(m){const f=q%2;[[4,8],[9,14],[14,18],[19,12],[24,7]].forEach(([a,h],k)=>{const z=h+((k+f)%2)*4;B(x+a,22-z,5,z+2,'#ff4d5e');B(x+a+1,24-z*.6,3,z*.6,'#ffd23f')});B(x+8+f*4,0,6,3,'#6b6f8f');B(x+16-f*3,4,5,3,'#6b6f8f')}}}
+setInterval(()=>{if(quieto()||document.hidden)return;cuadro++;escena()},420);
+escena()}
+
+/* Progreso: lo guardan los propios juegos; solo se puede leer si comparten web con esta página */
+function progreso(j,u){let e;try{e=JSON.parse(localStorage.getItem(`bd-${j.id}-ut${u}`))}catch(x){}if(!e||typeof e!=='object')return null;
+ if(j.id==='becario'){const m=Math.max(0,...Object.values(e.mejor||{}).map(Number).filter(isFinite));return m?{w:100,t:`Mejor turno: ${m} puntos`,fin:true}:e.tur?{w:Math.round((e.tur.n||0)/6*100),t:'Turno a medias'}:null}
+ const n=Object.keys(e.ok||{}).length;if(!n)return null;const fin=j.id==='mazo'?n>=12:!!e.fin;return {w:Math.min(100,Math.round(n/12*100)),t:fin?'Terminado':`${n} de 12 ${j.que}`,fin}}
+function pinta(){let hechos=0,hay=0,algo=false;
+ for(const j of JUEGOS)$('#'+j.id+' .niv').innerHTML=Object.entries(j.niveles).map(([u,h],i)=>{const p=WEB?progreso(j,u):null;hay++;if(p){algo=true;if(p.fin)hechos++}
+  return `<li><a class="n" href="${h}"${WEB?'':' target="_blank" rel="noopener"'} aria-label="${j.t}, nivel ${i+1}, unidad ${u}${p?': '+p.t:''}"><b>Nivel ${i+1}</b><span>UT${u}. ${UNIDADES[u]||''}</span><span class="p">${p?p.t:'Jugar'}</span>${p?`<i style="--w:${p.w}%"></i>`:''}</a></li>`}).join('');
+ $('#tot').hidden=!algo;$('#tot').textContent=`${hechos} de ${hay} niveles terminados`;$('#pie').hidden=!WEB}
+$('#m').innerHTML=JUEGOS.map(j=>`<section class="j" id="${j.id}" aria-labelledby="t-${j.id}"${j.color?` style="--b:${j.color}"`:''}>${ARTE[j.id]||j.img?`<div class="arte" aria-hidden="true">${ARTE[j.id]||`<img src="${j.img}" alt="">`}</div>`:''}<div class="txt"><h2 id="t-${j.id}">${j.t}</h2><p>${j.p}</p><ul class="niv"></ul></div></section>`).join('');
+pinta();if($('#becario canvas'))becarioArte();addEventListener('pageshow',pinta);
+</script></body></html>
