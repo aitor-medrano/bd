@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Las tablas de empresa</title>
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<meta name="claude:search" content="Guía en español de la base de datos empresa: qué guarda cada una de sus seis tablas, cómo se relacionan (diagrama interactivo con sus claves y el JOIN de cada relación), una empleada seguida por todas las tablas y los detalles de los datos que conviene conocer antes de consultar.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Courier+Prime:wght@400;700&family=Karla:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--titulo:"Bowlby One","Arial Black",sans-serif;--texto:Karla,Verdana,sans-serif;--mono:"Courier Prime","Courier New",monospace;--ink:#1a1512;--bg:#fff;--foco:#2456c9;--cat:#0e4f57;--cat2:#d9ebed;--ven:#b01c33;--ven2:#fde3e6;--t-bg:#fff;--t-ink:#1a1512;--t-cab:#1a1512;--t-cabi:#fff;--t-lin:#dfe5e0}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;font:17px/1.55 var(--texto);color:var(--ink);background:var(--bg);overflow-x:clip}
+h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
+.casa{display:block;background:#111;color:#fff;font:700 15px/1.3 var(--texto);padding:11px 20px;text-decoration:none}.casa:hover{text-decoration:underline}.casa:focus-visible{outline-offset:-4px;outline-color:#fff}
+.cred{background:#111;color:#fff;font:15px/1.5 var(--texto);padding:14px 20px;display:flex;flex-wrap:wrap;gap:4px 32px;justify-content:space-between}.cred a{color:#fff}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}[hidden]{display:none!important}
+.botones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.editor{position:relative;background:var(--ed-bg);color:var(--ed-ink);border-radius:var(--ed-r,8px);overflow:hidden}
+.editor pre,.editor textarea{margin:0;border:0;padding:14px 16px;font:400 16px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;width:100%;tab-size:2;letter-spacing:0;font-variant-ligatures:none}
+.editor pre{position:absolute;inset:0;pointer-events:none;overflow:hidden}.editor textarea{position:relative;display:block;background:none;color:transparent;caret-color:var(--ed-ink);resize:none;min-height:132px;overflow:hidden}
+.editor textarea::placeholder{color:var(--ed-ink);opacity:.6}.editor textarea::selection{background:var(--ed-sel);color:transparent}.editor:focus-within{box-shadow:0 0 0 3px var(--foco)}.editor textarea:focus-visible{outline:0}
+.editor i,.editor b{font-style:normal;font-weight:inherit}.k-k{color:var(--k-k)}.k-f{color:var(--k-f)}.k-s{color:var(--k-s)}.k-n{color:var(--k-n)}.k-c{opacity:.6}
+.scroll{overflow:auto;max-height:340px;border-radius:6px}.salida table,.tablas table{border-collapse:collapse;font:14px/1.4 var(--mono);width:100%;background:var(--t-bg);color:var(--t-ink)}
+.salida th,.tablas th{position:sticky;top:0;text-align:left;background:var(--t-cab);color:var(--t-cabi);font-weight:700}.salida th,.salida td,.tablas th,.tablas td{padding:7px 12px;white-space:nowrap}.salida td,.tablas td{border-top:1px solid var(--t-lin)}
+.num{text-align:right}.nulo{opacity:.62;font-style:italic}.cuenta{font-size:14px;margin-top:6px}
+.aviso{padding:12px 14px;border-radius:8px;margin-bottom:12px;background:var(--a-info);color:var(--a-ink)}.aviso.error,.aviso.mal{background:var(--a-mal)}.aviso.veto,.aviso.casi{background:var(--a-veto)}.aviso.bien{background:var(--a-bien)}.aviso.error p:first-child{font-family:var(--mono);font-size:15px;overflow-wrap:anywhere}.aviso .pista{margin-top:4px}
+.tablas .chips,.tablas .cols{display:flex;flex-wrap:wrap;gap:6px}.tablas button{border:0;border-radius:6px;padding:9px 12px;min-height:44px;background:var(--chip);color:var(--chip-ink);font:500 15px/1.2 var(--mono)}.tablas button[aria-expanded=true]{background:var(--chip-act);color:var(--chip-acti)}
+.tablas .ficha{margin-top:10px}.tablas .cols button{background:none;box-shadow:inset 0 0 0 1.5px currentColor;color:inherit}.tablas small{font:500 13px var(--texto);margin-left:6px;opacity:.75}.tablas .ver{margin-top:8px}.tablas .ficha .scroll{margin-top:10px}
+dialog{border:0;border-radius:14px;padding:24px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--d-bg);color:var(--d-ink)}dialog::backdrop{background:#000a}dialog h2{font:400 26px/1.1 var(--titulo);margin-bottom:8px}dialog label{display:block;font-weight:700;margin:14px 0 4px}dialog input,dialog textarea{width:100%;border:2px solid currentColor;border-radius:8px;padding:10px 12px;background:#fff;color:#111;font-size:16px}dialog textarea{font:14px/1.5 var(--mono)}dialog .botones{margin-top:16px}
+.tablas .chips .vis{box-shadow:inset 0 0 0 2px currentColor;font-style:italic}.nota-v{font-weight:700;margin-bottom:8px}
+#sin-motor{display:none;padding:12px 16px;background:#b3132b;color:#fff;text-align:center}:root[data-motor=mal] #sin-motor{display:block}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.an{max-width:1200px;margin:0 auto;padding-inline:20px}a{color:inherit}
+.cab{background:#f5b81c;padding:34px 0 40px}.cab h1{font:400 clamp(28px,5vw,52px)/1.04 var(--titulo)}.cab p{max-width:66ch;font-size:19px;margin-top:12px}
+h2{font:400 clamp(22px,2.800vw,30px)/1.12 var(--titulo);margin-bottom:10px}section{padding-block:38px 10px}section>p{max-width:72ch}
+.ley{display:flex;flex-wrap:wrap;gap:6px 22px;margin:12px 0 24px;font-weight:500}.ley span::before{content:"";display:inline-block;width:15px;height:15px;border-radius:4px;margin-right:8px;vertical-align:-2px;background:var(--c)}
+.mapa{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:74px 104px;align-items:start;padding-top:44px}.mapa>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.tb{--c:var(--cat);--c2:var(--cat2);border:3px solid var(--c);border-radius:12px;overflow:hidden;background:#fff}.tb.v{--c:var(--ven);--c2:var(--ven2)}
+.tb>button{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;border:0;min-height:50px;background:var(--c);color:#fff;font:700 18px/1.2 var(--mono);padding:8px 14px;text-align:left}.tb>button small{font:500 14px var(--texto);white-space:nowrap}.tb>button:focus-visible{outline-offset:-5px;outline-color:#fff}
+.tb ul{list-style:none;margin:0;padding:5px 0}.tb li{font:15px/1.3 var(--mono);padding:4px 14px;display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere}.tb li b{font:700 13px/1.3 var(--texto);color:var(--c);white-space:nowrap}.tb li.on{background:#ffe45c;font-weight:700}
+.tb.sel{box-shadow:0 0 0 5px var(--c2),0 0 0 8px var(--c)}
+.rels{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;margin:34px 0 0}.rels button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:10px 12px;min-height:48px;text-align:left;font-weight:500;line-height:1.3}.rels button[aria-pressed=true]{background:#ffe45c}.rels button:hover{background:#fff7c4}
+.det{margin-top:18px;background:#fdf3cf;border-radius:14px;padding:22px 24px 26px}.det h3{font:700 23px/1.2 var(--mono);margin-bottom:8px}.det>p{max-width:78ch}.det pre{font:16px/1.6 var(--mono);background:#1a1512;color:#fdf3cf;border-radius:10px;padding:14px 18px;margin:14px 0 0;white-space:pre-wrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:2px 30px;margin:16px 0 18px}.cols div{border-top:1px solid #1a151233;padding:8px 0}.cols dt{font:700 15px/1.4 var(--mono)}.cols dt small{font:500 14px var(--texto)}.cols dd{margin:0}
+.paso{display:grid;gap:12px;margin:20px 0}.paso>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:8px 24px;align-items:center;border-left:8px solid var(--c);padding:6px 0 6px 18px}.paso p b{font-family:var(--mono)}.paso .scroll{max-height:none}mark{background:#ffe45c;padding:1px 5px;border-radius:4px}mark.b{background:#b9e4ff}mark.d{background:#ffc9a8}mark.h{background:#bfeec5}
+.ojo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px 34px;margin-top:20px}.ojo h3{font:700 19px/1.25 var(--texto);margin-bottom:4px}.ojo code,section p code{font:15px/1.4 var(--mono);background:#eef2ee;padding:1px 5px;border-radius:4px}
+.num2{width:100%;max-width:640px;border-collapse:collapse;margin:16px 0 20px}.num2 th,.num2 td{padding:8px 12px;border-bottom:1px solid #cfd8d1;text-align:right}.num2 th:first-child,.num2 td:first-child{text-align:left;font-family:var(--mono)}
+.pri{display:inline-flex;align-items:center;border:0;border-radius:8px;min-height:48px;padding:10px 22px;font-weight:700;background:#0e4f57;color:#fff;text-decoration:none}.pri:hover{background:#083237}section:last-of-type{padding-bottom:50px}
+@media(max-width:900px){.mapa{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:0}.mapa>svg{display:none}.paso>div{grid-template-columns:minmax(0,1fr)}.det{padding:18px 16px}}
+</style></head><body>
+<a class="casa" href="empresa.html">← Juegos con empresa</a>
+<header class="cab"><div class="an"><h1>Las tablas de empresa</h1><p>Empresa es la base de datos que usamos en los apuntes. Guarda los centros de trabajo, sus departamentos y sus empleados, con sus habilidades y sus hijos. Son seis tablas con pocas filas, pero muy conectadas.</p></div></header>
+<main class="an">
+<section><h2>Cómo se relacionan</h2><p>Casi todo pasa por <code>empleado</code>: cada persona trabaja en un departamento, puede dirigir departamentos y centros y tiene habilidades e hijos. Pulsa una tabla para ver qué guarda o una relación para ver cómo se escribe su JOIN.</p>
+<div class="ley"><span style="--c:var(--cat)">Organización</span><span style="--c:var(--ven)">Personas</span></div>
+<div class="mapa" id="mapa"></div><div class="rels" id="rels" role="group" aria-label="Relaciones"></div><div class="det" id="det" aria-live="polite"></div></section>
+<section><h2>Una empleada en las seis tablas</h2><p>Todo lo que la base de datos sabe de Juana Alada está repartido. Los valores del mismo color son los que enlazan una fila con otra.</p><div class="paso" id="paso"></div></section>
+<section><h2>Antes de consultar, ten en cuenta</h2><div class="ojo">
+<div><h3>Trabajar no es dirigir</h3><p>Hay dos caminos entre <code>empleado</code> y <code>departamento</code>. Con <code>empleado.CodDep</code> sabes dónde trabaja; con <code>departamento.CodEmpDir</code>, quién manda. Si eliges el que no es, no da error: da otra cosa.</p></div>
+<div><h3>Hay departamentos que no dependen de nadie</h3><p>Su <code>CodDepDep</code> es NULL. Si unes la tabla consigo misma con un JOIN normal, desaparecen.</p></div>
+<div><h3>No todos tienen extensión telefónica</h3><p>Donde falta hay un NULL. Se busca con IS NULL, nunca con <code>= NULL</code>.</p></div>
+<div><h3>Habilidades sueltas</h3><p>Hay empleados sin ninguna habilidad y habilidades que no tiene nadie. Para verlos hace falta una unión externa.</p></div>
+<div><h3>Los hijos se guardan dos veces</h3><p>El número está en <code>empleado.NumHi</code> y las personas, en <code>hijo</code>. Nada obliga a que coincidan: compruébalo antes de fiarte.</p></div>
+<div><h3>Códigos que se parecen</h3><p><code>DIGE</code> es un centro y <code>DIRGE</code>, un departamento. Además, los dos se llaman Dirección General.</p></div>
+<div><h3>Los apellidos van delante</h3><p><code>NomEmp</code> guarda «Apellidos, Nombre» en una sola columna. Para buscar por el nombre de pila, usa <code>LIKE '%, Juana'</code>.</p></div>
+<div><h3>Claves de dos columnas</h3><p>En <code>habemp</code> y en <code>hijo</code> hacen falta las dos para identificar una fila: el hijo número 1 existe en varias familias.</p></div></div></section>
+<section><h2>Los mismos datos que en los apuntes</h2><p>Los juegos llevan la base de datos completa, así que obtendrás los mismos resultados que en tu MariaDB.</p>
+<table class="num2" id="num"></table><a class="pri" href="../resources/06bd-empresa.sql" download>Descargar 06bd-empresa.sql</a></section>
+</main>
+<footer class="cred"><a href="../">Apuntes de Bases de Datos</a><span>Creado por <a href="https://aitor-medrano.github.io/">Aitor Medrano</a> y Claude. Licencia <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a></span></footer>
+<script>
+const NOMBD='empresa',OTROS_DATOS='otros empleados y departamentos';
+const DATOS={
+ centro:{c:['CodCen','CodEmpDir','NomCen','DirCen','PobCen'],f:[
+  ['DIGE',1,'Dirección General','Av. Constitución 88','Murcia'],['FAZS',6,'Fábrica Zona Sur','Pol. Ind. Gral. Bastarreche','Cartagena'],['OFZS',5,'Oficinas Zona Sur','Pl. España 14','Cartagena']],
+  x:[['ALCZ',11,'Almacén Costa Azul','C/ del Mar 3','Elche'],['VACI',12,'Nave Vacía','C/ Olvido 7','Murcia']]},
+ departamento:{c:['CodDep','CodEmpDir','CodDepDep','CodCen','NomDep','PreAnu','TiDir'],f:[
+  ['ADMZS',5,null,'OFZS','Administración Zona Sur',14000000,'P'],['DIRGE',1,null,'DIGE','Dirección General',26000000,'P'],['IN&DI',2,'DIRGE','DIGE','Investigación y Diseño',25000000,'P'],['JEFZS',6,null,'FAZS','Jefatura Fábrica Zona Sur',6200000,'F'],['PROZS',9,'JEFZS','FAZS','Producción Zona Sur',108000000,'P'],['VENZS',3,'ADMZS','OFZS','Ventas Zona Sur',13500000,'F']],
+  x:[['ALMAC',11,'PROZS','ALCZ','Almacén',21000000,'F'],['ARCHI',12,null,'DIGE','Archivo Histórico',10000000,'P'],['LOGIS',13,'ADMZS','OFZS','Logística',9000000,'P']]},
+ empleado:{c:['CodEmp','CodDep','ExTelEmp','FecInEmp','FecNaEmp','NifEmp','NomEmp','NumHi','SalEmp'],f:[
+  [1,'DIRGE','1111','1972-07-01','1961-08-07','21451451V','Saladino Mandamás, Augusto',1,7200000],[2,'IN&DI','2233','1991-06-14','1970-06-08','21231347K','Manrique Bacterio, Luisa',0,4500000],[3,'VENZS','2133','1984-06-08','1965-12-07','23823930D','Monforte Cid, Roldán',1,5200000],[4,'VENZS','3838','1990-08-09','1975-02-21','38293923L','Topaz Illán, Carlos',0,3200000],[5,'ADMZS','1239','1976-08-07','1958-03-08','38223923T','Alada Veraz, Juana',1,6200000],[6,'JEFZS','23838','1991-08-01','1969-06-03','26454122D','Gozque Altanero, Cándido',1,5000000],[7,'PROZS',null,'1994-06-30','1975-08-07','47123132D','Forzado López, Galeote',0,1600000],[8,'PROZS',null,'1994-08-15','1976-06-15','32132154H','Mascullas Alto, Eloísa',1,1600000],[9,'PROZS','12124','1982-06-10','1968-07-19','11312121D','Mando Correa, Rosa',2,3100000],[10,'PROZS',null,'1993-11-02','1975-01-07','32939393D','Mosc Amuerta, Mario',0,1300000]],
+  x:[[11,'ALMAC','9938','2001-06-03','1980-04-02','55511122D','Manzano Ruiz, Lope',1,5000000],[12,'DIRGE',null,'2000-12-01','1970-01-01','55522233V','Manga Ancha, Iris',3,900000],[13,'LOGIS','7777','1999-03-04','1971-02-03','55533344K','Mando Real, Olga',1,1300000],[14,'ARCHI','4038','1998-05-06','1972-03-04','55544455T','Ocaña Sur, Nilo',0,1300000]]},
+ habilidad:{c:['CodHab','DesHab'],f:[['FONTA','Fontanería'],['GEREN','Gerencia'],['GESCO','Gestión Contable'],['INFOR','INFORMATICA'],['MARKE','Marketing'],['MECAN','Mecanografía'],['RELPU','Relaciones Públicas'],['TELEF','Telefonista']],x:[['COCIN','Cocina']]},
+ habemp:{c:['CodHab','CodEmp','NivHab'],f:[['GEREN',1,10],['RELPU',1,9],['MARKE',3,9],['GESCO',5,9],['RELPU',5,8],['FONTA',8,7]],x:[['INFOR',11,9],['TELEF',13,3],['RELPU',14,6]]},
+ hijo:{c:['CodEmp','NumHij','FecNaHi','NomHi'],f:[[1,1,'1989-06-07','Saladino Oropel, Flavia'],[3,1,'1990-09-12','Monforte Lemos, Jesús'],[5,1,'1982-03-06','Pastora Alada, Mateo'],[8,1,'1994-03-14','Fuerte Mascullas, Anacleto'],[9,1,'1988-02-28','León Mando, Elvira'],[9,2,'1990-07-18','León Mando, Plácido']],
+  x:[[12,1,'1995-01-02','Gil Manga, Alba'],[12,2,'1997-03-04','Gil Manga, Bruno'],[12,3,'2001-05-06','Gil Manga, Mando'],[13,1,'2003-07-08','Sanz Mando, Noa']]}};
+const TIPOS={CodEmp:'int',CodEmpDir:'int',NumHi:'int',NumHij:'int',NivHab:'int',SalEmp:'real',PreAnu:'real'};
+const REF={'centro.CodEmpDir':'empleado','departamento.CodEmpDir':'empleado','departamento.CodDepDep':'departamento','departamento.CodCen':'centro','empleado.CodDep':'departamento','habemp.CodHab':'habilidad','habemp.CodEmp':'empleado','hijo.CodEmp':'empleado'};
+const PK={centro:['CodCen'],departamento:['CodDep'],empleado:['CodEmp'],habilidad:['CodHab'],habemp:['CodEmp','CodHab'],hijo:['CodEmp','NumHij']};
+const $=(s,r=document)=>r.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const celda=v=>v==null?'<td class="nulo">NULL</td>':`<td${typeof v==='number'?' class="num"':''}>${esc(v)}</td>`;
+const tablaHTML=(c,f,max=40)=>`<div class="scroll" tabindex="0" role="region" aria-label="Resultado"><table><thead><tr>${c.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${f.slice(0,max).map(r=>`<tr>${r.map(celda).join('')}</tr>`).join('')}</tbody></table></div><p class="cuenta">${f.length} ${f.length===1?'fila':'filas'}${f.length>max?` (se muestran ${max})`:''}</p>`;
+
+const INFO={
+centro:{q:'Los lugares donde tiene sede la empresa, con su dirección y la persona que dirige cada uno.',c:{CodCen:'Código del centro, de 4 letras',CodEmpDir:'Empleado que lo dirige',NomCen:'Nombre',DirCen:'Dirección',PobCen:'Población'}},
+departamento:{q:'En qué se divide la empresa. Cada departamento está en un centro, tiene un presupuesto y alguien que lo dirige. Algunos dependen de otro departamento.',c:{CodDep:'Código del departamento, de 5 letras',CodEmpDir:'Empleado que lo dirige',CodDepDep:'Departamento del que depende. NULL si es principal',CodCen:'Centro en el que está',NomDep:'Nombre',PreAnu:'Presupuesto anual',TiDir:'Tipo de director: P en propiedad, F en funciones'}},
+empleado:{q:'Las personas que trabajan en la empresa. Es la tabla central: casi todas las demás apuntan a ella.',c:{CodEmp:'Código del empleado',CodDep:'Departamento en el que trabaja',ExTelEmp:'Extensión telefónica, guardada como texto. Puede ser NULL',FecInEmp:'Fecha en la que entró en la empresa',FecNaEmp:'Fecha de nacimiento',NifEmp:'NIF',NomEmp:'Apellidos y nombre, separados por una coma',NumHi:'Número de hijos que declara',SalEmp:'Salario anual'}},
+habilidad:{q:'La lista de habilidades que se tienen en cuenta en la empresa: Gerencia, Fontanería…',c:{CodHab:'Código de la habilidad, de 5 letras',DesHab:'Descripción'}},
+habemp:{q:'Qué habilidades tiene cada empleado y a qué nivel. Es la tabla que resuelve la relación de muchos a muchos entre empleado y habilidad. Su clave son dos columnas.',c:{CodHab:'Habilidad',CodEmp:'Empleado que la tiene',NivHab:'Nivel que tiene en ella'}},
+hijo:{q:'Los hijos de los empleados, numerados dentro de cada familia. Por eso su clave son dos columnas: el empleado y el número de hijo.',c:{CodEmp:'Padre o madre: el empleado',NumHij:'Número de hijo en su familia: 1, 2…',FecNaHi:'Fecha de nacimiento',NomHi:'Apellidos y nombre'}}};
+const REL=[['centro','CodCen','departamento','CodCen','Un centro tiene varios departamentos','Cada departamento está en un solo centro.','FROM departamento d JOIN centro c\n  ON d.CodCen = c.CodCen'],
+['departamento','CodDep','empleado','CodDep','En un departamento trabajan varios empleados','Cada empleado trabaja en un solo departamento.','FROM empleado e JOIN departamento d\n  ON e.CodDep = d.CodDep'],
+['empleado','CodEmp','departamento','CodEmpDir','Un empleado dirige un departamento','No la confundas con la anterior: aquella dice dónde trabaja cada persona y esta, quién manda.','FROM departamento d JOIN empleado e\n  ON d.CodEmpDir = e.CodEmp'],
+['departamento','CodDep','departamento','CodDepDep','Un departamento depende de otro','Es una relación reflexiva: la tabla se une consigo misma y hacen falta dos alias, uno para el secundario y otro para el principal.','FROM departamento sec JOIN departamento prin\n  ON sec.CodDepDep = prin.CodDep'],
+['empleado','CodEmp','centro','CodEmpDir','Un empleado dirige un centro','Quien dirige un centro puede trabajar en cualquier departamento.','FROM centro c JOIN empleado e\n  ON c.CodEmpDir = e.CodEmp'],
+['empleado','CodEmp','habemp','CodEmp','Un empleado tiene varias habilidades','Cada fila de habemp es una habilidad de una persona. Para llegar hasta su descripción hay que unir también habilidad.','FROM empleado e JOIN habemp he\n  ON he.CodEmp = e.CodEmp'],
+['habilidad','CodHab','habemp','CodHab','Una habilidad la tienen varios empleados','Junto con la anterior forma una relación de muchos a muchos entre empleado y habilidad.','FROM habemp he JOIN habilidad h\n  ON he.CodHab = h.CodHab'],
+['empleado','CodEmp','hijo','CodEmp','Un empleado tiene varios hijos','Cada hijo está asociado a un solo empleado.','FROM hijo h JOIN empleado e\n  ON h.CodEmp = e.CodEmp']];
+const N=x=>x.toLocaleString('es-ES',{useGrouping:'always'}),V=['empleado','habilidad','habemp','hijo'];let tab='empleado',rel=null;
+$('#mapa').innerHTML='<svg aria-hidden="true"></svg>'+Object.keys(INFO).map(t=>`<article class="tb ${V.includes(t)?'v':''}" data-t="${t}"><button data-t="${t}">${t}<small>Ver</small></button><ul>${DATOS[t].c.map(c=>`<li data-c="${c}"><span>${c}</span>${PK[t].includes(c)||REF[t+'.'+c]?`<b>${[PK[t].includes(c)&&'PK',REF[t+'.'+c]&&'FK'].filter(Boolean).join(' y ')}</b>`:''}</li>`).join('')}</ul></article>`).join('');
+$('#rels').innerHTML=REL.map((r,i)=>`<button data-r="${i}" aria-pressed="false">${r[4]}</button>`).join('');
+/* Líneas entre la clave ajena y la primaria, con pata de gallo en el lado de muchos */
+function lineas(){const m=$('#mapa'),b=m.getBoundingClientRect(),p=(t,c)=>{const l=$(`[data-t=${t}] [data-c=${c}]`).getBoundingClientRect(),a=$(`article[data-t=${t}]`).getBoundingClientRect();return {x1:a.left-b.left,x2:a.right-b.left,y:l.top+l.height/2-b.top,t:a.top-b.top,b:a.bottom-b.top}};
+ /* pata de gallo (muchos) y barra (uno); d es hacia dónde sale la línea */
+ const M={i:(x,y)=>`M${x-15} ${y}L${x} ${y-8}M${x-15} ${y}L${x} ${y+8}`,d:(x,y)=>`M${x+15} ${y}L${x} ${y-8}M${x+15} ${y}L${x} ${y+8}`,s:(x,y)=>`M${x} ${y-15}L${x-8} ${y}M${x} ${y-15}L${x+8} ${y}`},U={i:(x,y)=>`M${x-10} ${y-8}v16`,d:(x,y)=>`M${x+10} ${y-8}v16`,s:(x,y)=>`M${x-8} ${y-10}h16`,a:(x,y)=>`M${x-8} ${y+10}h16`};
+ const cc=p('centro','CodCen'),cd=p('centro','CodEmpDir'),d1=p('departamento','CodDep'),d2=p('departamento','CodEmpDir'),d3=p('departamento','CodDepDep'),d4=p('departamento','CodCen'),e1=p('empleado','CodEmp'),e2=p('empleado','CodDep'),h1=p('habilidad','CodHab'),he=p('habemp','CodEmp'),hh=p('habemp','CodHab'),hi=p('hijo','CodEmp');
+ const g=d1.x1-cc.x2,k=cc.x2+g*.36,xc=(cd.x1+cd.x2)/2,xe=(e1.x1+e1.x2)/2,v=(he.x2+hi.x1)/2,y5=hi.t-34,x5=hi.x1+(hi.x2-hi.x1)*.26,x7=hi.x1+(hi.x2-hi.x1)*.7,w6=(h1.x2+hh.x1)/2;
+ const D=[`M${cc.x2} ${cc.y}H${k}V${d4.y}H${d4.x1}`+U.d(cc.x2,cc.y)+M.i(d4.x1,d4.y),
+  `M${d1.x2} ${d1.y}h18L${e2.x1-18} ${e2.y}h18`+U.d(d1.x2,d1.y)+M.i(e2.x1,e2.y),
+  `M${e1.x1} ${e1.y}h-18L${d2.x2+18} ${d2.y}h-18`+U.i(e1.x1,e1.y)+M.d(d2.x2,d2.y),
+  `M${d3.x1} ${d3.y}h-30V${d1.y}h30`+M.i(d3.x1,d3.y)+U.i(d1.x1,d1.y),
+  `M${xc} ${cd.t}V${cd.t-30}H${xe}V${e1.t}`+M.s(xc,cd.t)+U.s(xe,e1.t),
+  `M${he.x2} ${he.y}H${v}V${y5}H${x5}V${e1.b}`+M.d(he.x2,he.y)+U.a(x5,e1.b),
+  `M${h1.x2} ${h1.y}H${w6}V${hh.y}H${hh.x1}`+U.d(h1.x2,h1.y)+M.i(hh.x1,hh.y),
+  `M${x7} ${hi.t}V${e1.b}`+M.s(x7,hi.t)+U.a(x7,e1.b)];
+ const orden=[...D.keys()].sort((a,b)=>(a===rel)-(b===rel));$('#mapa>svg').innerHTML=orden.map(i=>`<path d="${D[i]}" fill="none" stroke="${rel===i?'#e0a200':'#1a1512'}" stroke-width="${rel===i?7:3}" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
+function pinta(){document.querySelectorAll('.tb').forEach(a=>a.classList.toggle('sel',rel===null&&a.dataset.t===tab));const on=rel===null?[]:[REL[rel][0]+'.'+REL[rel][1],REL[rel][2]+'.'+REL[rel][3]];document.querySelectorAll('.tb li').forEach(l=>l.classList.toggle('on',on.includes(l.closest('.tb').dataset.t+'.'+l.dataset.c)));document.querySelectorAll('#rels button').forEach((b,i)=>b.setAttribute('aria-pressed',i===rel));lineas();
+ if(rel!==null){const r=REL[rel];$('#det').innerHTML=`<h3>${r[0]} y ${r[2]}</h3><p>${r[4]}. ${r[5]}</p><pre>SELECT …\n${r[6]||`FROM ${r[0]} JOIN ${r[2]}\n  ON ${r[3]} = ${r[1]}`}</pre>`;return}
+ const t=tab,i=INFO[t],d=DATOS[t];$('#det').innerHTML=`<h3>${t}</h3><p>${i.q}</p><dl class="cols">${d.c.map(c=>`<div><dt>${c}${PK[t].includes(c)||REF[t+'.'+c]?` <small>${[PK[t].includes(c)&&(PK[t].length>1?'parte de la clave primaria':'clave primaria'),REF[t+'.'+c]&&'apunta a '+REF[t+'.'+c]].filter(Boolean).join(', ')}</small>`:''}</dt><dd>${i.c[c]}</dd></div>`).join('')}</dl><div class="salida">${tablaHTML(d.c,d.f.slice(0,5)).replace(/<p class="cuenta">.*<\/p>/,`<p class="cuenta">${d.f.length>5?'Primeras 5 filas de ':'Filas: '}${N(d.f.length)}</p>`)}</div>`}
+const va=()=>{if(innerWidth<901)$('#det').scrollIntoView({behavior:quieto()?'auto':'smooth',block:'start'})};
+$('#mapa').onclick=e=>{const a=e.target.closest('.tb');if(a){tab=a.dataset.t;rel=null;pinta();va()}};$('#rels').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.r;rel=rel===i?null:i;pinta();va()}};
+new ResizeObserver(lineas).observe($('#mapa'));document.fonts?.ready.then(lineas);
+/* Juana, en las seis tablas */
+{const D=DATOS,f=(t,id)=>D[t].f.find(r=>r[0]===id),K=(v,c='')=>`<mark class="${c}">${esc(v)}</mark>`,e=f('empleado',5),d=f('departamento',e[1]),c=f('centro',d[3]),H=D.habemp.f.filter(r=>r[1]===5),h=D.hijo.f.filter(r=>r[0]===5);
+ const T=(h,fs)=>`<div class="scroll tablas" tabindex="0" role="region" aria-label="Filas"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${fs.map(r=>`<tr>${r.map(x=>x==null?'<td class="nulo">NULL</td>':`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ $('#paso').innerHTML=[['ven','<b>empleado</b><br>Sus datos y el código del departamento en el que trabaja.',T(['CodEmp','CodDep','NomEmp','NumHi'],[[K(e[0]),K(e[1],'b'),e[6],e[7]]])],
+ ['cat','<b>departamento</b><br>Trabaja en Administración y, además, lo dirige ella. No depende de ningún otro.',T(['CodDep','CodEmpDir','CodDepDep','CodCen','NomDep'],[[K(d[0],'b'),K(d[1]),d[2],K(d[3],'d'),d[4]]])],
+ ['cat','<b>centro</b><br>El departamento está en las oficinas de Cartagena. También las dirige ella.',T(['CodCen','CodEmpDir','NomCen','PobCen'],[[K(c[0],'d'),K(c[1]),c[2],c[4]]])],
+ ['ven','<b>habemp</b><br>Tiene dos habilidades, una por fila.',T(['CodHab','CodEmp','NivHab'],H.map(r=>[K(r[0],'h'),K(r[1]),r[2]]))],
+ ['ven','<b>habilidad</b><br>Aquí se ve cómo se llaman.',T(['CodHab','DesHab'],H.map(r=>f('habilidad',r[0])).map(r=>[K(r[0],'h'),r[1]]))],
+ ['ven','<b>hijo</b><br>Y un hijo, Mateo.',T(['CodEmp','NumHij','FecNaHi','NomHi'],h.map(r=>[K(r[0]),r[1],r[2],r[3]]))]].map(([k,t,h])=>`<div style="--c:var(--${k})"><p>${t}</p>${h}</div>`).join('')}
+$('#num').innerHTML='<thead><tr><th>Tabla</th><th>Filas</th></tr></thead><tbody>'+Object.keys(INFO).map(t=>`<tr><td>${t}</td><td>${DATOS[t].f.length}</td></tr>`).join('')+'</tbody>';
+pinta();
+
+</script></body></html>

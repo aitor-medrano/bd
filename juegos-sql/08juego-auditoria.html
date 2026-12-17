@@ -19,9 +19,7 @@ h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}butt
 .editor{position:relative;background:var(--ed-bg);color:var(--ed-ink);border-radius:var(--ed-r,8px);overflow:hidden}
 .editor pre,.editor textarea{margin:0;border:0;padding:14px 16px;font:400 16px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;width:100%;tab-size:2;letter-spacing:0;font-variant-ligatures:none}
 .editor pre{position:absolute;inset:0;pointer-events:none;overflow:hidden}.editor textarea{position:relative;display:block;background:none;color:transparent;caret-color:var(--ed-ink);resize:none;min-height:132px;overflow:hidden}
-.editor textarea::placeholder{color:var(--ed-ink);opacity:.6}.editor textarea::selection{background:var(--ed-sel);color:transparent}.editor:focus-within{box-shadow:0 0 0 3px var(--foco)}.editor textarea.casa{display:block;background:#111;color:#fff;font:700 15px/1.3 var(--texto);padding:11px 20px;text-decoration:none}.casa:hover{text-decoration:underline}.casa:focus-visible{outline-offset:-4px;outline-color:#fff}
-.cred{background:#111;color:#fff;font:15px/1.5 var(--texto);padding:14px 20px;display:flex;flex-wrap:wrap;gap:4px 32px;justify-content:space-between}.cred a{color:#fff}
-:focus-visible{outline:0}
+.editor textarea::placeholder{color:var(--ed-ink);opacity:.6}.editor textarea::selection{background:var(--ed-sel);color:transparent}.editor:focus-within{box-shadow:0 0 0 3px var(--foco)}.editor textarea:focus-visible{outline:0}
 .editor i,.editor b{font-style:normal;font-weight:inherit}.k-k{color:var(--k-k)}.k-f{color:var(--k-f)}.k-s{color:var(--k-s)}.k-n{color:var(--k-n)}.k-c{opacity:.6}
 .scroll{overflow:auto;max-height:340px;border-radius:6px}.salida table,.tablas table{border-collapse:collapse;font:14px/1.4 var(--mono);width:100%;background:var(--t-bg);color:var(--t-ink)}
 .salida th,.tablas th{position:sticky;top:0;text-align:left;background:var(--t-cab);color:var(--t-cabi);font-weight:700}.salida th,.salida td,.tablas th,.tablas td{padding:7px 12px;white-space:nowrap}.salida td,.tablas td{border-top:1px solid var(--t-lin)}
@@ -37,7 +35,7 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(560px,calc(100vw - 24p
 .ancho{max-width:1200px;margin:0 auto;padding-inline:20px}
 .pri,.sec{border:0;border-radius:8px;min-height:46px;padding:10px 20px;font-weight:700}.pri{background:var(--hilo);color:#fff}.pri:hover:not(:disabled){background:#ab2c0d}.sec{background:none;box-shadow:inset 0 0 0 2px currentColor}
 </style></head><body>
-<a class="casa" href="index.html">← Todos los juegos</a>
+<a class="casa" href="empresa.html">← Juegos con empresa</a>
 <p id="sin-motor">No se ha podido cargar el motor de base de datos. Recarga la página para intentarlo de nuevo.</p>
 <style>
 .muro{background:var(--mostaza);padding:26px 0 34px;position:relative}
@@ -71,7 +69,7 @@ button.foto:hover{transform:scale(1.05)}
 @keyframes sella{from{transform:rotate(-25deg) scale(2.6);opacity:0}}
 .banco{padding:26px 28px 34px;display:grid;gap:16px;align-content:start}.banco .editor{box-shadow:inset 0 0 0 2px var(--ink);background:repeating-linear-gradient(#fff 0 24.600px,#e8eef0 24.600px 25.600px) 0 14px}.banco .editor:focus-within{box-shadow:inset 0 0 0 2px var(--ink),0 0 0 3px var(--foco)}
 .hallazgo{margin-bottom:14px;background:var(--a-bien);padding:16px 18px;border-radius:8px}.hallazgo .botones{margin-top:12px}.hallazgo b{font:700 18px var(--mono)}
-.pie{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;margin-top:18px}.pie button{background:none;border:0;min-height:44px;text-decoration:underline;color:#fff}
+.pie{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;margin-top:18px}.pie a{color:#fff}.pie button{background:none;border:0;min-height:44px;text-decoration:underline;color:#fff}
 @media(max-width:860px){.hojas{grid-template-columns:minmax(0,1fr)}.caso,.banco{padding:22px 18px}.sello{font-size:18px}}
 </style>
 <main class="mesa"><div class="ancho">
@@ -80,12 +78,11 @@ button.foto:hover{transform:scale(1.05)}
 <section class="banco" aria-label="Mesa de trabajo"><div id="tablas"></div><div id="ed"></div>
 <div class="botones"><button class="pri" id="run" data-motor>Ejecutar</button><button class="sec" id="pista">Pedir una pista (−30)</button></div>
 <div class="salida" id="salida" aria-live="polite"></div></section></div>
-<div class="pie"><p>Base de datos <b>empresa</b>. Ctrl + Enter ejecuta la consulta.</p><div class="botones"><button id="inf">Documento para Aules</button><button id="cero">Empezar de cero</button></div></div>
+<div class="pie"><p>Base de datos <b>empresa</b>. <a href="empresa-tablas.html" target="_blank" rel="noopener">Qué guarda cada tabla</a>. Ctrl + Enter ejecuta la consulta.</p><div class="botones"><button id="inf">Documento para Aules</button><button id="cero">Empezar de cero</button></div></div>
 </div></main>
 <footer class="cred"><a href="../">Apuntes de Bases de Datos</a><span>Creado por <a href="https://aitor-medrano.github.io/">Aitor Medrano</a> y Claude. Licencia <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a></span></footer>
 <script>
-const UT=8; // unidad del juego: 6, 7 u 8
-/* ===== Motor: BD empresa en SQLite, con sintaxis y comportamiento de MariaDB ===== */
+const NOMBD='empresa',OTROS_DATOS='otros empleados y departamentos';
 const DATOS={
  centro:{c:['CodCen','CodEmpDir','NomCen','DirCen','PobCen'],f:[
   ['DIGE',1,'Dirección General','Av. Constitución 88','Murcia'],['FAZS',6,'Fábrica Zona Sur','Pol. Ind. Gral. Bastarreche','Cartagena'],['OFZS',5,'Oficinas Zona Sur','Pl. España 14','Cartagena']],
@@ -103,6 +100,8 @@ const DATOS={
 const TIPOS={CodEmp:'int',CodEmpDir:'int',NumHi:'int',NumHij:'int',NivHab:'int',SalEmp:'real',PreAnu:'real'};
 const REF={'centro.CodEmpDir':'empleado','departamento.CodEmpDir':'empleado','departamento.CodDepDep':'departamento','departamento.CodCen':'centro','empleado.CodDep':'departamento','habemp.CodHab':'habilidad','habemp.CodEmp':'empleado','hijo.CodEmp':'empleado'};
 const PK={centro:['CodCen'],departamento:['CodDep'],empleado:['CodEmp'],habilidad:['CodHab'],habemp:['CodEmp','CodHab'],hijo:['CodEmp','NumHij']};
+const UT=8; // unidad del juego: 6, 7 u 8
+/* ===== Motor: la base de datos en SQLite, con sintaxis y comportamiento de MariaDB ===== */
 const COLS=new Set(Object.values(DATOS).flatMap(t=>t.c.map(c=>c.toLowerCase())));
 const llano=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const VALORES=new Map();for(const t of Object.values(DATOS))for(const r of [...t.f,...t.x])for(const v of r)if(typeof v==='string')VALORES.set(llano(v),v);
@@ -271,7 +270,7 @@ function comprobarBloques(k,usa){
     if(c==='tabla'&&!(q[z+1]&&(q[z+1].u==='AS'||((q[z+1].t==='id'||q[z+1].t==='bt')&&!CLAVES.has(q[z+1].u)))))throw sintaxis(q[z+1]?.v||'','Toda tabla derivada necesita un alias: FROM (SELECT …) AS nombre.');
     const p=principal(dentro),cl=clausulas(dentro.slice(p));if(/^(in|anyall)$/.test(c)&&cl.LIMIT!=null)throw new ErrorSQL('sql',"ERROR 1235 (42000): This version of MariaDB doesn't yet support 'LIMIT & IN/ALL/ANY/SOME subquery'",'Mete la subconsulta con LIMIT en una tabla derivada o en una CTE y únete a ella.');
     if(dentro.some(x=>x.u==='ROLLUP'))throw new ErrorSQL('juego','Aquí WITH ROLLUP no se puede usar dentro de una subconsulta.');if(cl.FETCH!=null)throw new ErrorSQL('juego','Aquí FETCH solo se puede usar en la consulta principal.');
-    if(/^(in|anyall|escalar)$/.test(c)&&cl.FROM!=null){const it=partir(dentro.slice(p+1,p+cl.FROM));if((it.length>1||it[0]?.[0]?.v==='*')&&!(c==='in'&&q[i-2]?.v===')')&&!(c==='in'&&q[i-2]?.u==='NOT'&&q[i-3]?.v===')'))throw new ErrorSQL('sql','ERROR 1241 (21000): Operand should contain 1 column(s)','Esta subconsulta tiene que devolver una sola columna.')}
+    if(/^(in|anyall|escalar)$/.test(c)&&cl.FROM!=null){const it=partir(dentro.slice(p+1,p+cl.FROM));if((it.length>1||it[0]?.[0]?.v==='*'&&dentro[p+cl.FROM+1]?.v!=='(')&&!(c==='in'&&q[i-2]?.v===')')&&!(c==='in'&&q[i-2]?.u==='NOT'&&q[i-3]?.v===')'))throw new ErrorSQL('sql','ERROR 1241 (21000): Operand should contain 1 column(s)','Esta subconsulta tiene que devolver una sola columna.')}
     subs.push(dentro);m.push({t:'sub',v:'(sub)',u:'(SUB)',i:q[i].i,f:q[z].f});i=z}else m.push(q[i])}
    if(nivel===0&&q[0].u==='WITH'&&q.some(x=>x.u==='ROLLUP'))throw new ErrorSQL('juego','Aquí WITH ROLLUP no se puede combinar con CTE.');
    comprobarSelect(m.slice(principal(m)),usa,nivel||subs.length?otras:ajenas);subs.forEach(x=>rec(x,nivel+1))};rec(k,0)}
@@ -315,13 +314,13 @@ function sentenciaVista(sql,permitidas){if(UT<7)return null;let k=trocear(sql).f
  if(k.some(x=>x.v===';'))throw new ErrorSQL('juego','Ejecuta las sentencias de una en una.');i++;
  let si=false;if(w(0)==='DROP'&&w(i)==='IF'&&w(i+1)==='EXISTS'){si=true;i+=2}
  const nt=k[i];if(!nt||!/^(id|bt)$/.test(nt.t)||CLAVES.has(nt.u))throw sintaxis(nt?.v||'','Falta el nombre de la vista.');const n=nt.t==='bt'?nt.v.slice(1,-1):nt.v,l=n.toLowerCase();if(DATOS[l])throw new ErrorSQL('sql',w(0)==='DROP'?`ERROR 4092 (42S02): '${n}' is not a view`:`ERROR 1050 (42S01): Table '${n}' already exists`,'Ese nombre ya es de una tabla de la base de datos.');
- if(w(0)==='DROP'){if(!VISTAS.has(l)&&!si)throw new ErrorSQL('sql',`ERROR 4092 (42S02): Unknown VIEW: 'empresa.${n}'`);if(VISTAS.has(l))borrarVista(n);alCambiarVistas();return {c:['Resultado'],f:[],usa:new Set(['VISTA']),nota:`Query OK. La vista ${n} ya no existe.`,vista:null}}
- if(w(0)==='ALTER'&&!VISTAS.has(l))throw new ErrorSQL('sql',`ERROR 1146 (42S02): Table 'empresa.${n}' doesn't exist`,'ALTER VIEW solo cambia vistas que ya existen.');
+ if(w(0)==='DROP'){if(!VISTAS.has(l)&&!si)throw new ErrorSQL('sql',`ERROR 4092 (42S02): Unknown VIEW: '${NOMBD}.${n}'`);if(VISTAS.has(l))borrarVista(n);alCambiarVistas();return {c:['Resultado'],f:[],usa:new Set(['VISTA']),nota:`Query OK. La vista ${n} ya no existe.`,vista:null}}
+ if(w(0)==='ALTER'&&!VISTAS.has(l))throw new ErrorSQL('sql',`ERROR 1146 (42S02): Table '${NOMBD}.${n}' doesn't exist`,'ALTER VIEW solo cambia vistas que ya existen.');
  i++;let cols=null;if(k[i]?.v==='('){const z=finParen(k,i);cols=k.slice(i+1,z).filter(x=>x.v!==',').map(x=>x.t==='bt'?x.v.slice(1,-1):x.v);i=z+1}
  if(w(i)!=='AS'||!k[i+1])throw sintaxis(k[i]?.v||'','Su forma es CREATE VIEW nombre AS SELECT …');
  if(VISTAS.has(l)&&!rep)throw new ErrorSQL('sql',`ERROR 1050 (42S01): Table '${n}' already exists`,'Usa CREATE OR REPLACE VIEW para sustituirla, o DROP VIEW para borrarla.');
  const cuerpo=sql.slice(k[i+1].i).replace(/[;\s]+$/,''),an=analizar(cuerpo,permitidas);if(an.usa.has('ROLLUP')||an.usa.has('TIES'))throw new ErrorSQL('juego','Aquí las vistas no admiten WITH ROLLUP ni WITH TIES.');
- if(an.k.some(x=>x.t==='id'&&x.v.toLowerCase()===l))throw new ErrorSQL('sql',`ERROR 1146 (42S02): Table 'empresa.${n}' doesn't exist`,'Una vista no se puede definir a partir de sí misma.');
+ if(an.k.some(x=>x.t==='id'&&x.v.toLowerCase()===l))throw new ErrorSQL('sql',`ERROR 1146 (42S02): Table '${NOMBD}.${n}' doesn't exist`,'Una vista no se puede definir a partir de sí misma.');
  const r=correr(BD,an);let c=r.c;if(cols){if(cols.length!==c.length)throw new ErrorSQL('sql',"ERROR 1353 (HY000): View's SELECT and view's field list have different column counts");c=cols}
  const vi=new Set();for(const x of c){const y=x.toLowerCase();if(vi.has(y))throw new ErrorSQL('sql',`ERROR 1060 (42S21): Duplicate column name '${x}'`,'Una vista no puede tener dos columnas con el mismo nombre. Elige las columnas en vez de usar *, o ponles un alias.');vi.add(y)}
  if(VISTAS.has(l))borrarVista(n);const q=traducir(an.k).sql;for(const db of todasBD())db.run(`CREATE VIEW "${n}"(${c.map(x=>'"'+x.replace(/"/g,'""')+'"').join(',')}) AS ${q}`);
@@ -333,7 +332,7 @@ function traducir(k){
  k=k.map(x=>({...x}));
  const fin=i=>{let d=0;for(let j=i;j<k.length;j++){if(k[j].v==='(')d++;if(k[j].v===')'&&!--d)return j}return k.length-1};
  for(let i=0;i<k.length;i++){const x=k[i],n=k[i+1],a=k[i-1];
-  if(x.t==='str'){let s=sinComillas(x.v);const m=/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(s);if(m)s=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  if(x.t==='str'){let s=sinComillas(x.v);const m=/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(s);if(m)s=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;else if(/^\d{4}-\d\d-\d\d 00:00(:00)?$/.test(s))s=s.slice(0,10);
    else if(a&&(/^(=|<>|!=|<=>)$/.test(a.v)||((a.v==='('||a.v===',')&&dentroIn(i)))&&VALORES.has(llano(s)))s=VALORES.get(llano(s));
    x.v=lit(s);continue}
   if(x.t==='op'){if(x.v==='/')x.v='*1.0/';else if(x.v==='||')x.v='OR';else if(x.v==='&&')x.v='AND';else if(x.v==='<=>')x.v='IS';continue}
@@ -423,14 +422,15 @@ function errorSQLite(e,sql){const m=String(e.message||e);let r;
  if(/SUB1242/.test(m))return new ErrorSQL('sql','ERROR 1242 (21000): Subquery returns more than 1 row','Comparas con un solo valor, pero la subconsulta devuelve varios. Usa IN, ANY o ALL, o haz que devuelva uno.');
  if(/sub-select returns|has \d+ values for 1 column/.test(m))return new ErrorSQL('sql','ERROR 1241 (21000): Operand should contain 1 column(s)','Esta subconsulta tiene que devolver una sola columna.');
  if(r=/no such column: (\S+)/.exec(m))return new ErrorSQL('sql',`ERROR 1054 (42S22): Unknown column '${r[1]}' in '${zonaDe(sql,r[1])}'`,COLS.has(r[1].split('.').pop().toLowerCase())?'Esa columna existe, pero no en las tablas (o alias) que has puesto en el FROM.':'Revisa el nombre en el panel de tablas. Si es un texto, va entre comillas.');
- if(r=/no such table: (\S+)/.exec(m))return new ErrorSQL('sql',`ERROR 1146 (42S02): Table 'empresa.${r[1].replace('main.','')}' doesn't exist`,'Las tablas son centro, departamento, empleado, habilidad, habemp e hijo.'+(UT>=7?' Si es una vista, primero hay que crearla.':''));
+ if(r=/no such table: (\S+)/.exec(m))return new ErrorSQL('sql',`ERROR 1146 (42S02): Table '${NOMBD}.${r[1].replace('main.','')}' doesn't exist`,'Las tablas son '+Object.keys(DATOS).join(', ').replace(/, (\w+)$/,(_,x)=>(/^h?i/i.test(x)?' e ':' y ')+x)+'.'+(UT>=7?' Si es una vista, primero hay que crearla.':''));
  if(r=/ambiguous column name: (\S+)/.exec(m))return new ErrorSQL('sql',`ERROR 1052 (23000): Column '${r[1]}' in SELECT is ambiguous`,'Está en más de una tabla. Pon delante el alias de la tabla.');
- if(r=/no such function: (\S+)/.exec(m))return new ErrorSQL('sql',`ERROR 1305 (42000): FUNCTION empresa.${r[1]} does not exist`,'Esa función no existe en MariaDB o no está disponible aquí.');
+ if(r=/no such function: (\S+)/.exec(m))return new ErrorSQL('sql',`ERROR 1305 (42000): FUNCTION ${NOMBD}.${r[1]} does not exist`,'Esa función no existe en MariaDB o no está disponible aquí.');
  if(r=/near "([^"]*)": syntax error/.exec(m))return sintaxis(r[1],pistaSintaxis(r[1],sql));
  if(/incomplete input/.test(m))return sintaxis('','La consulta está a medias: ¿falta cerrar un paréntesis o unas comillas?');
  if(/same number of result columns/.test(m)||/do not have the same number/.test(m))return new ErrorSQL('sql','ERROR 1222 (21000): The used SELECT statements have a different number of columns','Las dos consultas deben devolver las mismas columnas.');
  if(/misuse of window function/.test(m))return new ErrorSQL('sql','ERROR 4015 (HY000): Window function is allowed only in SELECT list and ORDER BY clause','Las funciones ventana llevan siempre OVER y solo van en el SELECT o en el ORDER BY.');
  if(/misuse of aggregate/.test(m))return new ErrorSQL('sql','ERROR 1111 (HY000): Invalid use of group function','Una función agregada no puede ir en el WHERE.');
+ if(r=/wrong number of arguments to function (COUNT|SUM|AVG|MIN|MAX)\b/i.exec(m))return sintaxis(', …)',`${r[1].toUpperCase()} solo admite una expresión. Revisa dónde se cierra su paréntesis.`);
  if(/wrong number of arguments to function (\S+)/.test(m))return new ErrorSQL('sql','ERROR 1582 (42000): Incorrect parameter count in the call to native function','Revisa cuántos parámetros lleva la función.');
  if(/cannot join using column (\S+)/.test(m))return new ErrorSQL('sql',`ERROR 1054 (42S22): Unknown column '${/column (\S+)/.exec(m)[1]}' in 'FROM'`,'USING necesita una columna con el mismo nombre en las dos tablas.');
  return new ErrorSQL('sql','ERROR 1064 (42000): '+m)}
@@ -470,7 +470,7 @@ function corregir(res,reto){
  const c=comparar(res,es,reto);if(!c.ok)return c;
  for(const h of reto.req||[])if(![].concat(h).some(x=>res.usa.has(x)))return {ok:false,casi:true,msg:`El resultado es correcto, pero este reto pide resolverlo con ${[].concat(h).map(x=>HERR[x].n).join(' o ')}.`};
  let otra;try{otra=comparar(correr(BD2,res.an),correr(BD2,analizar(reto.vista?cuerpoVista(reto.sol):reto.sol)),reto)}catch(e){otra={ok:false}}
- if(!otra.ok)return {ok:false,casi:true,msg:'Cuadra con los datos de hoy, pero al probarla con otros empleados y departamentos falla. ¿Has usado códigos sueltos o una condición que no es la que se pide?'};
+ if(!otra.ok)return {ok:false,casi:true,msg:'Cuadra con los datos de hoy, pero al probarla con '+OTROS_DATOS+' falla. ¿Has usado códigos sueltos o una condición que no es la que se pide?'};
  return {ok:true}}
 function comparar(res,es,reto){
  const n=es.c.length;
