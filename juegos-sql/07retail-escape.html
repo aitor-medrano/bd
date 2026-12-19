@@ -112,7 +112,7 @@ const COLS=new Set(Object.values(DATOS).flatMap(t=>t.c.map(c=>c.toLowerCase())))
 const llano=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const VALORES=new Map();for(const t of Object.values(DATOS))for(const r of [...t.f,...t.x])for(const v of r)if(typeof v==='string')VALORES.set(llano(v),v);
 
-/* Herramientas de la UT6 y sesión en la que aparecen según la programación de aula */
+/* Herramientas de la UT6 y orden del bloque de contenidos en que aparecen (no es el número de sesión) */
 let HERR={
  DISTINCT:{n:'DISTINCT',s:2},CASE:{n:'CASE',s:2},
  AGREG:{n:'funciones agregadas',s:3},TEXTO:{n:'funciones de cadena',s:3},NULOS:{n:'IF, IFNULL y COALESCE',s:3},NUMER:{n:'funciones numéricas',s:3},
@@ -122,6 +122,12 @@ let HERR={
  EXT:{n:'LEFT y RIGHT JOIN',s:8}};
 if(UT>=7){for(const h in HERR)HERR[h].s=0;HERR.AGREG.s=1;Object.assign(HERR,{GROUP:{n:'GROUP BY',s:2},ROLLUP:{n:'WITH ROLLUP',s:2},HAVING:{n:'HAVING',s:4},VENTANA:{n:'OVER',s:6},RANKING:{n:'las funciones de clasificación',s:6},DESPL:{n:'LAG, LEAD y las funciones de valor',s:6},VISTA:{n:'las vistas',s:7}})}
 if(UT===8){for(const h in HERR)HERR[h].s=0;Object.assign(HERR,{ESCALAR:{n:'las subconsultas escalares',s:1},SUBIN:{n:'IN con una subconsulta',s:2},ANYALL:{n:'ANY y ALL',s:3},EXISTS:{n:'EXISTS',s:3},DERIV:{n:'las tablas derivadas',s:4},CTE:{n:'WITH',s:4}})}
+/* Los números de HERR y de los retos solo marcan el orden de los bloques de contenido de la unidad. Al alumnado se le muestra el nombre del bloque y el apartado de los apuntes, nunca un número de sesión, para que el juego no dependa de la programación de aula */
+const BLOQ=UT===6?{2:'Proyección',3:'Funciones',4:'Fechas y orden',5:'Filtros',7:'JOIN y conjuntos',8:'Uniones externas'}:UT===7?{1:'Funciones agregadas',2:'GROUP BY',4:'HAVING',6:'Funciones ventana',7:'Vistas'}:{1:'Subconsultas escalares',2:'IN con subconsultas',3:'ANY, ALL y EXISTS',4:'Tablas derivadas y CTE'};
+const bloque=s=>BLOQ[s]||'';
+const APUNTES={6:'../06sql.html',7:'../07sql-group.html',8:'../08sql-subquerys.html'};
+const APART={DISTINCT:[6,'duplicados','Proyección › Duplicados'],CASE:[6,'condicionales-y-nulos','Funciones › Condicionales y Nulos'],AGREG:UT>=7?[7,'agregaciones','Agregaciones']:[6,'funciones-agregadas','Funciones › Funciones agregadas'],TEXTO:[6,'cadenas','Funciones › Cadenas'],NULOS:[6,'condicionales-y-nulos','Funciones › Condicionales y Nulos'],NUMER:[6,'otras','Funciones › Otras'],FECHA:[6,'fecha-hora','Funciones › Fecha / Hora'],ORDER:[6,'ordenando-y-limitando','Ordenando y Limitando'],LIMIT:[6,'ordenando-y-limitando','Ordenando y Limitando'],TIES:[6,'empates','Ordenando y Limitando › Empates'],WHERE:[6,'seleccion','Selección'],BETWEEN:[6,'rangos','Selección › Rangos'],IN:[6,'conjuntos','Selección › Conjuntos'],LIKE:[6,'patron-texto','Selección › Patrón texto'],ISNULL:[6,'valor-nulo','Selección › Valor nulo'],LOGIC:[6,'operadores-logicos','Selección › Operadores lógicos'],JOIN:[6,'composicion-interna','Composición interna'],UNION:[6,'operadores-de-conjuntos','Operadores de conjuntos'],INTERSECT:[6,'operadores-de-conjuntos','Operadores de conjuntos'],EXCEPT:[6,'operadores-de-conjuntos','Operadores de conjuntos'],EXT:[6,'composicion-externa','Composición externa'],GROUP:[7,'group-by','GROUP BY'],ROLLUP:[7,'rollup','GROUP BY › ROLLUP'],HAVING:[7,'having','HAVING'],VENTANA:[7,'funciones-ventana','Funciones ventana'],RANKING:[7,'funciones-ventana','Funciones ventana'],DESPL:[7,'funciones-ventana','Funciones ventana'],VISTA:[7,'vistas','Vistas'],ESCALAR:[8,'escalares','Subconsultas › Escalares'],SUBIN:[8,'in','Subconsultas › IN'],ANYALL:[8,'any','Subconsultas › ANY'],EXISTS:[8,'exists','Subconsultas › EXISTS'],DERIV:[8,'de-tabla','Subconsultas › De tabla'],CTE:[8,'cte','CTE']};
+const apartado=h=>APART[h]?{t:APART[h][2],url:APUNTES[APART[h][0]]+'#'+APART[h][1]}:null;
 const hasta=s=>new Set(Object.keys(HERR).filter(h=>HERR[h].s<=s));
 const F=s=>new Set(s.split(' '));
 const FUN={AGREG:F('COUNT SUM AVG MIN MAX'),
@@ -132,7 +138,7 @@ if(UT>=7){FUN.RANKING=F('ROW_NUMBER RANK DENSE_RANK NTILE PERCENT_RANK CUME_DIST
 const CLAVES=F('SELECT DISTINCT FROM WHERE AND OR NOT XOR IN IS NULL LIKE REGEXP RLIKE BETWEEN AS ON USING JOIN INNER LEFT RIGHT OUTER CROSS NATURAL ORDER GROUP BY HAVING LIMIT OFFSET ASC DESC UNION ALL INTERSECT EXCEPT CASE WHEN THEN ELSE END FETCH FIRST NEXT ROW ROWS ONLY WITH TIES INTERVAL DIV MOD TRUE FALSE CAST WINDOW ANY SOME EXISTS OVER PARTITION ROLLUP'+(UT===8?' RECURSIVE':'')+(UT>=7?' CREATE REPLACE VIEW ALTER DROP IF ROWS PRECEDING FOLLOWING UNBOUNDED CURRENT':''));
 const UNID=F('YEAR QUARTER MONTH WEEK DAY HOUR MINUTE SECOND');
 
-class ErrorSQL extends Error{constructor(tipo,msg,pista){super(msg);this.tipo=tipo;this.pista=pista}}
+class ErrorSQL extends Error{constructor(tipo,msg,pista,url){super(msg);this.tipo=tipo;this.pista=pista;this.url=url}}
 const sintaxis=(cerca,pista)=>new ErrorSQL('sql',`ERROR 1064 (42000): You have an error in your SQL syntax near '${cerca}'`,pista);
 
 const RX=/\s+|--(?=\s|$)[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|\\[\s\S]|[^'\\])*'|"(?:""|\\[\s\S]|[^"\\])*"|`[^`]*`|\d+(?:\.\d+)?|\.\d+|@?[A-Za-z_À-ÿ$][\wÀ-ÿ$]*|<=>|<>|!=|<=|>=|\|\||&&|:=|[\s\S]/g;
@@ -196,7 +202,7 @@ function analizar(sql,permitidas){
  let d=0,enFrom=-1;for(const x of k){if(x.v==='(')d++;if(x.v===')'){d--;if(d<enFrom)enFrom=-1}
   if(x.u==='FROM')enFrom=d;else if(x.t==='id'&&/^(WHERE|GROUP|HAVING|ORDER|LIMIT|UNION|INTERSECT|EXCEPT|FETCH)$/.test(x.u)&&d===enFrom)enFrom=-1;
   else if(x.v===','&&enFrom===d)usa.add('JOIN')}
- if(permitidas)for(const h of usa)if(!permitidas.has(h))throw new ErrorSQL('sesion',`Aún no tienes ${HERR[h].n}: se trabaja en la sesión ${HERR[h].s} de la unidad.`,'Este reto sale con las herramientas que ya tienes.');
+ if(permitidas)for(const h of usa)if(!permitidas.has(h)){const a=apartado(h);throw new ErrorSQL('sesion',`Aún no tienes ${HERR[h].n}: ${a?`se trabaja en el apartado «${a.t}» de la unidad`:'se trabaja más adelante en la unidad'}.`,'Este reto sale con las herramientas que ya tienes.',a&&a.url)};
  if(UT===8)comprobarBloques(k,usa);else comprobarSelect(k,usa);
  return {k,usa,texto:sql};
 }
@@ -316,7 +322,7 @@ function vaciarVistas(){for(const v of [...VISTAS.values()])borrarVista(v.n)}
 function sentenciaVista(sql,permitidas){if(UT<7)return null;let k=trocear(sql).filter(x=>x.t!=='ws');while(k.length&&k[k.length-1].v===';')k.pop();const w=i=>k[i]?.u;
  if(!/^(CREATE|ALTER|DROP)$/.test(w(0)))return null;let i=1,rep=w(0)==='ALTER';if(w(0)==='CREATE'&&w(1)==='OR'&&w(2)==='REPLACE'){rep=true;i=3}
  if(w(i)!=='VIEW')throw new ErrorSQL('juego','En esta unidad solo se crean, modifican o borran vistas.','CREATE VIEW nombre AS SELECT …');
- if(permitidas&&!permitidas.has('VISTA'))throw new ErrorSQL('sesion','Aún no toca crear vistas: se trabajan en la sesión 7 de la unidad.','Este reto sale con una consulta.');
+ if(permitidas&&!permitidas.has('VISTA'))throw new ErrorSQL('sesion',UT<7?'Aún no toca crear vistas: se trabajan en la unidad 7.':'Aún no toca crear vistas: se trabajan en el apartado «Vistas» de la unidad.','Este reto sale con una consulta.','../07sql-group.html#vistas');
  if(k.some(x=>x.v===';'))throw new ErrorSQL('juego','Ejecuta las sentencias de una en una.');i++;
  let si=false;if(w(0)==='DROP'&&w(i)==='IF'&&w(i+1)==='EXISTS'){si=true;i+=2}
  const nt=k[i];if(!nt||!/^(id|bt)$/.test(nt.t)||CLAVES.has(nt.u))throw sintaxis(nt?.v||'','Falta el nombre de la vista.');const n=nt.t==='bt'?nt.v.slice(1,-1):nt.v,l=n.toLowerCase();if(DATOS[l])throw new ErrorSQL('sql',w(0)==='DROP'?`ERROR 4092 (42S02): '${n}' is not a view`:`ERROR 1050 (42S01): Table '${n}' already exists`,'Ese nombre ya es de una tabla de la base de datos.');
@@ -528,8 +534,8 @@ function crearEditor(el,{alEscribir,alEjecutar}={}){
 const celda=v=>v==null?'<td class="nulo">NULL</td>':`<td${typeof v==='number'?' class="num"':''}>${esc(v)}</td>`;
 const tablaHTML=(c,f,max=40)=>`<div class="scroll" tabindex="0" role="region" aria-label="Resultado"><table><thead><tr>${c.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${f.slice(0,max).map(r=>`<tr>${r.map(celda).join('')}</tr>`).join('')}</tbody></table></div><p class="cuenta">${f.length} ${f.length===1?'fila':'filas'}${f.length>max?` (se muestran ${max})`:''}</p>`;
 function pintarRes(el,res){el.innerHTML=(res.nota?`<p class="nota-v">${esc(res.nota)}</p>`:'')+(res.vista===null?'':tablaHTML(res.c,res.f))}
-function pintarAviso(el,tipo,msg,extra=''){const d=document.createElement('div');d.className='aviso '+tipo;d.innerHTML=`<p>${esc(msg)}</p>${extra?`<p class="pista">${esc(extra)}</p>`:''}`;el.prepend(d);return d}
-function pintarError(el,e){el.innerHTML='';if(!(e instanceof ErrorSQL)){console.error(e);e=new ErrorSQL('juego','No se ha podido ejecutar la consulta.')}pintarAviso(el,e.tipo==='sql'?'error':e.tipo==='vacio'?'info':'veto',e.message,e.pista)}
+function pintarAviso(el,tipo,msg,extra='',url=''){const d=document.createElement('div');d.className='aviso '+tipo;d.innerHTML=`<p>${esc(msg)}</p>${extra?`<p class="pista">${esc(extra)}</p>`:''}${url?`<p class="pista"><a href="${esc(url)}" target="_blank" rel="noopener">Repasa el apartado en los apuntes</a></p>`:''}`;el.prepend(d);return d}
+function pintarError(el,e){el.innerHTML='';if(!(e instanceof ErrorSQL)){console.error(e);e=new ErrorSQL('juego','No se ha podido ejecutar la consulta.')}pintarAviso(el,e.tipo==='sql'?'error':e.tipo==='vacio'?'info':'veto',e.message,e.pista,e.url)}
 function crearTablas(el,ed){let act=null;el.classList.add('tablas');
  const bt=(t,v)=>`<button type="button" data-t="${esc(t)}" ${v?'class="vis"':''} aria-expanded="${act===t}">${esc(t)}</button>`;
  const pinta=()=>{el.innerHTML=`<div class="chips">${Object.keys(DATOS).map(t=>bt(t)).join('')}${[...VISTAS.values()].map(v=>bt(v.n,1)).join('')}</div><div class="ficha" ${act?'':'hidden'}></div>`;if(!act)return;
@@ -686,7 +692,7 @@ function panel(){const r=reto(),I=$('#info'),b=$('#banco');b.hidden=true;
  if(E.fin){I.innerHTML=`<h2>¡Estáis fuera!</h2><p class="rango">${E.t>=0?'Os han sobrado '+reloj(E.t):'Prórroga de '+reloj(-E.t)}</p><p>El recuento cuadra y la puerta se abre. Está amaneciendo. ${PL[2].dato}</p><p>${Object.values(E.pis).reduce((s,x)=>s+x,0)?`Ayudas pedidas: ${Object.values(E.pis).reduce((s,x)=>s+x,0)}.`:'Y sin pedir ni una sola pista.'} Podéis volver a entrar en los locales para repasar cada consulta.</p><div class="botones"><button class="pri" data-x="inf">Documento para Aules</button></div>`;if(!r)return}
  if(!E.ini){I.innerHTML=`<h2>Aquí no sale nadie</h2><p>Toca recuento nocturno y la encargada ha echado el cierre: hasta que cuadre, nadie se va a casa. Hay tres plantas y en cada una, cuatro locales con candado.</p><p>Esta vez hay que contar, sumar y agrupar. Cada candado se abre con una consulta y deja una cifra. Con las cuatro cifras se abre la puerta de la planta y baja el ascensor.</p><p>Se juega mejor por parejas. Cada pista cuesta 2 minutos.</p><div class="botones"><button class="pri" data-x="entra">Entrar y poner el reloj en marcha</button></div>`;return}
  if(!r){if(salas(E.pl).every(x=>E.ok[x.id]))return puerta();I.innerHTML=`<h2>Elige un local de ${PL[E.pl].a}</h2><p>En los cuatro falta algo por contar. Podéis abrirlos en el orden que queráis.</p>`;return}
- const ok=E.ok[r.id],n=E.pis[r.id]||0,html=`<p class="ses">Local ${r.loc} · sesión ${r.s}</p><h2>${r.t}</h2><p>${r.h}</p><div class="pide">${r.p}<small>El candado se queda con: ${r.cifra}.</small></div>${n?`<ul class="pistas">${r.pistas.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')}${n>2?`<li><code>${esc(r.sol)}</code></li>`:''}</ul>`:''}`;
+ const ok=E.ok[r.id],n=E.pis[r.id]||0,html=`<p class="ses">Local ${r.loc} · ${bloque(r.s)}</p><h2>${r.t}</h2><p>${r.h}</p><div class="pide">${r.p}<small>El candado se queda con: ${r.cifra}.</small></div>${n?`<ul class="pistas">${r.pistas.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')}${n>2?`<li><code>${esc(r.sol)}</code></li>`:''}</ul>`:''}`;
  if(E.fin)I.insertAdjacentHTML('beforeend',html);else I.innerHTML=html;b.hidden=false;
  const q=$('#pista');q.hidden=!!ok||n>2;q.textContent=n<2?'Pista (−2 min)':'Ver la solución (−6 min)'}
 let pin='';
@@ -710,7 +716,7 @@ $('.panel').onclick=e=>{const k=e.target.dataset?.k,x=e.target.dataset?.x;if(k!=
  if(x==='sig')elige(salas(E.pl).find(q=>!E.ok[q.id])?.id||null,true);if(x==='puerta')elige(null,true)};
 $('#run').onclick=ejecuta;$('#pista').onclick=()=>{const r=reto(),n=E.pis[r.id]||0;E.pis[r.id]=n+1;if(!E.fin)E.t-=n<2?120:360;G.guardar();hora();panel()};
 let seg=0;setInterval(()=>{if(!E.ini||E.fin||document.hidden)return;E.t--;hora();if(++seg%5===0)G.guardar()},1000);
-const informe=()=>{const h=RETOS.filter(r=>E.ok[r.id]);abrirDoc(h.length?{juego:'Escape room en la tienda 2',color:'#541c45',pareja:true,id:E.pid,desde:E.desde,noms:E.noms,alGenerar:G.guardar,fin:E.fin,res:[['Candados',`${h.length} de 12`],[E.t>=0?'Tiempo de sobra':'Prórroga',reloj(Math.abs(E.t))],['Salida',E.fin?'Conseguida':'Pendiente']],l:h.map(r=>({t:r.t,d:`${PL[r.pl].n} · sesión ${r.s} · ${(n=>n>2?'con la solución':n?`${n} ${n===1?'pista':'pistas'}`:'sin pistas')(E.pis[r.id]||0)}`,q:E.ok[r.id].sql,h:E.ok[r.id].h}))}:null)};
+const informe=()=>{const h=RETOS.filter(r=>E.ok[r.id]);abrirDoc(h.length?{juego:'Escape room en la tienda 2',color:'#541c45',pareja:true,id:E.pid,desde:E.desde,noms:E.noms,alGenerar:G.guardar,fin:E.fin,res:[['Candados',`${h.length} de 12`],[E.t>=0?'Tiempo de sobra':'Prórroga',reloj(Math.abs(E.t))],['Salida',E.fin?'Conseguida':'Pendiente']],l:h.map(r=>({t:r.t,d:`${PL[r.pl].n} · ${bloque(r.s)} · ${(n=>n>2?'con la solución':n?`${n} ${n===1?'pista':'pistas'}`:'sin pistas')(E.pis[r.id]||0)}`,q:E.ok[r.id].sql,h:E.ok[r.id].h}))}:null)};
 $('#inf').onclick=informe;$('#cero').onclick=()=>preguntar('Se cerrarán todos los candados y el reloj volverá a 50 minutos.','Empezar de cero',()=>{vaciarVistas();G.borrar();pin='';ed.set('');$('#salida').innerHTML='';todo()});
 const arranca=()=>{todo();if(E.sel)ed.set(E.ok[E.sel]?E.ok[E.sel].sql:E.borr[E.sel]||'')};arranca();G.listo(arranca);{let z='',a=7;const al=()=>(a=(a*16807)%2147483647)/2147483647;z='<circle cx="455" cy="190" r="62" fill="#fff3d6"/><circle cx="432" cy="172" r="12" fill="#f0dcae"/><circle cx="474" cy="214" r="17" fill="#f0dcae"/><circle cx="482" cy="168" r="7" fill="#f0dcae"/>';for(let i=0;i<46;i++){const x=al()*600,y=al()*460,r=1.5+al()*2.5;z+=`<path d="M${x.toFixed(0)} ${(y-r*2).toFixed(1)}l${(r*.6).toFixed(1)} ${(r*1.4).toFixed(1)} ${(r*1.4).toFixed(1)} ${(r*.6).toFixed(1)}-${(r*1.4).toFixed(1)} ${(r*.6).toFixed(1)}-${(r*.6).toFixed(1)} ${(r*1.4).toFixed(1)}-${(r*.6).toFixed(1)}-${(r*1.4).toFixed(1)}-${(r*1.4).toFixed(1)}-${(r*.6).toFixed(1)} ${(r*1.4).toFixed(1)}-${(r*.6).toFixed(1)}z" fill="#fff"/>`}z+='<path d="M20 250q22-34 52-18 18-26 46-8 30-6 32 26zM300 120q16-24 38-12 14-18 34-6 22-4 24 18z" fill="#c24f78"/>';$('#nieve').innerHTML=z}
 cargarMotor(recreaVistas);

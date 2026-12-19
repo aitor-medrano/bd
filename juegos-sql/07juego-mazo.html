@@ -87,7 +87,7 @@ h1{font:400 clamp(28px,4vw,42px)/1.05 var(--titulo)}
 <style>
 .mano{background:var(--tapete2);padding:20px 0 26px;color:#fff}.mano .cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;margin-bottom:14px}.mano h2{font:400 24px/1.1 var(--titulo)}
 .abanico{display:flex;gap:10px;overflow-x:auto;padding:10px 4px 14px;scrollbar-width:thin;scrollbar-color:#ffffff88 #0000}.abanico .carta:hover{transform:translateY(-8px)}.abanico .carta.puesta{opacity:.45}
-.dorso{width:96px;height:140px;flex:none;border-radius:9px;border:6px solid var(--carta);background:repeating-conic-gradient(#1f67c2 0 25%,#174f96 0 50%) 0 0/16px 16px;display:grid;place-items:center;text-align:center}.dorso span{background:var(--carta);color:var(--ink);font:700 14px/1.15 var(--texto);padding:6px 7px;border-radius:5px}
+.dorso{width:96px;height:140px;flex:none;border-radius:9px;border:6px solid var(--carta);background:repeating-conic-gradient(#1f67c2 0 25%,#174f96 0 50%) 0 0/16px 16px;display:grid;place-items:center;text-align:center}.dorso span{background:var(--carta);color:var(--ink);font:700 12px/1.15 var(--texto);padding:5px 6px;margin:0 6px;border-radius:5px;text-align:center}
 .pie{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:8px}.pie a{color:#fff;min-height:44px;display:inline-flex;align-items:center}.pie button{background:none;border:0;min-height:44px;text-decoration:underline;padding:0;color:#fff}
 #sobre{text-align:center;width:min(760px,calc(100vw - 24px));background:var(--tapete2);color:#fff}#sobre .abre{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:20px 0}#sobre .carta{animation:gira .5s backwards}@keyframes gira{from{transform:rotateY(90deg) scale(.8)}}#sobre .botones{justify-content:center}#sobre .pri{background:var(--oro);color:var(--ink)}
 </style>
@@ -119,7 +119,7 @@ const COLS=new Set(Object.values(DATOS).flatMap(t=>t.c.map(c=>c.toLowerCase())))
 const llano=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const VALORES=new Map();for(const t of Object.values(DATOS))for(const r of [...t.f,...t.x])for(const v of r)if(typeof v==='string')VALORES.set(llano(v),v);
 
-/* Herramientas de la UT6 y sesión en la que aparecen según la programación de aula */
+/* Herramientas de la UT6 y orden del bloque de contenidos en que aparecen (no es el número de sesión) */
 let HERR={
  DISTINCT:{n:'DISTINCT',s:2},CASE:{n:'CASE',s:2},
  AGREG:{n:'funciones agregadas',s:3},TEXTO:{n:'funciones de cadena',s:3},NULOS:{n:'IF, IFNULL y COALESCE',s:3},NUMER:{n:'funciones numéricas',s:3},
@@ -129,6 +129,12 @@ let HERR={
  EXT:{n:'LEFT y RIGHT JOIN',s:8}};
 if(UT>=7){for(const h in HERR)HERR[h].s=0;HERR.AGREG.s=1;Object.assign(HERR,{GROUP:{n:'GROUP BY',s:2},ROLLUP:{n:'WITH ROLLUP',s:2},HAVING:{n:'HAVING',s:4},VENTANA:{n:'OVER',s:6},RANKING:{n:'las funciones de clasificación',s:6},DESPL:{n:'LAG, LEAD y las funciones de valor',s:6},VISTA:{n:'las vistas',s:7}})}
 if(UT===8){for(const h in HERR)HERR[h].s=0;Object.assign(HERR,{ESCALAR:{n:'las subconsultas escalares',s:1},SUBIN:{n:'IN con una subconsulta',s:2},ANYALL:{n:'ANY y ALL',s:3},EXISTS:{n:'EXISTS',s:3},DERIV:{n:'las tablas derivadas',s:4},CTE:{n:'WITH',s:4}})}
+/* Los números de HERR y de los retos solo marcan el orden de los bloques de contenido de la unidad. Al alumnado se le muestra el nombre del bloque y el apartado de los apuntes, nunca un número de sesión, para que el juego no dependa de la programación de aula */
+const BLOQ=UT===6?{2:'Proyección',3:'Funciones',4:'Fechas y orden',5:'Filtros',7:'JOIN y conjuntos',8:'Uniones externas'}:UT===7?{1:'Funciones agregadas',2:'GROUP BY',4:'HAVING',6:'Funciones ventana',7:'Vistas'}:{1:'Subconsultas escalares',2:'IN con subconsultas',3:'ANY, ALL y EXISTS',4:'Tablas derivadas y CTE'};
+const bloque=s=>BLOQ[s]||'';
+const APUNTES={6:'../06sql.html',7:'../07sql-group.html',8:'../08sql-subquerys.html'};
+const APART={DISTINCT:[6,'duplicados','Proyección › Duplicados'],CASE:[6,'condicionales-y-nulos','Funciones › Condicionales y Nulos'],AGREG:UT>=7?[7,'agregaciones','Agregaciones']:[6,'funciones-agregadas','Funciones › Funciones agregadas'],TEXTO:[6,'cadenas','Funciones › Cadenas'],NULOS:[6,'condicionales-y-nulos','Funciones › Condicionales y Nulos'],NUMER:[6,'otras','Funciones › Otras'],FECHA:[6,'fecha-hora','Funciones › Fecha / Hora'],ORDER:[6,'ordenando-y-limitando','Ordenando y Limitando'],LIMIT:[6,'ordenando-y-limitando','Ordenando y Limitando'],TIES:[6,'empates','Ordenando y Limitando › Empates'],WHERE:[6,'seleccion','Selección'],BETWEEN:[6,'rangos','Selección › Rangos'],IN:[6,'conjuntos','Selección › Conjuntos'],LIKE:[6,'patron-texto','Selección › Patrón texto'],ISNULL:[6,'valor-nulo','Selección › Valor nulo'],LOGIC:[6,'operadores-logicos','Selección › Operadores lógicos'],JOIN:[6,'composicion-interna','Composición interna'],UNION:[6,'operadores-de-conjuntos','Operadores de conjuntos'],INTERSECT:[6,'operadores-de-conjuntos','Operadores de conjuntos'],EXCEPT:[6,'operadores-de-conjuntos','Operadores de conjuntos'],EXT:[6,'composicion-externa','Composición externa'],GROUP:[7,'group-by','GROUP BY'],ROLLUP:[7,'rollup','GROUP BY › ROLLUP'],HAVING:[7,'having','HAVING'],VENTANA:[7,'funciones-ventana','Funciones ventana'],RANKING:[7,'funciones-ventana','Funciones ventana'],DESPL:[7,'funciones-ventana','Funciones ventana'],VISTA:[7,'vistas','Vistas'],ESCALAR:[8,'escalares','Subconsultas › Escalares'],SUBIN:[8,'in','Subconsultas › IN'],ANYALL:[8,'any','Subconsultas › ANY'],EXISTS:[8,'exists','Subconsultas › EXISTS'],DERIV:[8,'de-tabla','Subconsultas › De tabla'],CTE:[8,'cte','CTE']};
+const apartado=h=>APART[h]?{t:APART[h][2],url:APUNTES[APART[h][0]]+'#'+APART[h][1]}:null;
 const hasta=s=>new Set(Object.keys(HERR).filter(h=>HERR[h].s<=s));
 const F=s=>new Set(s.split(' '));
 const FUN={AGREG:F('COUNT SUM AVG MIN MAX'),
@@ -139,7 +145,7 @@ if(UT>=7){FUN.RANKING=F('ROW_NUMBER RANK DENSE_RANK NTILE PERCENT_RANK CUME_DIST
 const CLAVES=F('SELECT DISTINCT FROM WHERE AND OR NOT XOR IN IS NULL LIKE REGEXP RLIKE BETWEEN AS ON USING JOIN INNER LEFT RIGHT OUTER CROSS NATURAL ORDER GROUP BY HAVING LIMIT OFFSET ASC DESC UNION ALL INTERSECT EXCEPT CASE WHEN THEN ELSE END FETCH FIRST NEXT ROW ROWS ONLY WITH TIES INTERVAL DIV MOD TRUE FALSE CAST WINDOW ANY SOME EXISTS OVER PARTITION ROLLUP'+(UT===8?' RECURSIVE':'')+(UT>=7?' CREATE REPLACE VIEW ALTER DROP IF ROWS PRECEDING FOLLOWING UNBOUNDED CURRENT':''));
 const UNID=F('YEAR QUARTER MONTH WEEK DAY HOUR MINUTE SECOND');
 
-class ErrorSQL extends Error{constructor(tipo,msg,pista){super(msg);this.tipo=tipo;this.pista=pista}}
+class ErrorSQL extends Error{constructor(tipo,msg,pista,url){super(msg);this.tipo=tipo;this.pista=pista;this.url=url}}
 const sintaxis=(cerca,pista)=>new ErrorSQL('sql',`ERROR 1064 (42000): You have an error in your SQL syntax near '${cerca}'`,pista);
 
 const RX=/\s+|--(?=\s|$)[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|\\[\s\S]|[^'\\])*'|"(?:""|\\[\s\S]|[^"\\])*"|`[^`]*`|\d+(?:\.\d+)?|\.\d+|@?[A-Za-z_À-ÿ$][\wÀ-ÿ$]*|<=>|<>|!=|<=|>=|\|\||&&|:=|[\s\S]/g;
@@ -203,7 +209,7 @@ function analizar(sql,permitidas){
  let d=0,enFrom=-1;for(const x of k){if(x.v==='(')d++;if(x.v===')'){d--;if(d<enFrom)enFrom=-1}
   if(x.u==='FROM')enFrom=d;else if(x.t==='id'&&/^(WHERE|GROUP|HAVING|ORDER|LIMIT|UNION|INTERSECT|EXCEPT|FETCH)$/.test(x.u)&&d===enFrom)enFrom=-1;
   else if(x.v===','&&enFrom===d)usa.add('JOIN')}
- if(permitidas)for(const h of usa)if(!permitidas.has(h))throw new ErrorSQL('sesion',`Aún no tienes ${HERR[h].n}: se trabaja en la sesión ${HERR[h].s} de la unidad.`,'Este reto sale con las herramientas que ya tienes.');
+ if(permitidas)for(const h of usa)if(!permitidas.has(h)){const a=apartado(h);throw new ErrorSQL('sesion',`Aún no tienes ${HERR[h].n}: ${a?`se trabaja en el apartado «${a.t}» de la unidad`:'se trabaja más adelante en la unidad'}.`,'Este reto sale con las herramientas que ya tienes.',a&&a.url)};
  if(UT===8)comprobarBloques(k,usa);else comprobarSelect(k,usa);
  return {k,usa,texto:sql};
 }
@@ -323,7 +329,7 @@ function vaciarVistas(){for(const v of [...VISTAS.values()])borrarVista(v.n)}
 function sentenciaVista(sql,permitidas){if(UT<7)return null;let k=trocear(sql).filter(x=>x.t!=='ws');while(k.length&&k[k.length-1].v===';')k.pop();const w=i=>k[i]?.u;
  if(!/^(CREATE|ALTER|DROP)$/.test(w(0)))return null;let i=1,rep=w(0)==='ALTER';if(w(0)==='CREATE'&&w(1)==='OR'&&w(2)==='REPLACE'){rep=true;i=3}
  if(w(i)!=='VIEW')throw new ErrorSQL('juego','En esta unidad solo se crean, modifican o borran vistas.','CREATE VIEW nombre AS SELECT …');
- if(permitidas&&!permitidas.has('VISTA'))throw new ErrorSQL('sesion','Aún no toca crear vistas: se trabajan en la sesión 7 de la unidad.','Este reto sale con una consulta.');
+ if(permitidas&&!permitidas.has('VISTA'))throw new ErrorSQL('sesion',UT<7?'Aún no toca crear vistas: se trabajan en la unidad 7.':'Aún no toca crear vistas: se trabajan en el apartado «Vistas» de la unidad.','Este reto sale con una consulta.','../07sql-group.html#vistas');
  if(k.some(x=>x.v===';'))throw new ErrorSQL('juego','Ejecuta las sentencias de una en una.');i++;
  let si=false;if(w(0)==='DROP'&&w(i)==='IF'&&w(i+1)==='EXISTS'){si=true;i+=2}
  const nt=k[i];if(!nt||!/^(id|bt)$/.test(nt.t)||CLAVES.has(nt.u))throw sintaxis(nt?.v||'','Falta el nombre de la vista.');const n=nt.t==='bt'?nt.v.slice(1,-1):nt.v,l=n.toLowerCase();if(DATOS[l])throw new ErrorSQL('sql',w(0)==='DROP'?`ERROR 4092 (42S02): '${n}' is not a view`:`ERROR 1050 (42S01): Table '${n}' already exists`,'Ese nombre ya es de una tabla de la base de datos.');
@@ -535,8 +541,8 @@ function crearEditor(el,{alEscribir,alEjecutar}={}){
 const celda=v=>v==null?'<td class="nulo">NULL</td>':`<td${typeof v==='number'?' class="num"':''}>${esc(v)}</td>`;
 const tablaHTML=(c,f,max=40)=>`<div class="scroll" tabindex="0" role="region" aria-label="Resultado"><table><thead><tr>${c.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${f.slice(0,max).map(r=>`<tr>${r.map(celda).join('')}</tr>`).join('')}</tbody></table></div><p class="cuenta">${f.length} ${f.length===1?'fila':'filas'}${f.length>max?` (se muestran ${max})`:''}</p>`;
 function pintarRes(el,res){el.innerHTML=(res.nota?`<p class="nota-v">${esc(res.nota)}</p>`:'')+(res.vista===null?'':tablaHTML(res.c,res.f))}
-function pintarAviso(el,tipo,msg,extra=''){const d=document.createElement('div');d.className='aviso '+tipo;d.innerHTML=`<p>${esc(msg)}</p>${extra?`<p class="pista">${esc(extra)}</p>`:''}`;el.prepend(d);return d}
-function pintarError(el,e){el.innerHTML='';if(!(e instanceof ErrorSQL)){console.error(e);e=new ErrorSQL('juego','No se ha podido ejecutar la consulta.')}pintarAviso(el,e.tipo==='sql'?'error':e.tipo==='vacio'?'info':'veto',e.message,e.pista)}
+function pintarAviso(el,tipo,msg,extra='',url=''){const d=document.createElement('div');d.className='aviso '+tipo;d.innerHTML=`<p>${esc(msg)}</p>${extra?`<p class="pista">${esc(extra)}</p>`:''}${url?`<p class="pista"><a href="${esc(url)}" target="_blank" rel="noopener">Repasa el apartado en los apuntes</a></p>`:''}`;el.prepend(d);return d}
+function pintarError(el,e){el.innerHTML='';if(!(e instanceof ErrorSQL)){console.error(e);e=new ErrorSQL('juego','No se ha podido ejecutar la consulta.')}pintarAviso(el,e.tipo==='sql'?'error':e.tipo==='vacio'?'info':'veto',e.message,e.pista,e.url)}
 function crearTablas(el,ed){let act=null;el.classList.add('tablas');
  const bt=(t,v)=>`<button type="button" data-t="${esc(t)}" ${v?'class="vis"':''} aria-expanded="${act===t}">${esc(t)}</button>`;
  const pinta=()=>{el.innerHTML=`<div class="chips">${Object.keys(DATOS).map(t=>bt(t)).join('')}${[...VISTAS.values()].map(v=>bt(v.n,1)).join('')}</div><div class="ficha" ${act?'':'hidden'}></div>`;if(!act)return;
@@ -675,12 +681,12 @@ function mesa(v){const u=usadas(v),j=$('#jugadas');
  if(!u.size)j.innerHTML='<p>Las cartas que uses al escribir irán apareciendo aquí.</p>';
  const r=RETOS[ver],t=coste(u);$('#coste').textContent=`Coste ${t} · par ${r.par}`;puestas=u;for(const b of document.querySelectorAll('#abanico .carta'))b.classList.toggle('puesta',u.has(b.dataset.h))}
 function cabeza(){$('#bolsa').textContent=`${fichas()} de 36 fichas`;$('#manos').innerHTML=RETOS.map((r,i)=>{const o=E.ok[r.id];return `<button data-i="${i}" class="${o?'ok':''}" ${i>E.i?'disabled':''} aria-current="${i===ver}" aria-label="Mano ${i+1}${o?', '+o.f+' fichas':''}">${i+1}${o?`<small>${'●'.repeat(o.f)}${'○'.repeat(3-o.f)}</small>`:''}</button>`}).join('');const c=$('#manos'),a=$('[aria-current=true]',c);if(a)c.scrollLeft=a.offsetLeft-c.offsetLeft-60}
-function abanico(){const s=SOB[RETOS[Math.min(E.i,11)].sb][0];$('#abanico').innerHTML=CARTAS.filter(c=>HERR[c[0]].s<=s).sort((a,b)=>HERR[b[0]].s-HERR[a[0]].s).map(c=>carta(c)).join('')+SOB.filter(x=>x[0]>s).map(x=>`<div class="dorso"><span>Sesión ${x[0]}</span></div>`).join('')}
+function abanico(){const s=SOB[RETOS[Math.min(E.i,11)].sb][0];$('#abanico').innerHTML=CARTAS.filter(c=>HERR[c[0]].s<=s).sort((a,b)=>HERR[b[0]].s-HERR[a[0]].s).map(c=>carta(c)).join('')+SOB.filter(x=>x[0]>s).map(x=>`<div class="dorso"><span>${x[1]}</span></div>`).join('')}
 function rival(){const r=RETOS[ver],n=E.pis[r.id]||0,ok=E.ok[r.id];
- $('#rival').innerHTML=`<div>${retrato(r.q)}<p class="nom">${NOMBRES[r.q]}</p></div><div class="bocadillo"><p class="ses">Mano ${ver+1} · sesión ${r.s}</p><h2>${r.t}</h2><p>${r.p}</p>${n?`<ul>${r.pistas.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')}${n>2?`<li><code>${esc(r.sol)}</code></li>`:''}</ul>`:''}</div>`;
+ $('#rival').innerHTML=`<div>${retrato(r.q)}<p class="nom">${NOMBRES[r.q]}</p></div><div class="bocadillo"><p class="ses">Mano ${ver+1} · ${SOB[r.sb][1]}</p><h2>${r.t}</h2><p>${r.p}</p>${n?`<ul>${r.pistas.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')}${n>2?`<li><code>${esc(r.sol)}</code></li>`:''}</ul>`:''}</div>`;
  const q=$('#pista');q.hidden=!!ok||n>2;q.textContent=n<1?'Pedir una pista (−1 ficha)':n<2?'Otra pista':'Ver la solución (0 fichas)'}
 function sobre(n){const [s,t]=SOB[n];let d=$('#sobre');if(!d){d=document.createElement('dialog');d.id='sobre';document.body.append(d)}
- d.innerHTML=`<form method="dialog"><h2>Sobre de la sesión ${s}: ${t}</h2><p>${n?(s===1?'':'Cartas nuevas para tu mano.'):'Vuelves a la mesa con todas las cartas de la unidad 6. El número es lo que cuesta cada una: gana la mano con la consulta correcta y gasta el par o menos para llevarte las 3 fichas.'}</p><div class="abre">${(s===1?CARTAS.filter(c=>c[0]==='AGREG'):CARTAS.filter(c=>HERR[c[0]].s===s)).map((c,i)=>carta(c).replace('<button','<div').replace('</button>','</div>').replace('class=',`style="animation-delay:${i*.12}s" class=`)).join('')}</div><div class="botones"><button class="pri">A la mesa</button></div></form>`;
+ d.innerHTML=`<form method="dialog"><h2>Sobre: ${t}</h2><p>${n?(s===1?'':'Cartas nuevas para tu mano.'):'Vuelves a la mesa con todas las cartas de la unidad 6. El número es lo que cuesta cada una: gana la mano con la consulta correcta y gasta el par o menos para llevarte las 3 fichas.'}</p><div class="abre">${(s===1?CARTAS.filter(c=>c[0]==='AGREG'):CARTAS.filter(c=>HERR[c[0]].s===s)).map((c,i)=>carta(c).replace('<button','<div').replace('</button>','</div>').replace('class=',`style="animation-delay:${i*.12}s" class=`)).join('')}</div><div class="botones"><button class="pri">A la mesa</button></div></form>`;
  E.sb=Math.max(E.sb,n);G.guardar();if(!d.open)d.showModal()}
 function abre(i){ver=i;const r=RETOS[i];$('#salida').innerHTML='';$('#jugadas').innerHTML='';cabeza();rival();abanico();ed.set(E.ok[r.id]?E.ok[r.id].sql:i===E.i?E.borr:'');if(r.sb>E.sb)sobre(r.sb)}
 function juega(){const r=RETOS[ver],s=$('#salida');let res;try{res=ejecutar(ed.get(),hasta(r.s))}catch(e){pintarError(s,e);return}
@@ -693,7 +699,7 @@ $('#abanico').onclick=e=>{const b=e.target.closest('.carta');if(b)pon(b.dataset.
 $('#jugadas').onclick=()=>ed.foco();$('#run').onclick=juega;$('#pista').onclick=()=>{const r=RETOS[ver];E.pis[r.id]=(E.pis[r.id]||0)+1;G.guardar();rival()};
 $('#manos').onclick=e=>{const b=e.target.closest('button');if(b)abre(+b.dataset.i)};
 $('#salida').onclick=e=>{const x=e.target.dataset?.x;if(x==='sig'){abre(ver+1);$('#manos').scrollIntoView({behavior:quieto()?'auto':'smooth'})}if(x==='inf')informe()};
-const informe=()=>{const h=RETOS.filter(r=>E.ok[r.id]);abrirDoc(h.length?{juego:'El mazo de cláusulas 2',color:'#8c1d3a',id:E.pid,desde:E.desde,noms:E.noms,alGenerar:G.guardar,fin:h.length===12,res:[['Manos',`${h.length} de 12`],['Fichas',`${fichas()} de 36`]],l:h.map(r=>({t:r.t,d:`Sesión ${r.s} · ${E.ok[r.id].f} ${E.ok[r.id].f===1?'ficha':'fichas'} · coste ${E.ok[r.id].c}, par ${r.par} · ${(n=>n>2?'con la solución':n?`${n} ${n===1?'pista':'pistas'}`:'sin pistas')(E.pis[r.id]||0)}`,q:E.ok[r.id].sql,h:E.ok[r.id].h}))}:null)};
+const informe=()=>{const h=RETOS.filter(r=>E.ok[r.id]);abrirDoc(h.length?{juego:'El mazo de cláusulas 2',color:'#8c1d3a',id:E.pid,desde:E.desde,noms:E.noms,alGenerar:G.guardar,fin:h.length===12,res:[['Manos',`${h.length} de 12`],['Fichas',`${fichas()} de 36`]],l:h.map(r=>({t:r.t,d:`${SOB[r.sb][1]} · ${E.ok[r.id].f} ${E.ok[r.id].f===1?'ficha':'fichas'} · coste ${E.ok[r.id].c}, par ${r.par} · ${(n=>n>2?'con la solución':n?`${n} ${n===1?'pista':'pistas'}`:'sin pistas')(E.pis[r.id]||0)}`,q:E.ok[r.id].sql,h:E.ok[r.id].h}))}:null)};
 $('#inf').onclick=informe;$('#reglas').onclick=()=>sobre(0);$('#cero').onclick=()=>preguntar('Se perderán las manos ganadas y las fichas.','Empezar de cero',()=>{vaciarVistas();G.borrar();abre(0)});
 G.listo(()=>abre(Math.min(E.i,11)));cargarMotor(()=>{recreaVistas();mesa(ed.get())});
 </script></body></html>

@@ -74,7 +74,7 @@ h1{position:absolute;left:max(20px,calc((100vw - 1200px)/2));top:clamp(10px,2vw,
 <main class="ancho escrit"><div id="pant"></div>
 <div class="dos" id="juego" hidden><section class="vent tk" aria-live="polite"><div class="tit" id="tk-t"></div><div class="cont" id="tk"></div></section>
 <section class="vent ide" aria-label="Editor"><div class="tit">consulta.sql</div><div class="cont"><div id="tablas"></div><div id="ed"></div><div class="botones"><button class="sec" id="prueba" data-motor>Probar en local</button><button class="pri" id="run" data-motor>Desplegar</button><button class="sec" id="pista">Pista (−40)</button></div><div class="salida" id="salida" aria-live="polite"></div></div></section></div>
-<div class="pie"><button id="cambia" hidden>Cambiar de sesión</button><button id="orig" hidden>Volver a la consulta original</button><button id="rinde" hidden>Ver la solución (se pierde un servidor)</button><button id="inf">Documento para Aules</button><a href="empresa-tablas.html" target="_blank" rel="noopener">Qué guarda cada tabla</a></div></main>
+<div class="pie"><button id="cambia" hidden>Cambiar de nivel</button><button id="orig" hidden>Volver a la consulta original</button><button id="rinde" hidden>Ver la solución (se pierde un servidor)</button><button id="inf">Documento para Aules</button><a href="empresa-tablas.html" target="_blank" rel="noopener">Qué guarda cada tabla</a></div></main>
 <footer class="cred"><a href="../">Apuntes de Bases de Datos</a><span>Creado por <a href="https://aitor-medrano.github.io/">Aitor Medrano</a> y Claude. Licencia <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a></span></footer>
 <script>
 const NOMBD='empresa',OTROS_DATOS='otros empleados y departamentos';
@@ -101,7 +101,7 @@ const COLS=new Set(Object.values(DATOS).flatMap(t=>t.c.map(c=>c.toLowerCase())))
 const llano=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const VALORES=new Map();for(const t of Object.values(DATOS))for(const r of [...t.f,...t.x])for(const v of r)if(typeof v==='string')VALORES.set(llano(v),v);
 
-/* Herramientas de la UT6 y sesión en la que aparecen según la programación de aula */
+/* Herramientas de la UT6 y orden del bloque de contenidos en que aparecen (no es el número de sesión) */
 let HERR={
  DISTINCT:{n:'DISTINCT',s:2},CASE:{n:'CASE',s:2},
  AGREG:{n:'funciones agregadas',s:3},TEXTO:{n:'funciones de cadena',s:3},NULOS:{n:'IF, IFNULL y COALESCE',s:3},NUMER:{n:'funciones numéricas',s:3},
@@ -111,6 +111,12 @@ let HERR={
  EXT:{n:'LEFT y RIGHT JOIN',s:8}};
 if(UT>=7){for(const h in HERR)HERR[h].s=0;HERR.AGREG.s=1;Object.assign(HERR,{GROUP:{n:'GROUP BY',s:2},ROLLUP:{n:'WITH ROLLUP',s:2},HAVING:{n:'HAVING',s:4},VENTANA:{n:'OVER',s:6},RANKING:{n:'las funciones de clasificación',s:6},DESPL:{n:'LAG, LEAD y las funciones de valor',s:6},VISTA:{n:'las vistas',s:7}})}
 if(UT===8){for(const h in HERR)HERR[h].s=0;Object.assign(HERR,{ESCALAR:{n:'las subconsultas escalares',s:1},SUBIN:{n:'IN con una subconsulta',s:2},ANYALL:{n:'ANY y ALL',s:3},EXISTS:{n:'EXISTS',s:3},DERIV:{n:'las tablas derivadas',s:4},CTE:{n:'WITH',s:4}})}
+/* Los números de HERR y de los retos solo marcan el orden de los bloques de contenido de la unidad. Al alumnado se le muestra el nombre del bloque y el apartado de los apuntes, nunca un número de sesión, para que el juego no dependa de la programación de aula */
+const BLOQ=UT===6?{2:'Proyección',3:'Funciones',4:'Fechas y orden',5:'Filtros',7:'JOIN y conjuntos',8:'Uniones externas'}:UT===7?{1:'Funciones agregadas',2:'GROUP BY',4:'HAVING',6:'Funciones ventana',7:'Vistas'}:{1:'Subconsultas escalares',2:'IN con subconsultas',3:'ANY, ALL y EXISTS',4:'Tablas derivadas y CTE'};
+const bloque=s=>BLOQ[s]||'';
+const APUNTES={6:'../06sql.html',7:'../07sql-group.html',8:'../08sql-subquerys.html'};
+const APART={DISTINCT:[6,'duplicados','Proyección › Duplicados'],CASE:[6,'condicionales-y-nulos','Funciones › Condicionales y Nulos'],AGREG:UT>=7?[7,'agregaciones','Agregaciones']:[6,'funciones-agregadas','Funciones › Funciones agregadas'],TEXTO:[6,'cadenas','Funciones › Cadenas'],NULOS:[6,'condicionales-y-nulos','Funciones › Condicionales y Nulos'],NUMER:[6,'otras','Funciones › Otras'],FECHA:[6,'fecha-hora','Funciones › Fecha / Hora'],ORDER:[6,'ordenando-y-limitando','Ordenando y Limitando'],LIMIT:[6,'ordenando-y-limitando','Ordenando y Limitando'],TIES:[6,'empates','Ordenando y Limitando › Empates'],WHERE:[6,'seleccion','Selección'],BETWEEN:[6,'rangos','Selección › Rangos'],IN:[6,'conjuntos','Selección › Conjuntos'],LIKE:[6,'patron-texto','Selección › Patrón texto'],ISNULL:[6,'valor-nulo','Selección › Valor nulo'],LOGIC:[6,'operadores-logicos','Selección › Operadores lógicos'],JOIN:[6,'composicion-interna','Composición interna'],UNION:[6,'operadores-de-conjuntos','Operadores de conjuntos'],INTERSECT:[6,'operadores-de-conjuntos','Operadores de conjuntos'],EXCEPT:[6,'operadores-de-conjuntos','Operadores de conjuntos'],EXT:[6,'composicion-externa','Composición externa'],GROUP:[7,'group-by','GROUP BY'],ROLLUP:[7,'rollup','GROUP BY › ROLLUP'],HAVING:[7,'having','HAVING'],VENTANA:[7,'funciones-ventana','Funciones ventana'],RANKING:[7,'funciones-ventana','Funciones ventana'],DESPL:[7,'funciones-ventana','Funciones ventana'],VISTA:[7,'vistas','Vistas'],ESCALAR:[8,'escalares','Subconsultas › Escalares'],SUBIN:[8,'in','Subconsultas › IN'],ANYALL:[8,'any','Subconsultas › ANY'],EXISTS:[8,'exists','Subconsultas › EXISTS'],DERIV:[8,'de-tabla','Subconsultas › De tabla'],CTE:[8,'cte','CTE']};
+const apartado=h=>APART[h]?{t:APART[h][2],url:APUNTES[APART[h][0]]+'#'+APART[h][1]}:null;
 const hasta=s=>new Set(Object.keys(HERR).filter(h=>HERR[h].s<=s));
 const F=s=>new Set(s.split(' '));
 const FUN={AGREG:F('COUNT SUM AVG MIN MAX'),
@@ -121,7 +127,7 @@ if(UT>=7){FUN.RANKING=F('ROW_NUMBER RANK DENSE_RANK NTILE PERCENT_RANK CUME_DIST
 const CLAVES=F('SELECT DISTINCT FROM WHERE AND OR NOT XOR IN IS NULL LIKE REGEXP RLIKE BETWEEN AS ON USING JOIN INNER LEFT RIGHT OUTER CROSS NATURAL ORDER GROUP BY HAVING LIMIT OFFSET ASC DESC UNION ALL INTERSECT EXCEPT CASE WHEN THEN ELSE END FETCH FIRST NEXT ROW ROWS ONLY WITH TIES INTERVAL DIV MOD TRUE FALSE CAST WINDOW ANY SOME EXISTS OVER PARTITION ROLLUP'+(UT===8?' RECURSIVE':'')+(UT>=7?' CREATE REPLACE VIEW ALTER DROP IF ROWS PRECEDING FOLLOWING UNBOUNDED CURRENT':''));
 const UNID=F('YEAR QUARTER MONTH WEEK DAY HOUR MINUTE SECOND');
 
-class ErrorSQL extends Error{constructor(tipo,msg,pista){super(msg);this.tipo=tipo;this.pista=pista}}
+class ErrorSQL extends Error{constructor(tipo,msg,pista,url){super(msg);this.tipo=tipo;this.pista=pista;this.url=url}}
 const sintaxis=(cerca,pista)=>new ErrorSQL('sql',`ERROR 1064 (42000): You have an error in your SQL syntax near '${cerca}'`,pista);
 
 const RX=/\s+|--(?=\s|$)[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|\\[\s\S]|[^'\\])*'|"(?:""|\\[\s\S]|[^"\\])*"|`[^`]*`|\d+(?:\.\d+)?|\.\d+|@?[A-Za-z_À-ÿ$][\wÀ-ÿ$]*|<=>|<>|!=|<=|>=|\|\||&&|:=|[\s\S]/g;
@@ -185,7 +191,7 @@ function analizar(sql,permitidas){
  let d=0,enFrom=-1;for(const x of k){if(x.v==='(')d++;if(x.v===')'){d--;if(d<enFrom)enFrom=-1}
   if(x.u==='FROM')enFrom=d;else if(x.t==='id'&&/^(WHERE|GROUP|HAVING|ORDER|LIMIT|UNION|INTERSECT|EXCEPT|FETCH)$/.test(x.u)&&d===enFrom)enFrom=-1;
   else if(x.v===','&&enFrom===d)usa.add('JOIN')}
- if(permitidas)for(const h of usa)if(!permitidas.has(h))throw new ErrorSQL('sesion',`Aún no tienes ${HERR[h].n}: se trabaja en la sesión ${HERR[h].s} de la unidad.`,'Este reto sale con las herramientas que ya tienes.');
+ if(permitidas)for(const h of usa)if(!permitidas.has(h)){const a=apartado(h);throw new ErrorSQL('sesion',`Aún no tienes ${HERR[h].n}: ${a?`se trabaja en el apartado «${a.t}» de la unidad`:'se trabaja más adelante en la unidad'}.`,'Este reto sale con las herramientas que ya tienes.',a&&a.url)};
  if(UT===8)comprobarBloques(k,usa);else comprobarSelect(k,usa);
  return {k,usa,texto:sql};
 }
@@ -305,7 +311,7 @@ function vaciarVistas(){for(const v of [...VISTAS.values()])borrarVista(v.n)}
 function sentenciaVista(sql,permitidas){if(UT<7)return null;let k=trocear(sql).filter(x=>x.t!=='ws');while(k.length&&k[k.length-1].v===';')k.pop();const w=i=>k[i]?.u;
  if(!/^(CREATE|ALTER|DROP)$/.test(w(0)))return null;let i=1,rep=w(0)==='ALTER';if(w(0)==='CREATE'&&w(1)==='OR'&&w(2)==='REPLACE'){rep=true;i=3}
  if(w(i)!=='VIEW')throw new ErrorSQL('juego','En esta unidad solo se crean, modifican o borran vistas.','CREATE VIEW nombre AS SELECT …');
- if(permitidas&&!permitidas.has('VISTA'))throw new ErrorSQL('sesion','Aún no toca crear vistas: se trabajan en la sesión 7 de la unidad.','Este reto sale con una consulta.');
+ if(permitidas&&!permitidas.has('VISTA'))throw new ErrorSQL('sesion',UT<7?'Aún no toca crear vistas: se trabajan en la unidad 7.':'Aún no toca crear vistas: se trabajan en el apartado «Vistas» de la unidad.','Este reto sale con una consulta.','../07sql-group.html#vistas');
  if(k.some(x=>x.v===';'))throw new ErrorSQL('juego','Ejecuta las sentencias de una en una.');i++;
  let si=false;if(w(0)==='DROP'&&w(i)==='IF'&&w(i+1)==='EXISTS'){si=true;i+=2}
  const nt=k[i];if(!nt||!/^(id|bt)$/.test(nt.t)||CLAVES.has(nt.u))throw sintaxis(nt?.v||'','Falta el nombre de la vista.');const n=nt.t==='bt'?nt.v.slice(1,-1):nt.v,l=n.toLowerCase();if(DATOS[l])throw new ErrorSQL('sql',w(0)==='DROP'?`ERROR 4092 (42S02): '${n}' is not a view`:`ERROR 1050 (42S01): Table '${n}' already exists`,'Ese nombre ya es de una tabla de la base de datos.');
@@ -517,8 +523,8 @@ function crearEditor(el,{alEscribir,alEjecutar}={}){
 const celda=v=>v==null?'<td class="nulo">NULL</td>':`<td${typeof v==='number'?' class="num"':''}>${esc(v)}</td>`;
 const tablaHTML=(c,f,max=40)=>`<div class="scroll" tabindex="0" role="region" aria-label="Resultado"><table><thead><tr>${c.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${f.slice(0,max).map(r=>`<tr>${r.map(celda).join('')}</tr>`).join('')}</tbody></table></div><p class="cuenta">${f.length} ${f.length===1?'fila':'filas'}${f.length>max?` (se muestran ${max})`:''}</p>`;
 function pintarRes(el,res){el.innerHTML=(res.nota?`<p class="nota-v">${esc(res.nota)}</p>`:'')+(res.vista===null?'':tablaHTML(res.c,res.f))}
-function pintarAviso(el,tipo,msg,extra=''){const d=document.createElement('div');d.className='aviso '+tipo;d.innerHTML=`<p>${esc(msg)}</p>${extra?`<p class="pista">${esc(extra)}</p>`:''}`;el.prepend(d);return d}
-function pintarError(el,e){el.innerHTML='';if(!(e instanceof ErrorSQL)){console.error(e);e=new ErrorSQL('juego','No se ha podido ejecutar la consulta.')}pintarAviso(el,e.tipo==='sql'?'error':e.tipo==='vacio'?'info':'veto',e.message,e.pista)}
+function pintarAviso(el,tipo,msg,extra='',url=''){const d=document.createElement('div');d.className='aviso '+tipo;d.innerHTML=`<p>${esc(msg)}</p>${extra?`<p class="pista">${esc(extra)}</p>`:''}${url?`<p class="pista"><a href="${esc(url)}" target="_blank" rel="noopener">Repasa el apartado en los apuntes</a></p>`:''}`;el.prepend(d);return d}
+function pintarError(el,e){el.innerHTML='';if(!(e instanceof ErrorSQL)){console.error(e);e=new ErrorSQL('juego','No se ha podido ejecutar la consulta.')}pintarAviso(el,e.tipo==='sql'?'error':e.tipo==='vacio'?'info':'veto',e.message,e.pista,e.url)}
 function crearTablas(el,ed){let act=null;el.classList.add('tablas');
  const bt=(t,v)=>`<button type="button" data-t="${esc(t)}" ${v?'class="vis"':''} aria-expanded="${act===t}">${esc(t)}</button>`;
  const pinta=()=>{el.innerHTML=`<div class="chips">${Object.keys(DATOS).map(t=>bt(t)).join('')}${[...VISTAS.values()].map(v=>bt(v.n,1)).join('')}</div><div class="ficha" ${act?'':'hidden'}></div>`;if(!act)return;
@@ -631,7 +637,7 @@ const RETOS=[
 {id:'c20',s:7,n:3,t:'La vista olvida a media plantilla',p:'La vista emp_hab con el nombre de todos los empleados (NomEmp) y cuántas habilidades tienen (NumHab), con un 0 si no tienen ninguna.',cols:'NomEmp y NumHab',vista:'emp_hab',nombres:['NomEmp','NumHab'],mal:'create or replace view emp_hab as\nselect e.NomEmp, COUNT(*) as NumHab\nfrom empleado e join habemp h\n  on e.CodEmp = h.CodEmp\ngroup by e.NomEmp;',pista:'Hay dos cosas que cambiar: qué filas llegan y qué se cuenta.',ex:'Hace falta un LEFT JOIN para no perder a nadie y contar una columna de habemp, porque COUNT(*) daría 1 a quien no tiene ninguna.',sol:'create or replace view emp_hab as select e.NomEmp, COUNT(h.CodHab) as NumHab from empleado e left join habemp h on e.CodEmp=h.CodEmp group by e.NomEmp'}];
 
 const G=guardado('bd-becario-ut7',{vis:[],nivel:2,tur:null,ult:null,mejor:{},vistos:[]}),E=G.e;
-const NIV=[[2,'Hasta la sesión 2','Funciones agregadas y GROUP BY'],[4,'Hasta la sesión 4','Se añade HAVING'],[6,'Hasta la sesión 6','Se añaden las funciones ventana'],[7,'Hasta la sesión 7','Se añaden las vistas']];
+const NIV=[[2,'Hasta GROUP BY','Funciones agregadas y GROUP BY'],[4,'Hasta HAVING','Se añade HAVING'],[6,'Hasta funciones ventana','Se añaden las funciones ventana'],[7,'Hasta vistas','Se añaden las vistas (toda la unidad)']];
 const ed=crearEditor($('#ed'),{alEscribir:v=>{if(E.tur){E.tur.borr=v;G.guardar()}},alEjecutar:()=>!$('#prueba').disabled&&prueba()});const refrescaT=crearTablas($('#tablas'),ed);
 const reto=()=>RETOS.find(r=>r.id===E.tur.cola[E.tur.n]);
 let animo='ok',hecho=false;
@@ -668,7 +674,7 @@ const reto0=id=>RETOS.find(r=>r.id===id).mal;
 function inicio(){$('#juego').hidden=true;$('#cambia').hidden=$('#orig').hidden=$('#rinde').hidden=true;
  $('#pant').innerHTML=`<section class="vent ini"><div class="tit">Turno de guardia</div><div class="cont"><h2>Seis consultas rotas y tres servidores</h2><p>El becario ha vuelto de vacaciones con gorra nueva y ha descubierto GROUP BY. Cada incidencia trae lo que se pidió y la consulta que dejó él.</p><p>Prueba en local las veces que quieras. Cuando lo tengas, despliega: si el resultado no es el que se pidió, cae un servidor.</p><fieldset class="niv"><legend>¿Hasta dónde habéis llegado en la unidad 7?</legend>${NIV.map(([v,t,d])=>`<label><input type="radio" name="niv" value="${v}" ${E.nivel===v?'checked':''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</fieldset><button class="pri" data-x="nuevo">Empezar el turno</button></div></section>`;animo='ok';barra();escena()}
 function ticket(){const r=reto(),t=E.tur;$('#tk-t').textContent=`Incidencia ${100+RETOS.indexOf(r)+1}`;
- $('#tk').innerHTML=`<p class="ses">Sesión ${r.s} · dificultad ${r.n} de 3</p><h2>${r.t}</h2><div class="ped"><b>Lo que se pidió</b>${r.p}</div><p class="sin">La consulta del becario ya está en el editor. Ejecútala para ver qué hace.</p>${t.pis?`<p class="pis">${esc(r.pista)}</p>`:''}`;
+ $('#tk').innerHTML=`<p class="ses">${bloque(r.s)} · dificultad ${r.n} de 3</p><h2>${r.t}</h2><div class="ped"><b>Lo que se pidió</b>${r.p}</div><p class="sin">La consulta del becario ya está en el editor. Ejecútala para ver qué hace.</p>${t.pis?`<p class="pis">${esc(r.pista)}</p>`:''}`;
  $('#pista').hidden=t.pis||hecho;$('#run').hidden=hecho;$('#cambia').hidden=false;$('#orig').hidden=$('#rinde').hidden=hecho}
 function todo(pon){barra();escena();if(E.tur){$('#pant').innerHTML='';$('#juego').hidden=false;ticket();if(pon){if(BD)vaciarVistas();refrescaT();$('#salida').innerHTML='';ed.set(E.tur.borr)}}else if(E.ult)final();else inicio()}
 function prueba(){const s=$('#salida');try{const r=ejecutar(ed.get(),hasta(E.nivel));pintarRes(s,r);pintarAviso(s,'info','Resultado en local. Compáralo con lo que se pidió antes de desplegar.')}catch(e){pintarError(s,e)}}
@@ -684,16 +690,16 @@ function cierra(tipo,msg,r,sol){hecho=true;animo=tipo==='bien'?'bien':'mal';G.gu
 function sigue(){const t=E.tur;hecho=false;animo='ok';if(t.n===5||t.vidas<=0){E.ult={...t,nivel:E.nivel};E.mejor[E.nivel]=Math.max(E.mejor[E.nivel]||0,t.pts);E.tur=null;G.guardar();todo();$('#pant').scrollIntoView({block:'start',behavior:quieto()?'auto':'smooth'});return}
  t.n++;t.t=0;t.pis=false;t.fallos=0;t.borr=reto().mal;G.guardar();todo(true);$('#juego').scrollIntoView({block:'start',behavior:quieto()?'auto':'smooth'})}
 function final(){const u=E.ult,b=u.log.filter(l=>l.ok).length;animo=u.vidas>0?'bien':'mal';$('#juego').hidden=true;$('#cambia').hidden=$('#orig').hidden=$('#rinde').hidden=true;
- $('#pant').innerHTML=`<section class="vent fin"><div class="tit">Parte del turno</div><div class="cont"><h2>${u.vidas>0?(u.vidas===3?'Turno impecable':'Turno superado'):'Producción ha caído'}</h2><p class="grande">${u.pts} puntos</p><p>${b} de 6 incidencias resueltas y ${u.vidas} ${u.vidas===1?'servidor':'servidores'} en pie.${u.vidas>0?' El becario te debe un café.':' Repasa las explicaciones y pide otro turno.'}</p><ul class="rep">${u.log.map(l=>{const r=RETOS.find(x=>x.id===l.id);return `<li><span class="e ${l.ok?'s':'n'}">${l.ok?`+${l.p}`:'Sin resolver'}</span><div><b>${r.t}</b><p>${esc(r.ex)}</p><pre>${esc(l.ok?l.sql:r.sol)}</pre></div></li>`}).join('')}</ul><div class="botones"><button class="pri" data-x="doc">Documento para Aules</button><button class="sec" data-x="nuevo">Otro turno</button><button class="sec" data-x="ini">Cambiar de sesión</button></div></div></section>`;barra();escena()}
+ $('#pant').innerHTML=`<section class="vent fin"><div class="tit">Parte del turno</div><div class="cont"><h2>${u.vidas>0?(u.vidas===3?'Turno impecable':'Turno superado'):'Producción ha caído'}</h2><p class="grande">${u.pts} puntos</p><p>${b} de 6 incidencias resueltas y ${u.vidas} ${u.vidas===1?'servidor':'servidores'} en pie.${u.vidas>0?' El becario te debe un café.':' Repasa las explicaciones y pide otro turno.'}</p><ul class="rep">${u.log.map(l=>{const r=RETOS.find(x=>x.id===l.id);return `<li><span class="e ${l.ok?'s':'n'}">${l.ok?`+${l.p}`:'Sin resolver'}</span><div><b>${r.t}</b><p>${esc(r.ex)}</p><pre>${esc(l.ok?l.sql:r.sol)}</pre></div></li>`}).join('')}</ul><div class="botones"><button class="pri" data-x="doc">Documento para Aules</button><button class="sec" data-x="nuevo">Otro turno</button><button class="sec" data-x="ini">Cambiar de nivel</button></div></div></section>`;barra();escena()}
 document.querySelector('main').addEventListener('click',e=>{const x=e.target.dataset?.x;if(x==='nuevo'){E.nivel=+($('[name=niv]:checked')?.value||E.nivel);nuevo()}if(x==='doc')informe();if(x==='ini'){E.ult=null;G.guardar();inicio()}if(x==='sig')sigue()});
 $('#prueba').onclick=prueba;$('#run').onclick=despliega;$('#pista').onclick=()=>{E.tur.pis=true;G.guardar();ticket()};$('#orig').onclick=()=>{ed.set(reto().mal);ed.foco()};
 $('#rinde').onclick=()=>{const t=E.tur,r=reto();t.vidas--;t.racha=0;t.log.push({id:r.id,ok:false,sql:'',p:0,f:t.fallos,pis:t.pis,h:Date.now()});$('#salida').innerHTML='';cierra('casi',t.vidas>0?'Esta vez la arregla el equipo, pero cae un servidor.':'La arregla el equipo, pero cae el último servidor.',r,true)};
 const informe=()=>{const u=E.tur||E.ult;if(!u||!u.log.length){abrirDoc(null);return}u.noms=u.noms||[];
- abrirDoc({juego:'El becario ataca de nuevo',color:'#5a2aa8',id:u.pid,desde:u.desde,noms:u.noms,alGenerar:G.guardar,fin:!E.tur,res:[['Incidencias',`${u.log.filter(l=>l.ok).length} de 6`],['Servidores',`${u.vidas} de 3`],['Puntos',u.pts],['Nivel',`Sesión ${u.nivel||E.nivel}`]],l:u.log.map(l=>{const r=RETOS.find(x=>x.id===l.id);return {t:r.t,d:`Sesión ${r.s} · ${l.ok?l.p+' puntos':'sin resolver'} · ${l.f===1?'1 despliegue fallido':l.f+' despliegues fallidos'}${l.pis?' · con pista':''}`,q:l.sql,h:l.h}})})};
+ abrirDoc({juego:'El becario ataca de nuevo',color:'#5a2aa8',id:u.pid,desde:u.desde,noms:u.noms,alGenerar:G.guardar,fin:!E.tur,res:[['Incidencias',`${u.log.filter(l=>l.ok).length} de 6`],['Servidores',`${u.vidas} de 3`],['Puntos',u.pts],['Nivel',(NIV.find(x=>x[0]===(u.nivel||E.nivel))||[0,''])[1]]],l:u.log.map(l=>{const r=RETOS.find(x=>x.id===l.id);return {t:r.t,d:`${bloque(r.s)} · ${l.ok?l.p+' puntos':'sin resolver'} · ${l.f===1?'1 despliegue fallido':l.f+' despliegues fallidos'}${l.pis?' · con pista':''}`,q:l.sql,h:l.h}})})};
 $('#inf').onclick=informe;
-/* Dejar el turno a medias y volver a elegir sesión. El último turno terminado se conserva */
+/* Dejar el turno a medias y volver a elegir nivel. El último turno terminado se conserva */
 $('#cambia').onclick=()=>{const t=E.tur,sale=()=>{E.tur=null;hecho=false;G.guardar();inicio();$('#pant').scrollIntoView({block:'start',behavior:quieto()?'auto':'smooth'});$('.ini input:checked')?.focus({preventScroll:true})};
- if(t.log.length||t.vidas<3)preguntar('Dejarás este turno a medias y perderás sus puntos. Podrás elegir sesión y empezar otro.','Dejar el turno',sale);else sale()};
+ if(t.log.length||t.vidas<3)preguntar('Dejarás este turno a medias y perderás sus puntos. Podrás elegir nivel y empezar otro.','Dejar el turno',sale);else sale()};
 // si se recargó justo después de cerrar una incidencia, se pasa a la siguiente
 const arranca=()=>{hecho=false;for(const x of [E.tur,E.ult])if(x&&!x.pid){x.pid=nuevoCodigo();x.desde=Date.now();x.noms=[]}if(E.tur&&(E.tur.log.length>E.tur.n||E.tur.vidas<=0))sigue();else todo(true)};arranca();G.listo(arranca);alCambiarVistas=refrescaT;cargarMotor();
 </script></body></html>
