@@ -749,6 +749,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tablas-cruzadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tablas cruzadas
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -809,6 +820,17 @@
     <span class="md-ellipsis">
       
         Sintaxis
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#marco-de-la-ventana" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Marco de la ventana
       
     </span>
   </a>
@@ -1597,6 +1619,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tablas-cruzadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tablas cruzadas
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1657,6 +1690,17 @@
     <span class="md-ellipsis">
       
         Sintaxis
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#marco-de-la-ventana" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Marco de la ventana
       
     </span>
   </a>
@@ -1819,11 +1863,13 @@
 <li>¿Qué operadores puedo utilizar a la hora de agrupar filas?</li>
 <li>En una consulta con <code>GROUP BY</code>, ¿podemos poner más campos en la proyección que en la agrupación?</li>
 <li>¿Para qué sirve la cláusula <code>WITH ROLLUP</code>?</li>
+<li>¿Cómo podemos convertir los valores de una columna en columnas del resultado?</li>
 <li>¿Cuándo debo utilizar <code>HAVING</code> y cuándo <code>WHERE</code>? ¿Puedo utilizar ambas a la vez?</li>
 <li>¿Para qué sirven las funciones ventana?</li>
 <li>¿Qué tamaño tiene una partición en una función ventana?</li>
 <li>¿Qué funciones de clasificación conoces dentro de las funciones ventana?</li>
 <li>¿Y funciones de valor?</li>
+<li>¿Qué diferencia hay entre <code>RANK()</code> y <code>DENSE_RANK()</code>?</li>
 <li>¿Qué es una vista y cuándo es útil utilizarla?</li>
 <li>¿Podemos crear una vista basada en otra vista?</li>
 <li>¿Puedo insertar datos en una vista? ¿Siempre?</li>
@@ -2178,6 +2224,58 @@
 <p class="admonition-title">PostgreSQL</p>
 <p>En el caso de <em>PostgreSQL</em> cabe destacar que no tiene soporte para <code>WITH ROLLUP</code>. En cambio, dispone de otras funciones similares como <code>GROUPING SETS</code>, <code>CUBE</code> y <code>ROLLUP</code>.</p>
 </div>
+<h4 id="tablas-cruzadas">Tablas cruzadas<a class="headerlink" href="#tablas-cruzadas" title="Permanent link">&para;</a></h4>
+<p>En ocasiones necesitamos que los valores de una columna pasen a ser columnas del resultado, obteniendo una tabla cruzada (o tabla dinámica, como en una hoja de cálculo). Esta operación se conoce como <strong>pivotar</strong> (<em>pivot</em>). Algunos SGBD, como <em>SQL Server</em> u <em>Oracle</em>, ofrecen el operador <code>PIVOT</code>, pero ni <em>MariaDB</em> ni <em>PostgreSQL</em> lo soportan.</p>
+<p>La solución portable es la <strong>agregación condicional</strong>: combinar una función de agregación con el operador <a href="06sql.html#CASE"><code>CASE</code></a>, de manera que cada columna solo agregue las filas que cumplen su condición.</p>
+<p>Por ejemplo, para obtener por centro cuántos empleados no tienen hijos, cuántos tienen uno y cuántos tienen dos o más:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">,</span>
+<span class="hll"><span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NumHi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">SinHijos</span><span class="p">,</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NumHi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">UnHijo</span><span class="p">,</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NumHi</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">DosOMas</span><span class="p">,</span>
+</span><span class="linenos" data-linenos=" 5 "></span><span class="w">    </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">Total</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodCen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CodCen</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- +--------------------+----------+--------+---------+-------+</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | NomCen             | SinHijos | UnHijo | DosOMas | Total |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------------------+----------+--------+---------+-------+</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- | Dirección General  |        1 |      1 |       0 |     2 |</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- | Fábrica Zona Sur   |        2 |      2 |       1 |     5 |</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- | Oficinas Zona Sur  |        1 |      2 |       0 |     3 |</span>
+<span class="linenos" data-linenos="15 "></span><span class="c1">-- +--------------------+----------+--------+---------+-------+</span>
+</code></pre></div>
+<p>En vez de contar, también podemos sumar una columna. Por ejemplo, el presupuesto de cada centro, separando el de los departamentos con director en propiedad (<code>P</code>) y en funciones (<code>F</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">TiDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'P'</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">PreDefinitivo</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">TiDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'F'</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">PreInterino</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodCen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CodCen</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- +--------------------+---------------+-------------+</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | NomCen             | PreDefinitivo | PreInterino |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- +--------------------+---------------+-------------+</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Dirección General  |   51000000.00 |        0.00 |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | Fábrica Zona Sur   |  108000000.00 |  6200000.00 |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- | Oficinas Zona Sur  |   14000000.00 | 13500000.00 |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- +--------------------+---------------+-------------+</span>
+</code></pre></div>
+<div class="admonition info">
+<p class="admonition-title">Pivotar en <em>PostgreSQL</em></p>
+<p>En <em>PostgreSQL</em>, la agregación condicional queda más legible con la cláusula <code>FILTER</code> que ya hemos visto: <code>COUNT(*) FILTER (WHERE "NumHi" = 0) as SinHijos</code>. Además, la extensión <code>tablefunc</code> ofrece la función <code>crosstab</code> para generar tablas cruzadas.</p>
+</div>
+<p>La operación inversa, <strong>despivotar</strong> (<em>unpivot</em>), convierte columnas en filas. Para ello, uniremos mediante <code>UNION ALL</code> una consulta por cada columna que queramos convertir en fila. Por ejemplo, para mostrar las dos fechas de cada empleado de <code>VENZS</code> en una misma columna:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="s1">'Nacimiento'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">Evento</span><span class="p">,</span><span class="w"> </span><span class="n">FecNaEmp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">Fecha</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'VENZS'</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="s1">'Incorporación'</span><span class="p">,</span><span class="w"> </span><span class="n">FecInEmp</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'VENZS'</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">Fecha</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- +-----------------------+----------------+------------+</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- | NomEmp                | Evento         | Fecha      |</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- +-----------------------+----------------+------------+</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Monforte Cid, Roldán  | Nacimiento     | 1965-12-07 |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Monforte Cid, Roldán  | Incorporación  | 1984-06-08 |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | Topaz Illán, Carlos   | Nacimiento     | 1975-02-21 |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- | Topaz Illán, Carlos   | Incorporación  | 1990-08-09 |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- +-----------------------+----------------+------------+</span>
+</code></pre></div>
 <h3 id="having"><code>HAVING</code><a class="headerlink" href="#having" title="Permanent link">&para;</a></h3>
 <p>La cláusula <code>HAVING</code> permite filtrar tras realizar los cálculos de agrupación. Sería similar al <code>WHERE</code> pero una vez calculados los datos agregados.</p>
 <p>El orden de ejecución de las cláusulas dentro de una consulta es:</p>
@@ -2387,7 +2485,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <p>Respecto a las funciones ventana que podemos utilizar, se pueden dividir en tres tipos:</p>
 <ol>
 <li>Agregadas, con los operadores ya vistos, como <code>SUM</code>, <code>COUNT</code>, <code>AVG</code>, etc.</li>
-<li><em>Ranking</em> o clasificación, como <a href="https://mariadb.com/kb/en/row_number/"><code>ROW_NUMBER()</code></a>, <a href="https://mariadb.com/kb/en/rank/"><code>RANK()</code></a>, <a href="https://mariadb.com/kb/en/ntile/"><code>NTILE()</code></a>, etc.</li>
+<li><em>Ranking</em> o clasificación, como <a href="https://mariadb.com/kb/en/row_number/"><code>ROW_NUMBER()</code></a>, <a href="https://mariadb.com/kb/en/rank/"><code>RANK()</code></a>, <a href="https://mariadb.com/kb/en/dense_rank/"><code>DENSE_RANK()</code></a>, <a href="https://mariadb.com/kb/en/ntile/"><code>NTILE()</code></a>, etc...</li>
 <li>De valor, como <a href="https://mariadb.com/kb/en/lag/"><code>LAG()</code></a>, <a href="https://mariadb.com/kb/en/lead/"><code>LEAD()</code></a>, <a href="https://mariadb.com/kb/en/first_value/"><code>FIRST_VALUE()</code></a>, <a href="https://mariadb.com/kb/en/last_value/"><code>LAST_VALUE()</code></a>, etc.</li>
 </ol>
 <p>Otros ejemplos de consultas con funciones ventana, utilizando operadores y funciones específicas, pueden ser:</p>
@@ -2414,7 +2512,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 </code></pre></div>
 </li>
 <li>
-<p><em>Ranking</em> de salarios de los empleados por departamento (mediante <a href="https://mariadb.com/kb/en/rank/"><code>rank()</code></a>, la cual en caso de empate, asigna el mismo número)</p>
+<p><em>Ranking</em> de salarios de los empleados por departamento (mediante <a href="https://mariadb.com/kb/en/rank/"><code>RANK()</code></a>, la cual en caso de empate, asigna el mismo número)</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">RANK</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">RanEmp</span><span class="p">,</span>
 </span><span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span>
 <span class="linenos" data-linenos=" 3 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
@@ -2433,6 +2531,30 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="16 "></span><span class="c1">-- |      2 | Topaz Illán, Carlos         | VENZS  | 3200000.00 |</span>
 <span class="linenos" data-linenos="17 "></span><span class="c1">-- +--------+-----------------------------+--------+------------+</span>
 </code></pre></div>
+</li>
+<li>
+<p>Diferencia entre <code>RANK()</code>, <a href="https://mariadb.com/kb/en/dense_rank/"><code>DENSE_RANK()</code></a> y <code>ROW_NUMBER()</code> cuando hay empates. Fíjate en los dos empleados de <code>PROZS</code> que cobran lo mismo:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="n">RANK</span><span class="p">()</span><span class="w">       </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">Ranking</span><span class="p">,</span>
+<span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="n">DENSE_RANK</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">RankingDenso</span><span class="p">,</span>
+</span><span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="n">ROW_NUMBER</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumFila</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PROZS'</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- +-------------------------+------------+---------+--------------+---------+</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | NomEmp                  | SalEmp     | Ranking | RankingDenso | NumFila |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- +-------------------------+------------+---------+--------------+---------+</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | Mando Correa, Rosa      | 3100000.00 |       1 |            1 |       1 |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- | Forzado López, Galeote  | 1600000.00 |       2 |            2 |       2 |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- | Mascullas Alto, Eloísa  | 1600000.00 |       2 |            2 |       3 |</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- | Mosc Amuerta, Mario     | 1300000.00 |       4 |            3 |       4 |</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- +-------------------------+------------+---------+--------------+---------+</span>
+</code></pre></div>
+<ul>
+<li><code>ROW_NUMBER()</code> numera las filas sin repetir, aunque haya empate (para que el orden entre los empatados sea siempre el mismo, desempatamos por <code>CodEmp</code>).</li>
+<li><code>RANK()</code> asigna el mismo puesto a los empates y <strong>salta</strong> los puestos siguientes (después de dos segundos, viene el cuarto).</li>
+<li><code>DENSE_RANK()</code> también asigna el mismo puesto a los empates, pero <strong>no deja huecos</strong> (después de dos segundos, viene el tercero).</li>
+</ul>
+<p>Así pues, si queremos obtener "el segundo salario más alto" o "los tres salarios más altos" (y no los tres empleados que más cobran), usaremos <code>DENSE_RANK()</code>. Para quedarnos solo con esas filas necesitamos filtrar por el resultado de la función ventana, lo que haremos en la <a href="08sql-subquerys.html#cte">siguiente unidad</a> mediante CTE.</p>
 </li>
 <li>
 <p>Porcentaje de salario de cada empleado respecto al total de su departamento</p>
@@ -2481,7 +2603,47 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 </code></pre></div>
 </li>
 </ul>
-<p>Las funciones ventana son un aspecto avanzado a la hora de realizar consultas. Si quieres profundizar más en su aprendizaje, te recomiendo comenzar por el siguiente artículo: <a href="https://hackernoon.com/lang/es/a-beginners-guide-to-understanding-sql-window-functions-and-their-capabilities"><em>Una guía para principiantes para comprender las funciones de la ventana SQL y sus capacidades</em></a>, así como a modificar el <a href="https://mariadb.com/kb/en/window-frames/">tamaño de la ventana</a>.</p>
+<h3 id="marco-de-la-ventana">Marco de la ventana<a class="headerlink" href="#marco-de-la-ventana" title="Permanent link">&para;</a></h3>
+<p>Cuando dentro del <code>OVER</code> indicamos un <code>ORDER BY</code>, la función ventana no se calcula sobre toda la partición, sino sobre un <strong>marco</strong> (<em>window frame</em>): las filas desde el inicio de la partición hasta la fila actual. Por ello, una suma con <code>ORDER BY</code> se convierte en un acumulado.</p>
+<p>Podemos definir el marco de forma explícita mediante <a href="https://mariadb.com/kb/en/window-frames/"><code>ROWS BETWEEN inicio AND fin</code></a>, donde <code>inicio</code> y <code>fin</code> pueden ser <code>UNBOUNDED PRECEDING</code> (primera fila de la partición), <code>n PRECEDING</code> (n filas antes), <code>CURRENT ROW</code> (fila actual), <code>n FOLLOWING</code> (n filas después) o <code>UNBOUNDED FOLLOWING</code> (última fila de la partición).</p>
+<p>Por ejemplo, el salario acumulado de cada departamento, de mayor a menor salario:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="k">SUM</span><span class="p">(</span><span class="n">SalEmp</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">CodEmp</span>
+<span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="w">                      </span><span class="k">ROWS</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="n">UNBOUNDED</span><span class="w"> </span><span class="n">PRECEDING</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">CURRENT</span><span class="w"> </span><span class="k">ROW</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">SalAcumulado</span>
+</span><span class="linenos" data-linenos=" 4 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="s1">'PROZS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'VENZS'</span><span class="p">);</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- +-------------------------+------------+--------+--------------+</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | NomEmp                  | SalEmp     | CodDep | SalAcumulado |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- +-------------------------+------------+--------+--------------+</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Mando Correa, Rosa      | 3100000.00 | PROZS  |   3100000.00 |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | Forzado López, Galeote  | 1600000.00 | PROZS  |   4700000.00 |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- | Mascullas Alto, Eloísa  | 1600000.00 | PROZS  |   6300000.00 |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- | Mosc Amuerta, Mario     | 1300000.00 | PROZS  |   7600000.00 |</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- | Monforte Cid, Roldán    | 5200000.00 | VENZS  |   5200000.00 |</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- | Topaz Illán, Carlos     | 3200000.00 | VENZS  |   8400000.00 |</span>
+<span class="linenos" data-linenos="15 "></span><span class="c1">-- +-------------------------+------------+--------+--------------+</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">La trampa de <code>LAST_VALUE</code></p>
+<p>Como el marco por defecto termina en la fila actual, <code>LAST_VALUE</code> devuelve la propia fila y no la última de la partición. Para obtener realmente el último valor, hemos de ampliar el marco hasta <code>UNBOUNDED FOLLOWING</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="n">FIRST_VALUE</span><span class="p">(</span><span class="n">NomEmp</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">Primero</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="n">LAST_VALUE</span><span class="p">(</span><span class="n">NomEmp</span><span class="p">)</span><span class="w">  </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">UltimoMal</span><span class="p">,</span>
+<span class="hll"><span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="n">LAST_VALUE</span><span class="p">(</span><span class="n">NomEmp</span><span class="p">)</span><span class="w">  </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">CodEmp</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 5 "></span><span class="w">        </span><span class="k">ROWS</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="n">UNBOUNDED</span><span class="w"> </span><span class="n">PRECEDING</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">UNBOUNDED</span><span class="w"> </span><span class="n">FOLLOWING</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">UltimoBien</span>
+</span><span class="linenos" data-linenos=" 6 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PROZS'</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- +-------------------------+------------+--------------------+-------------------------+---------------------+</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | NomEmp                  | SalEmp     | Primero            | UltimoMal               | UltimoBien          |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- +-------------------------+------------+--------------------+-------------------------+---------------------+</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- | Mando Correa, Rosa      | 3100000.00 | Mando Correa, Rosa | Mando Correa, Rosa      | Mosc Amuerta, Mario |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- | Forzado López, Galeote  | 1600000.00 | Mando Correa, Rosa | Forzado López, Galeote  | Mosc Amuerta, Mario |</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- | Mascullas Alto, Eloísa  | 1600000.00 | Mando Correa, Rosa | Mascullas Alto, Eloísa  | Mosc Amuerta, Mario |</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- | Mosc Amuerta, Mario     | 1300000.00 | Mando Correa, Rosa | Mosc Amuerta, Mario     | Mosc Amuerta, Mario |</span>
+<span class="linenos" data-linenos="15 "></span><span class="c1">-- +-------------------------+------------+--------------------+-------------------------+---------------------+</span>
+</code></pre></div>
+</div>
+<p>Las funciones ventana son un aspecto avanzado a la hora de realizar consultas. Si quieres profundizar más en su aprendizaje, te recomiendo comenzar por el siguiente artículo: <a href="https://hackernoon.com/lang/es/una-guia-para-principiantes-para-comprender-las-funciones-de-ventana-sql-y-sus-capacidades"><em>Una guía para principiantes para comprender las funciones de la ventana SQL y sus capacidades</em></a>.</p>
 <h2 id="vistas">Vistas<a class="headerlink" href="#vistas" title="Permanent link">&para;</a></h2>
 <p>Si retomamos la <a href="01intro.html#arquitectura-de-3-niveles">arquitectura de tres niveles</a> que estudiamos en la primera unidad, un esquema externo, que es a lo que accede el usuario final, se compone de un conjunto de tablas y vistas que luego se transforman en formularios y/o informes.</p>
 <p>Dicho esto, una vista es un objeto que se define con una consulta y que se comporta como una tabla virtual. Cuando un usuario accede a una vista, es como si accediera a una tabla.</p>

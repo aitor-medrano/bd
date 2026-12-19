@@ -2199,6 +2199,8 @@
 <li>¿Con qué función podemos obtener el total de elementos de una tabla?</li>
 <li>¿Qué función hay que emplear para calcular la fecha exacta dentro de 3 meses?</li>
 <li>¿Qué función hay que emplear para redondear hacia abajo o hacia arriba?</li>
+<li>¿Por qué <code>LENGTH</code> y <code>CHAR_LENGTH</code> pueden devolver valores diferentes para la misma cadena?</li>
+<li>¿Cómo podemos evitar un error al dividir entre una columna que puede valer cero?</li>
 <li>¿Cuál es la ordenación por defecto con la sentencia <code>ORDER BY</code> y cómo se cambia?</li>
 <li>¿Puedo usar un alias del <code>SELECT</code> en el <code>WHERE</code>?</li>
 <li>¿Qué tipos de combinaciones podemos hacer entre tablas?</li>
@@ -3344,7 +3346,43 @@
 <p class="admonition-title"><code>CONCAT</code> y los nulos</p>
 <p>En <em>MariaDB</em>, si algún argumento de <code>CONCAT</code> es <code>NULL</code>, el resultado completo es <code>NULL</code>. En <em>PostgreSQL</em>, <code>CONCAT</code> ignora los nulos, pero el operador <code>||</code> también devuelve <code>NULL</code>. Para evitarlo, podemos combinar <code>CONCAT</code> con <code>COALESCE</code> / <code>IFNULL</code>, o utilizar <code>CONCAT_WS(separador, cadena1, cadena2, …)</code>, que omite los valores nulos.</p>
 </div>
-<p>Otras funciones que podemos utilizar son <a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/char_length"><code>CHAR_LENGTH(cadena)</code></a> para obtener el tamaño, <a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/locate"><code>LOCATE(subcadena, cadena)</code></a> para encontrar una subcadena en una cadena, <a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/replace-function"><code>REPLACE(cadena, cadenaOrigen, cadenaDestino)</code></a> para sustituir una subcadena por otra o <a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/reverse"><code>REVERSE(cadena)</code></a> para invertir una cadena.</p>
+<p>Otras funciones muy utilizadas son:</p>
+<ul>
+<li><a href="https://mariadb.com/kb/en/substring/"><code>SUBSTRING(cadena, posición [, longitud])</code></a> (o su forma estándar <code>SUBSTRING(cadena FROM posición FOR longitud)</code>): extrae una subcadena a partir de <code>posición</code> (el primer carácter es el <code>1</code>). Si no indicamos la longitud, llega hasta el final, y en <em>MariaDB</em>, si la posición es negativa, se cuenta desde el final.</li>
+<li><a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/char_length"><code>CHAR_LENGTH(cadena)</code></a>: cantidad de <em>caracteres</em> de la cadena.</li>
+<li><a href="https://mariadb.com/kb/en/length/"><code>LENGTH(cadena)</code></a>: cantidad de <em>bytes</em> de la cadena.</li>
+<li><a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/locate"><code>LOCATE(subcadena, cadena)</code></a>: posición de una subcadena dentro de una cadena (<code>0</code> si no la encuentra).</li>
+<li><a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/replace-function"><code>REPLACE(cadena, cadenaOrigen, cadenaDestino)</code></a>: sustituye una subcadena por otra.</li>
+<li><a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/reverse"><code>REVERSE(cadena)</code></a>: invierte una cadena.</li>
+</ul>
+<p>Por ejemplo, podemos separar el número y la letra del NIF de cada empleado:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">NifEmp</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="k">SUBSTRING</span><span class="p">(</span><span class="n">NifEmp</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">numero</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="k">SUBSTRING</span><span class="p">(</span><span class="n">NifEmp</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">letra</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- +-----------------------------+-----------+----------+-------+</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- | NomEmp                      | NifEmp    | numero   | letra |</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- +-----------------------------+-----------+----------+-------+</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Saladino Mandamás, Augusto  | 21451451V | 21451451 | V     |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Manrique Bacterio, Luisa    | 21231347K | 21231347 | K     |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | Monforte Cid, Roldán        | 23823930D | 23823930 | D     |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- +-----------------------------+-----------+----------+-------+</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title"><code>LENGTH</code> no cuenta caracteres</p>
+<p>Tal como vimos en la <a href="05ddl.html#cadenas">unidad 5</a>, los bytes no son caracteres. Con <code>utf8</code>/<code>utf8mb4</code>, las letras acentuadas ocupan 2 bytes, por lo que <code>LENGTH</code> y <code>CHAR_LENGTH</code> no coinciden:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="k">LENGTH</span><span class="p">(</span><span class="n">NomEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">bytes</span><span class="p">,</span><span class="w"> </span><span class="k">CHAR_LENGTH</span><span class="p">(</span><span class="n">NomEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">caracteres</span>
+<span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+<span class="linenos" data-linenos="3 "></span><span class="c1">-- +--------------------------+-------+------------+</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- | NomEmp                   | bytes | caracteres |</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- +--------------------------+-------+------------+</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- | Manrique Bacterio, Luisa |    24 |         24 |</span>
+<span class="linenos" data-linenos="7 "></span><span class="c1">-- | Monforte Cid, Roldán     |    21 |         20 |</span>
+<span class="linenos" data-linenos="8 "></span><span class="c1">-- | Topaz Illán, Carlos      |    20 |         19 |</span>
+<span class="linenos" data-linenos="9 "></span><span class="c1">-- +--------------------------+-------+------------+</span>
+</code></pre></div>
+<p>Por ello, para saber cuántas letras tiene un texto, usaremos siempre <code>CHAR_LENGTH</code>. Recuerda que no todos los SGBD funciona igual; por ejemplo, en <em>PostgreSQL</em>, <code>LENGTH</code> sí que cuenta caracteres, y para obtener los bytes se usa <code>OCTET_LENGTH</code>.</p>
+</div>
 <h4 id="fecha-hora">Fecha / Hora<a class="headerlink" href="#fecha-hora" title="Permanent link">&para;</a></h4>
 <p>Si trabajamos con campos de tipo fecha, podemos emplear las siguientes funciones en <a href="https://mariadb.com/kb/en/date-time-functions/">MariaDB</a> o <a href="https://www.postgresql.org/docs/current/functions-datetime.html">PostgreSQL</a>:</p>
 <ul>
@@ -3510,14 +3548,33 @@
 <span class="linenos" data-linenos="2 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="k">IF</span><span class="p">(</span><span class="n">ExTelEmp</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="s1">'0000'</span><span class="p">,</span><span class="w"> </span><span class="n">ExTelEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NuevaExt</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
 <span class="linenos" data-linenos="3 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="n">IFNULL</span><span class="p">(</span><span class="n">ExTelEmp</span><span class="p">,</span><span class="w"> </span><span class="s1">'0000'</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NuevaExt</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
 </code></pre></div>
+<p>La operación inversa la realiza <a href="https://mariadb.com/kb/en/nullif/"><code>NULLIF(expr1, expr2)</code></a>, disponible tanto en <em>MariaDB</em> como en <em>PostgreSQL</em>: devuelve <code>NULL</code> si ambas expresiones son iguales y, si no, devuelve <code>expr1</code>. Es decir, convierte un valor concreto en nulo.</p>
+<p>Su uso más habitual es evitar las divisiones entre cero. Por ejemplo, si queremos calcular el salario por hijo de cada empleado:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span><span class="p">,</span><span class="w"> </span><span class="n">NumHi</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="n">ROUND</span><span class="p">(</span><span class="n">SalEmp</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="n">NumHi</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">SalPorHijo</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="c1">-- +-----------------------------+------------+-------+------------+</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- | NomEmp                      | SalEmp     | NumHi | SalPorHijo |</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- +-----------------------------+------------+-------+------------+</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | Saladino Mandamás, Augusto  | 7200000.00 |     1 | 7200000.00 |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Manrique Bacterio, Luisa    | 4500000.00 |     0 |       NULL |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Mando Correa, Rosa          | 3100000.00 |     2 | 1550000.00 |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- +-----------------------------+------------+-------+------------+</span>
+</code></pre></div>
+<div class="admonition question">
+<p class="admonition-title">¿Y si no usamos <code>NULLIF</code>?</p>
+<p>En una consulta, <em>MariaDB</em> devuelve <code>NULL</code> al dividir entre cero y solo genera un <em>warning</em> (<code>Division by 0</code>, que podemos ver con <code>SHOW WARNINGS</code>). En cambio, si el resultado se va a guardar mediante <code>INSERT</code> o <code>UPDATE</code>, con el modo estricto activo (el modo por defecto), obtendremos el error <code>ERROR 1365 (22012): Division by 0</code>. Y en <em>PostgreSQL</em> la consulta falla siempre (<code>division by zero</code>).</p>
+<p>Con <code>NULLIF</code> dejamos explícito qué queremos que ocurra y la consulta funciona igual en ambos SGBD. Si además preferimos mostrar otro valor en vez de <code>NULL</code>, podemos combinarlo con <code>COALESCE</code>: <code>COALESCE(SalEmp / NULLIF(NumHi, 0), 0)</code>.</p>
+</div>
 <h4 id="otras">Otras<a class="headerlink" href="#otras" title="Permanent link">&para;</a></h4>
 <p>También tenemos funciones <a href="https://mariadb.com/kb/en/numeric-functions/">matemáticas</a> como:</p>
 <ul>
-<li><a href="https://mariadb.com/kb/en/abs/"><code>ABS(num)</code></a>: obtiene el valor absoluto de <code>num</code></li>
-<li><a href="https://mariadb.com/kb/en/sqrt/"><code>SQRT(num)</code></a>, <a href="https://mariadb.com/kb/en/pow/"><code>POW(base, exponente)</code></a>: raíz cuadrada de <code>num</code>, potencia de <code>base</code> elevado a <code>exponente</code></li>
-<li><a href="https://mariadb.com/kb/en/rand/"><code>RAND()</code></a>: obtiene un número aleatorio</li>
-<li><a href="https://mariadb.com/kb/en/round/"><code>ROUND(num)</code></a> / <a href="https://mariadb.com/kb/en/floor/"><code>FLOOR(num)</code></a> / <a href="https://mariadb.com/kb/en/ceiling/"><code>CEILING(num)</code></a>: redondea un número, por exceso o por defecto</li>
-<li><a href="https://mariadb.com/kb/en/truncate/"><code>TRUNCATE(num,d)</code></a>: trunca <code>num</code> con <code>d</code> decimales</li>
+<li><a href="https://mariadb.com/kb/en/abs/"><code>ABS(num)</code></a>: obtiene el valor absoluto de <code>num</code>.</li>
+<li><a href="https://mariadb.com/kb/en/sqrt/"><code>SQRT(num)</code></a>, <a href="https://mariadb.com/kb/en/pow/"><code>POW(base, exponente)</code></a>: raíz cuadrada de <code>num</code>, potencia de <code>base</code> elevado a <code>exponente</code>.</li>
+<li><a href="https://mariadb.com/kb/en/mod/"><code>MOD(dividendo, divisor)</code></a>: resto de la división entera, equivalente al operador <code>%</code> (<code>MOD(17, 5)</code> y <code>17 % 5</code> devuelven <code>2</code>). El resultado toma el signo del dividendo (<code>MOD(-17, 5)</code> devuelve <code>-2</code>). Un uso típico es averiguar si un número es par, por ejemplo, mediante <code>MOD(CodEmp, 2) = 0</code>.</li>
+<li><a href="https://mariadb.com/kb/en/rand/"><code>RAND()</code></a>: obtiene un número aleatorio.</li>
+<li><a href="https://mariadb.com/kb/en/round/"><code>ROUND(num)</code></a> / <a href="https://mariadb.com/kb/en/floor/"><code>FLOOR(num)</code></a> / <a href="https://mariadb.com/kb/en/ceiling/"><code>CEILING(num)</code></a>: redondea un número, por exceso o por defecto.</li>
+<li><a href="https://mariadb.com/kb/en/truncate/"><code>TRUNCATE(num,d)</code></a>: trunca <code>num</code> con <code>d</code> decimales.</li>
 </ul>
 <p>Veamos unos ejemplos de redondeo de cantidades:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="n">NumHi</span><span class="p">),</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">NumHi</span><span class="p">)),</span><span class="w"> </span><span class="n">FLOOR</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">NumHi</span><span class="p">)),</span><span class="w"> </span><span class="n">CEILING</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">NumHi</span><span class="p">)),</span><span class="w"> </span><span class="k">TRUNCATE</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">NumHi</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>

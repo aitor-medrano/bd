@@ -753,6 +753,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#inyeccion-sql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inyección SQL
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1597,6 +1608,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#inyeccion-sql" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inyección SQL
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1936,6 +1958,7 @@
 <p class="admonition-title">Cuestionario inicial</p>
 <ol>
 <li>¿Qué mecanismos de control de acceso implementan los <abbr title="Sistema gestor de bases de datos">SGBD</abbr>?</li>
+<li>¿Qué es la inyección SQL y cómo podemos evitarla?</li>
 <li>¿Qué sublenguaje de SQL se encarga de gestionar el control de acceso de los usuarios?</li>
 <li>¿Cómo podemos crear un usuario en <em>MariaDB</em>?</li>
 <li>A la hora de crear un usuario, ¿Podemos indicar desde qué <em>hosts</em> se puede conectar? ¿De qué manera?</li>
@@ -2056,6 +2079,59 @@
 TODO: Sacar a un anexo y crear una nueva sección de seguridad en el curso, donde se explique cómo almacenar contraseñas de forma segura, y se explique el uso de *salt* y *hash* con algoritmos más seguros como *bcrypt*, *scrypt* o *argon2*, poniendo ejemplos mediante Python y Java
 -->
 
+<h3 id="inyeccion-sql">Inyección SQL<a class="headerlink" href="#inyeccion-sql" title="Permanent link">&para;</a></h3>
+<p>La vulnerabilidad más conocida, y una de las más explotadas, de las aplicaciones que acceden a una base de datos es la <strong>inyección SQL</strong>. Se produce cuando la aplicación construye una sentencia SQL concatenando los datos que introduce el usuario, de manera que un usuario malintencionado puede escribir un fragmento de SQL que cambie el significado de la sentencia.</p>
+<p>Supongamos que el <em>login</em> de nuestra aplicación, desarrollada en <em>Java</em>, comprueba las credenciales contra la tabla <code>usuarios</code> del apartado anterior concatenando los datos del formulario:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="c1">// ¡Código vulnerable!</span>
+<span class="linenos" data-linenos="2 "></span><span class="n">String</span><span class="w"> </span><span class="n">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"SELECT id, username FROM usuarios WHERE username = '"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">usuario</span><span class="w"> </span><span class="o">+</span>
+<span class="linenos" data-linenos="3 "></span><span class="w">             </span><span class="s">"' AND password_hash = SHA2(CONCAT('"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">password</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"', salt), 256)"</span><span class="p">;</span>
+</code></pre></div>
+<p>Si en el campo usuario alguien escribe <code>usuario1' --</code> (con un espacio final) y cualquier contraseña, la sentencia que llega al <abbr title="Sistema gestor de bases de datos">SGBD</abbr> es:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">username</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">usuarios</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'usuario1'</span><span class="w"> </span><span class="c1">-- ' AND password_hash = SHA2(CONCAT('otra', salt), 256);</span>
+<span class="linenos" data-linenos="2 "></span><span class="c1">-- +----+----------+</span>
+<span class="linenos" data-linenos="3 "></span><span class="c1">-- | id | username |</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- +----+----------+</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- |  1 | usuario1 |</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- +----+----------+</span>
+</code></pre></div>
+<p>La comilla cierra el texto y <code>--</code> convierte el resto de la sentencia en un comentario, de manera que la comprobación de la contraseña desaparece y el atacante entra sin conocerla. Con la misma técnica (por ejemplo, <code>' OR '1'='1</code>) se pueden recuperar todos los registros de una tabla o, según los permisos del usuario de conexión, modificar o borrar datos.</p>
+<p>Para protegernos, debemos aplicar varias medidas de seguridad:</p>
+<ul>
+<li>
+<p><strong>Consultas parametrizadas</strong> (<em>prepared statements</em>): es la defensa principal. La sentencia se envía al <abbr title="Sistema gestor de bases de datos">SGBD</abbr> con marcadores <code>?</code> y los valores se envían por separado, de manera que el <abbr title="Sistema gestor de bases de datos">SGBD</abbr> nunca los interpreta como SQL, sino siempre como datos:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Java</label><label for="__tabbed_1_2">Python</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="n">String</span><span class="w"> </span><span class="n">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"SELECT id, username FROM usuarios "</span><span class="w"> </span><span class="o">+</span>
+<span class="linenos" data-linenos="2 "></span><span class="w">             </span><span class="s">"WHERE username = ? AND password_hash = SHA2(CONCAT(?, salt), 256)"</span><span class="p">;</span>
+<span class="linenos" data-linenos="3 "></span><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">PreparedStatement</span><span class="w"> </span><span class="n">ps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">conexion</span><span class="p">.</span><span class="na">prepareStatement</span><span class="p">(</span><span class="n">sql</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos" data-linenos="4 "></span><span class="w">    </span><span class="n">ps</span><span class="p">.</span><span class="na">setString</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">usuario</span><span class="p">);</span>
+<span class="linenos" data-linenos="5 "></span><span class="w">    </span><span class="n">ps</span><span class="p">.</span><span class="na">setString</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">password</span><span class="p">);</span>
+<span class="linenos" data-linenos="6 "></span><span class="w">    </span><span class="n">ResultSet</span><span class="w"> </span><span class="n">rs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ps</span><span class="p">.</span><span class="na">executeQuery</span><span class="p">();</span>
+<span class="linenos" data-linenos="7 "></span><span class="w">    </span><span class="c1">// ...</span>
+<span class="linenos" data-linenos="8 "></span><span class="p">}</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="n">sql</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"SELECT id, username FROM usuarios "</span>
+<span class="linenos" data-linenos="2 "></span>       <span class="s2">"WHERE username = ? AND password_hash = SHA2(CONCAT(?, salt), 256)"</span><span class="p">)</span>
+<span class="linenos" data-linenos="3 "></span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql</span><span class="p">,</span> <span class="p">(</span><span class="n">usuario</span><span class="p">,</span> <span class="n">password</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Dentro del propio <abbr title="Sistema gestor de bases de datos">SGBD</abbr>, la misma técnica la aplicaremos en la <a href="10plsql.html#sql-dinamico">próxima unidad</a> mediante <code>PREPARE</code> y <code>EXECUTE ... USING</code>.</p>
+</li>
+<li>
+<p><strong>Principio de mínimos privilegios</strong>: la aplicación debe conectarse con un usuario que solo tenga los <a href="#permisos">permisos</a> imprescindibles (por ejemplo, <code>SELECT</code>, <code>INSERT</code> y <code>UPDATE</code> sobre sus tablas, pero nunca <code>DROP</code> ni <code>GRANT OPTION</code>, y nunca como <code>root</code>). Así, aunque haya una inyección, el daño queda limitado.</p>
+</li>
+<li><strong>Validar las entradas</strong>: comprobar el tipo, la longitud y el formato de los datos, y utilizar listas blancas cuando la entrada deba ser uno de unos valores conocidos (por ejemplo, el nombre de una columna por la que ordenar).</li>
+<li><strong>No mostrar los errores del <abbr title="Sistema gestor de bases de datos">SGBD</abbr></strong> al usuario final, ya que revelan información sobre la estructura de la base de datos (nombres de tablas, columnas, restricciones...).</li>
+</ul>
+<div class="admonition info">
+<p class="admonition-title">OWASP</p>
+<p>La inyección forma parte, desde hace años, del <a href="https://owasp.org/www-project-top-ten/"><em>OWASP Top 10</em></a>, la lista de los riesgos de seguridad más críticos de las aplicaciones web. Su <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"><em>SQL Injection Prevention Cheat Sheet</em></a> resume todas las defensas.</p>
+</div>
 <h2 id="dcl"><abbr title="Data Control Language">DCL</abbr><a class="headerlink" href="#dcl" title="Permanent link">&para;</a></h2>
 <p>El <em>Data Control Language</em> (<abbr title="Data Control Language">DCL</abbr> - Lenguaje de control de datos) se emplea para gestionar los permisos y privilegios de acceso a los objetos dentro de una base de datos, estableciendo políticas de seguridad que determinan qué usuarios o roles pueden interactuar con los datos y de qué manera.</p>
 <p>A través del <abbr title="Data Control Language">DCL</abbr>, los administradores de bases de datos pueden otorgar o revocar permisos, asegurando que cada usuario solo pueda realizar las acciones que le han sido expresamente autorizadas. Este control es esencial para proteger la información sensible, evitar accesos no autorizados y mantener la integridad de los datos.</p>

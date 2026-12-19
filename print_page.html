@@ -12629,6 +12629,8 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <li>¿Con qué función podemos obtener el total de elementos de una tabla?</li>
 <li>¿Qué función hay que emplear para calcular la fecha exacta dentro de 3 meses?</li>
 <li>¿Qué función hay que emplear para redondear hacia abajo o hacia arriba?</li>
+<li>¿Por qué <code>LENGTH</code> y <code>CHAR_LENGTH</code> pueden devolver valores diferentes para la misma cadena?</li>
+<li>¿Cómo podemos evitar un error al dividir entre una columna que puede valer cero?</li>
 <li>¿Cuál es la ordenación por defecto con la sentencia <code>ORDER BY</code> y cómo se cambia?</li>
 <li>¿Puedo usar un alias del <code>SELECT</code> en el <code>WHERE</code>?</li>
 <li>¿Qué tipos de combinaciones podemos hacer entre tablas?</li>
@@ -13774,7 +13776,43 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <p class="admonition-title"><code>CONCAT</code> y los nulos</p>
 <p>En <em>MariaDB</em>, si algún argumento de <code>CONCAT</code> es <code>NULL</code>, el resultado completo es <code>NULL</code>. En <em>PostgreSQL</em>, <code>CONCAT</code> ignora los nulos, pero el operador <code>||</code> también devuelve <code>NULL</code>. Para evitarlo, podemos combinar <code>CONCAT</code> con <code>COALESCE</code> / <code>IFNULL</code>, o utilizar <code>CONCAT_WS(separador, cadena1, cadena2, …)</code>, que omite los valores nulos.</p>
 </div>
-<p>Otras funciones que podemos utilizar son <a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/char_length"><code>CHAR_LENGTH(cadena)</code></a> para obtener el tamaño, <a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/locate"><code>LOCATE(subcadena, cadena)</code></a> para encontrar una subcadena en una cadena, <a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/replace-function"><code>REPLACE(cadena, cadenaOrigen, cadenaDestino)</code></a> para sustituir una subcadena por otra o <a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/reverse"><code>REVERSE(cadena)</code></a> para invertir una cadena.</p>
+<p>Otras funciones muy utilizadas son:</p>
+<ul>
+<li><a href="https://mariadb.com/kb/en/substring/"><code>SUBSTRING(cadena, posición [, longitud])</code></a> (o su forma estándar <code>SUBSTRING(cadena FROM posición FOR longitud)</code>): extrae una subcadena a partir de <code>posición</code> (el primer carácter es el <code>1</code>). Si no indicamos la longitud, llega hasta el final, y en <em>MariaDB</em>, si la posición es negativa, se cuenta desde el final.</li>
+<li><a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/char_length"><code>CHAR_LENGTH(cadena)</code></a>: cantidad de <em>caracteres</em> de la cadena.</li>
+<li><a href="https://mariadb.com/kb/en/length/"><code>LENGTH(cadena)</code></a>: cantidad de <em>bytes</em> de la cadena.</li>
+<li><a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/locate"><code>LOCATE(subcadena, cadena)</code></a>: posición de una subcadena dentro de una cadena (<code>0</code> si no la encuentra).</li>
+<li><a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/replace-function"><code>REPLACE(cadena, cadenaOrigen, cadenaDestino)</code></a>: sustituye una subcadena por otra.</li>
+<li><a href="https://mariadb.com/docs/server/reference/sql-functions/string-functions/reverse"><code>REVERSE(cadena)</code></a>: invierte una cadena.</li>
+</ul>
+<p>Por ejemplo, podemos separar el número y la letra del NIF de cada empleado:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">NifEmp</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="k">SUBSTRING</span><span class="p">(</span><span class="n">NifEmp</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">numero</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="k">SUBSTRING</span><span class="p">(</span><span class="n">NifEmp</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">letra</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- +-----------------------------+-----------+----------+-------+</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- | NomEmp                      | NifEmp    | numero   | letra |</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- +-----------------------------+-----------+----------+-------+</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Saladino Mandamás, Augusto  | 21451451V | 21451451 | V     |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Manrique Bacterio, Luisa    | 21231347K | 21231347 | K     |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | Monforte Cid, Roldán        | 23823930D | 23823930 | D     |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- +-----------------------------+-----------+----------+-------+</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title"><code>LENGTH</code> no cuenta caracteres</p>
+<p>Tal como vimos en la <a href="#05ddl-cadenas">unidad 5</a>, los bytes no son caracteres. Con <code>utf8</code>/<code>utf8mb4</code>, las letras acentuadas ocupan 2 bytes, por lo que <code>LENGTH</code> y <code>CHAR_LENGTH</code> no coinciden:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="k">LENGTH</span><span class="p">(</span><span class="n">NomEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">bytes</span><span class="p">,</span><span class="w"> </span><span class="k">CHAR_LENGTH</span><span class="p">(</span><span class="n">NomEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">caracteres</span>
+<span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span>
+<span class="linenos" data-linenos="3 "></span><span class="c1">-- +--------------------------+-------+------------+</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- | NomEmp                   | bytes | caracteres |</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- +--------------------------+-------+------------+</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- | Manrique Bacterio, Luisa |    24 |         24 |</span>
+<span class="linenos" data-linenos="7 "></span><span class="c1">-- | Monforte Cid, Roldán     |    21 |         20 |</span>
+<span class="linenos" data-linenos="8 "></span><span class="c1">-- | Topaz Illán, Carlos      |    20 |         19 |</span>
+<span class="linenos" data-linenos="9 "></span><span class="c1">-- +--------------------------+-------+------------+</span>
+</code></pre></div>
+<p>Por ello, para saber cuántas letras tiene un texto, usaremos siempre <code>CHAR_LENGTH</code>. Recuerda que no todos los SGBD funciona igual; por ejemplo, en <em>PostgreSQL</em>, <code>LENGTH</code> sí que cuenta caracteres, y para obtener los bytes se usa <code>OCTET_LENGTH</code>.</p>
+</div>
 <h4 id="06sql-fecha-hora">Fecha / Hora<a class="headerlink" href="#06sql-fecha-hora" title="Permanent link">&para;</a></h4>
 <p>Si trabajamos con campos de tipo fecha, podemos emplear las siguientes funciones en <a href="https://mariadb.com/kb/en/date-time-functions/">MariaDB</a> o <a href="https://www.postgresql.org/docs/current/functions-datetime.html">PostgreSQL</a>:</p>
 <ul>
@@ -13940,14 +13978,33 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <span class="linenos" data-linenos="2 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="k">IF</span><span class="p">(</span><span class="n">ExTelEmp</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="s1">'0000'</span><span class="p">,</span><span class="w"> </span><span class="n">ExTelEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NuevaExt</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
 <span class="linenos" data-linenos="3 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="n">IFNULL</span><span class="p">(</span><span class="n">ExTelEmp</span><span class="p">,</span><span class="w"> </span><span class="s1">'0000'</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NuevaExt</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
 </code></pre></div>
+<p>La operación inversa la realiza <a href="https://mariadb.com/kb/en/nullif/"><code>NULLIF(expr1, expr2)</code></a>, disponible tanto en <em>MariaDB</em> como en <em>PostgreSQL</em>: devuelve <code>NULL</code> si ambas expresiones son iguales y, si no, devuelve <code>expr1</code>. Es decir, convierte un valor concreto en nulo.</p>
+<p>Su uso más habitual es evitar las divisiones entre cero. Por ejemplo, si queremos calcular el salario por hijo de cada empleado:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span><span class="p">,</span><span class="w"> </span><span class="n">NumHi</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="n">ROUND</span><span class="p">(</span><span class="n">SalEmp</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="n">NumHi</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">SalPorHijo</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="c1">-- +-----------------------------+------------+-------+------------+</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- | NomEmp                      | SalEmp     | NumHi | SalPorHijo |</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- +-----------------------------+------------+-------+------------+</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | Saladino Mandamás, Augusto  | 7200000.00 |     1 | 7200000.00 |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Manrique Bacterio, Luisa    | 4500000.00 |     0 |       NULL |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Mando Correa, Rosa          | 3100000.00 |     2 | 1550000.00 |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- +-----------------------------+------------+-------+------------+</span>
+</code></pre></div>
+<div class="admonition question">
+<p class="admonition-title">¿Y si no usamos <code>NULLIF</code>?</p>
+<p>En una consulta, <em>MariaDB</em> devuelve <code>NULL</code> al dividir entre cero y solo genera un <em>warning</em> (<code>Division by 0</code>, que podemos ver con <code>SHOW WARNINGS</code>). En cambio, si el resultado se va a guardar mediante <code>INSERT</code> o <code>UPDATE</code>, con el modo estricto activo (el modo por defecto), obtendremos el error <code>ERROR 1365 (22012): Division by 0</code>. Y en <em>PostgreSQL</em> la consulta falla siempre (<code>division by zero</code>).</p>
+<p>Con <code>NULLIF</code> dejamos explícito qué queremos que ocurra y la consulta funciona igual en ambos SGBD. Si además preferimos mostrar otro valor en vez de <code>NULL</code>, podemos combinarlo con <code>COALESCE</code>: <code>COALESCE(SalEmp / NULLIF(NumHi, 0), 0)</code>.</p>
+</div>
 <h4 id="06sql-otras">Otras<a class="headerlink" href="#06sql-otras" title="Permanent link">&para;</a></h4>
 <p>También tenemos funciones <a href="https://mariadb.com/kb/en/numeric-functions/">matemáticas</a> como:</p>
 <ul>
-<li><a href="https://mariadb.com/kb/en/abs/"><code>ABS(num)</code></a>: obtiene el valor absoluto de <code>num</code></li>
-<li><a href="https://mariadb.com/kb/en/sqrt/"><code>SQRT(num)</code></a>, <a href="https://mariadb.com/kb/en/pow/"><code>POW(base, exponente)</code></a>: raíz cuadrada de <code>num</code>, potencia de <code>base</code> elevado a <code>exponente</code></li>
-<li><a href="https://mariadb.com/kb/en/rand/"><code>RAND()</code></a>: obtiene un número aleatorio</li>
-<li><a href="https://mariadb.com/kb/en/round/"><code>ROUND(num)</code></a> / <a href="https://mariadb.com/kb/en/floor/"><code>FLOOR(num)</code></a> / <a href="https://mariadb.com/kb/en/ceiling/"><code>CEILING(num)</code></a>: redondea un número, por exceso o por defecto</li>
-<li><a href="https://mariadb.com/kb/en/truncate/"><code>TRUNCATE(num,d)</code></a>: trunca <code>num</code> con <code>d</code> decimales</li>
+<li><a href="https://mariadb.com/kb/en/abs/"><code>ABS(num)</code></a>: obtiene el valor absoluto de <code>num</code>.</li>
+<li><a href="https://mariadb.com/kb/en/sqrt/"><code>SQRT(num)</code></a>, <a href="https://mariadb.com/kb/en/pow/"><code>POW(base, exponente)</code></a>: raíz cuadrada de <code>num</code>, potencia de <code>base</code> elevado a <code>exponente</code>.</li>
+<li><a href="https://mariadb.com/kb/en/mod/"><code>MOD(dividendo, divisor)</code></a>: resto de la división entera, equivalente al operador <code>%</code> (<code>MOD(17, 5)</code> y <code>17 % 5</code> devuelven <code>2</code>). El resultado toma el signo del dividendo (<code>MOD(-17, 5)</code> devuelve <code>-2</code>). Un uso típico es averiguar si un número es par, por ejemplo, mediante <code>MOD(CodEmp, 2) = 0</code>.</li>
+<li><a href="https://mariadb.com/kb/en/rand/"><code>RAND()</code></a>: obtiene un número aleatorio.</li>
+<li><a href="https://mariadb.com/kb/en/round/"><code>ROUND(num)</code></a> / <a href="https://mariadb.com/kb/en/floor/"><code>FLOOR(num)</code></a> / <a href="https://mariadb.com/kb/en/ceiling/"><code>CEILING(num)</code></a>: redondea un número, por exceso o por defecto.</li>
+<li><a href="https://mariadb.com/kb/en/truncate/"><code>TRUNCATE(num,d)</code></a>: trunca <code>num</code> con <code>d</code> decimales.</li>
 </ul>
 <p>Veamos unos ejemplos de redondeo de cantidades:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="n">NumHi</span><span class="p">),</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">NumHi</span><span class="p">)),</span><span class="w"> </span><span class="n">FLOOR</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">NumHi</span><span class="p">)),</span><span class="w"> </span><span class="n">CEILING</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">NumHi</span><span class="p">)),</span><span class="w"> </span><span class="k">TRUNCATE</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">NumHi</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
@@ -15297,11 +15354,13 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <li>¿Qué operadores puedo utilizar a la hora de agrupar filas?</li>
 <li>En una consulta con <code>GROUP BY</code>, ¿podemos poner más campos en la proyección que en la agrupación?</li>
 <li>¿Para qué sirve la cláusula <code>WITH ROLLUP</code>?</li>
+<li>¿Cómo podemos convertir los valores de una columna en columnas del resultado?</li>
 <li>¿Cuándo debo utilizar <code>HAVING</code> y cuándo <code>WHERE</code>? ¿Puedo utilizar ambas a la vez?</li>
 <li>¿Para qué sirven las funciones ventana?</li>
 <li>¿Qué tamaño tiene una partición en una función ventana?</li>
 <li>¿Qué funciones de clasificación conoces dentro de las funciones ventana?</li>
 <li>¿Y funciones de valor?</li>
+<li>¿Qué diferencia hay entre <code>RANK()</code> y <code>DENSE_RANK()</code>?</li>
 <li>¿Qué es una vista y cuándo es útil utilizarla?</li>
 <li>¿Podemos crear una vista basada en otra vista?</li>
 <li>¿Puedo insertar datos en una vista? ¿Siempre?</li>
@@ -15656,6 +15715,58 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <p class="admonition-title">PostgreSQL</p>
 <p>En el caso de <em>PostgreSQL</em> cabe destacar que no tiene soporte para <code>WITH ROLLUP</code>. En cambio, dispone de otras funciones similares como <code>GROUPING SETS</code>, <code>CUBE</code> y <code>ROLLUP</code>.</p>
 </div>
+<h4 id="07sql-group-tablas-cruzadas">Tablas cruzadas<a class="headerlink" href="#07sql-group-tablas-cruzadas" title="Permanent link">&para;</a></h4>
+<p>En ocasiones necesitamos que los valores de una columna pasen a ser columnas del resultado, obteniendo una tabla cruzada (o tabla dinámica, como en una hoja de cálculo). Esta operación se conoce como <strong>pivotar</strong> (<em>pivot</em>). Algunos SGBD, como <em>SQL Server</em> u <em>Oracle</em>, ofrecen el operador <code>PIVOT</code>, pero ni <em>MariaDB</em> ni <em>PostgreSQL</em> lo soportan.</p>
+<p>La solución portable es la <strong>agregación condicional</strong>: combinar una función de agregación con el operador <a href="#06sql-CASE"><code>CASE</code></a>, de manera que cada columna solo agregue las filas que cumplen su condición.</p>
+<p>Por ejemplo, para obtener por centro cuántos empleados no tienen hijos, cuántos tienen uno y cuántos tienen dos o más:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">,</span>
+<span class="hll"><span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NumHi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">SinHijos</span><span class="p">,</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NumHi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">UnHijo</span><span class="p">,</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NumHi</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">DosOMas</span><span class="p">,</span>
+</span><span class="linenos" data-linenos=" 5 "></span><span class="w">    </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">Total</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="w">    </span><span class="k">join</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodCen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CodCen</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- +--------------------+----------+--------+---------+-------+</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | NomCen             | SinHijos | UnHijo | DosOMas | Total |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------------------+----------+--------+---------+-------+</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- | Dirección General  |        1 |      1 |       0 |     2 |</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- | Fábrica Zona Sur   |        2 |      2 |       1 |     5 |</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- | Oficinas Zona Sur  |        1 |      2 |       0 |     3 |</span>
+<span class="linenos" data-linenos="15 "></span><span class="c1">-- +--------------------+----------+--------+---------+-------+</span>
+</code></pre></div>
+<p>En vez de contar, también podemos sumar una columna. Por ejemplo, el presupuesto de cada centro, separando el de los departamentos con director en propiedad (<code>P</code>) y en funciones (<code>F</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">TiDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'P'</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">PreDefinitivo</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="k">SUM</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">TiDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'F'</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">PreAnu</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">PreInterino</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodCen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CodCen</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">NomCen</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- +--------------------+---------------+-------------+</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | NomCen             | PreDefinitivo | PreInterino |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- +--------------------+---------------+-------------+</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Dirección General  |   51000000.00 |        0.00 |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | Fábrica Zona Sur   |  108000000.00 |  6200000.00 |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- | Oficinas Zona Sur  |   14000000.00 | 13500000.00 |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- +--------------------+---------------+-------------+</span>
+</code></pre></div>
+<div class="admonition info">
+<p class="admonition-title">Pivotar en <em>PostgreSQL</em></p>
+<p>En <em>PostgreSQL</em>, la agregación condicional queda más legible con la cláusula <code>FILTER</code> que ya hemos visto: <code>COUNT(*) FILTER (WHERE "NumHi" = 0) as SinHijos</code>. Además, la extensión <code>tablefunc</code> ofrece la función <code>crosstab</code> para generar tablas cruzadas.</p>
+</div>
+<p>La operación inversa, <strong>despivotar</strong> (<em>unpivot</em>), convierte columnas en filas. Para ello, uniremos mediante <code>UNION ALL</code> una consulta por cada columna que queramos convertir en fila. Por ejemplo, para mostrar las dos fechas de cada empleado de <code>VENZS</code> en una misma columna:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="s1">'Nacimiento'</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">Evento</span><span class="p">,</span><span class="w"> </span><span class="n">FecNaEmp</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">Fecha</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'VENZS'</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="s1">'Incorporación'</span><span class="p">,</span><span class="w"> </span><span class="n">FecInEmp</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'VENZS'</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">Fecha</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- +-----------------------+----------------+------------+</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- | NomEmp                | Evento         | Fecha      |</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- +-----------------------+----------------+------------+</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Monforte Cid, Roldán  | Nacimiento     | 1965-12-07 |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Monforte Cid, Roldán  | Incorporación  | 1984-06-08 |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | Topaz Illán, Carlos   | Nacimiento     | 1975-02-21 |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- | Topaz Illán, Carlos   | Incorporación  | 1990-08-09 |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- +-----------------------+----------------+------------+</span>
+</code></pre></div>
 <h3 id="07sql-group-having"><code>HAVING</code><a class="headerlink" href="#07sql-group-having" title="Permanent link">&para;</a></h3>
 <p>La cláusula <code>HAVING</code> permite filtrar tras realizar los cálculos de agrupación. Sería similar al <code>WHERE</code> pero una vez calculados los datos agregados.</p>
 <p>El orden de ejecución de las cláusulas dentro de una consulta es:</p>
@@ -15865,7 +15976,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <p>Respecto a las funciones ventana que podemos utilizar, se pueden dividir en tres tipos:</p>
 <ol>
 <li>Agregadas, con los operadores ya vistos, como <code>SUM</code>, <code>COUNT</code>, <code>AVG</code>, etc.</li>
-<li><em>Ranking</em> o clasificación, como <a href="https://mariadb.com/kb/en/row_number/"><code>ROW_NUMBER()</code></a>, <a href="https://mariadb.com/kb/en/rank/"><code>RANK()</code></a>, <a href="https://mariadb.com/kb/en/ntile/"><code>NTILE()</code></a>, etc.</li>
+<li><em>Ranking</em> o clasificación, como <a href="https://mariadb.com/kb/en/row_number/"><code>ROW_NUMBER()</code></a>, <a href="https://mariadb.com/kb/en/rank/"><code>RANK()</code></a>, <a href="https://mariadb.com/kb/en/dense_rank/"><code>DENSE_RANK()</code></a>, <a href="https://mariadb.com/kb/en/ntile/"><code>NTILE()</code></a>, etc...</li>
 <li>De valor, como <a href="https://mariadb.com/kb/en/lag/"><code>LAG()</code></a>, <a href="https://mariadb.com/kb/en/lead/"><code>LEAD()</code></a>, <a href="https://mariadb.com/kb/en/first_value/"><code>FIRST_VALUE()</code></a>, <a href="https://mariadb.com/kb/en/last_value/"><code>LAST_VALUE()</code></a>, etc.</li>
 </ol>
 <p>Otros ejemplos de consultas con funciones ventana, utilizando operadores y funciones específicas, pueden ser:</p>
@@ -15892,7 +16003,7 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 </code></pre></div>
 </li>
 <li>
-<p><em>Ranking</em> de salarios de los empleados por departamento (mediante <a href="https://mariadb.com/kb/en/rank/"><code>rank()</code></a>, la cual en caso de empate, asigna el mismo número)</p>
+<p><em>Ranking</em> de salarios de los empleados por departamento (mediante <a href="https://mariadb.com/kb/en/rank/"><code>RANK()</code></a>, la cual en caso de empate, asigna el mismo número)</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">RANK</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">RanEmp</span><span class="p">,</span>
 </span><span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span>
 <span class="linenos" data-linenos=" 3 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
@@ -15911,6 +16022,30 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 <span class="linenos" data-linenos="16 "></span><span class="c1">-- |      2 | Topaz Illán, Carlos         | VENZS  | 3200000.00 |</span>
 <span class="linenos" data-linenos="17 "></span><span class="c1">-- +--------+-----------------------------+--------+------------+</span>
 </code></pre></div>
+</li>
+<li>
+<p>Diferencia entre <code>RANK()</code>, <a href="https://mariadb.com/kb/en/dense_rank/"><code>DENSE_RANK()</code></a> y <code>ROW_NUMBER()</code> cuando hay empates. Fíjate en los dos empleados de <code>PROZS</code> que cobran lo mismo:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="n">RANK</span><span class="p">()</span><span class="w">       </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">Ranking</span><span class="p">,</span>
+<span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="n">DENSE_RANK</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">RankingDenso</span><span class="p">,</span>
+</span><span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="n">ROW_NUMBER</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumFila</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PROZS'</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- +-------------------------+------------+---------+--------------+---------+</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | NomEmp                  | SalEmp     | Ranking | RankingDenso | NumFila |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- +-------------------------+------------+---------+--------------+---------+</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | Mando Correa, Rosa      | 3100000.00 |       1 |            1 |       1 |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- | Forzado López, Galeote  | 1600000.00 |       2 |            2 |       2 |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- | Mascullas Alto, Eloísa  | 1600000.00 |       2 |            2 |       3 |</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- | Mosc Amuerta, Mario     | 1300000.00 |       4 |            3 |       4 |</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- +-------------------------+------------+---------+--------------+---------+</span>
+</code></pre></div>
+<ul>
+<li><code>ROW_NUMBER()</code> numera las filas sin repetir, aunque haya empate (para que el orden entre los empatados sea siempre el mismo, desempatamos por <code>CodEmp</code>).</li>
+<li><code>RANK()</code> asigna el mismo puesto a los empates y <strong>salta</strong> los puestos siguientes (después de dos segundos, viene el cuarto).</li>
+<li><code>DENSE_RANK()</code> también asigna el mismo puesto a los empates, pero <strong>no deja huecos</strong> (después de dos segundos, viene el tercero).</li>
+</ul>
+<p>Así pues, si queremos obtener "el segundo salario más alto" o "los tres salarios más altos" (y no los tres empleados que más cobran), usaremos <code>DENSE_RANK()</code>. Para quedarnos solo con esas filas necesitamos filtrar por el resultado de la función ventana, lo que haremos en la <a href="#08sql-subquerys-cte">siguiente unidad</a> mediante CTE.</p>
 </li>
 <li>
 <p>Porcentaje de salario de cada empleado respecto al total de su departamento</p>
@@ -15959,7 +16094,47 @@ en el Having, dejar un cálculo sin comparación ... HAVING MAX(SalEmp) ... y qu
 </code></pre></div>
 </li>
 </ul>
-<p>Las funciones ventana son un aspecto avanzado a la hora de realizar consultas. Si quieres profundizar más en su aprendizaje, te recomiendo comenzar por el siguiente artículo: <a href="https://hackernoon.com/lang/es/a-beginners-guide-to-understanding-sql-window-functions-and-their-capabilities"><em>Una guía para principiantes para comprender las funciones de la ventana SQL y sus capacidades</em></a>, así como a modificar el <a href="https://mariadb.com/kb/en/window-frames/">tamaño de la ventana</a>.</p>
+<h3 id="07sql-group-marco-de-la-ventana">Marco de la ventana<a class="headerlink" href="#07sql-group-marco-de-la-ventana" title="Permanent link">&para;</a></h3>
+<p>Cuando dentro del <code>OVER</code> indicamos un <code>ORDER BY</code>, la función ventana no se calcula sobre toda la partición, sino sobre un <strong>marco</strong> (<em>window frame</em>): las filas desde el inicio de la partición hasta la fila actual. Por ello, una suma con <code>ORDER BY</code> se convierte en un acumulado.</p>
+<p>Podemos definir el marco de forma explícita mediante <a href="https://mariadb.com/kb/en/window-frames/"><code>ROWS BETWEEN inicio AND fin</code></a>, donde <code>inicio</code> y <code>fin</code> pueden ser <code>UNBOUNDED PRECEDING</code> (primera fila de la partición), <code>n PRECEDING</code> (n filas antes), <code>CURRENT ROW</code> (fila actual), <code>n FOLLOWING</code> (n filas después) o <code>UNBOUNDED FOLLOWING</code> (última fila de la partición).</p>
+<p>Por ejemplo, el salario acumulado de cada departamento, de mayor a menor salario:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="k">SUM</span><span class="p">(</span><span class="n">SalEmp</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">CodEmp</span>
+<span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="w">                      </span><span class="k">ROWS</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="n">UNBOUNDED</span><span class="w"> </span><span class="n">PRECEDING</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">CURRENT</span><span class="w"> </span><span class="k">ROW</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">SalAcumulado</span>
+</span><span class="linenos" data-linenos=" 4 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="s1">'PROZS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'VENZS'</span><span class="p">);</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- +-------------------------+------------+--------+--------------+</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | NomEmp                  | SalEmp     | CodDep | SalAcumulado |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- +-------------------------+------------+--------+--------------+</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Mando Correa, Rosa      | 3100000.00 | PROZS  |   3100000.00 |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | Forzado López, Galeote  | 1600000.00 | PROZS  |   4700000.00 |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- | Mascullas Alto, Eloísa  | 1600000.00 | PROZS  |   6300000.00 |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- | Mosc Amuerta, Mario     | 1300000.00 | PROZS  |   7600000.00 |</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- | Monforte Cid, Roldán    | 5200000.00 | VENZS  |   5200000.00 |</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- | Topaz Illán, Carlos     | 3200000.00 | VENZS  |   8400000.00 |</span>
+<span class="linenos" data-linenos="15 "></span><span class="c1">-- +-------------------------+------------+--------+--------------+</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">La trampa de <code>LAST_VALUE</code></p>
+<p>Como el marco por defecto termina en la fila actual, <code>LAST_VALUE</code> devuelve la propia fila y no la última de la partición. Para obtener realmente el último valor, hemos de ampliar el marco hasta <code>UNBOUNDED FOLLOWING</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="n">FIRST_VALUE</span><span class="p">(</span><span class="n">NomEmp</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">Primero</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="n">LAST_VALUE</span><span class="p">(</span><span class="n">NomEmp</span><span class="p">)</span><span class="w">  </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">UltimoMal</span><span class="p">,</span>
+<span class="hll"><span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="n">LAST_VALUE</span><span class="p">(</span><span class="n">NomEmp</span><span class="p">)</span><span class="w">  </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">CodEmp</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 5 "></span><span class="w">        </span><span class="k">ROWS</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="n">UNBOUNDED</span><span class="w"> </span><span class="n">PRECEDING</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">UNBOUNDED</span><span class="w"> </span><span class="n">FOLLOWING</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">UltimoBien</span>
+</span><span class="linenos" data-linenos=" 6 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PROZS'</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- +-------------------------+------------+--------------------+-------------------------+---------------------+</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | NomEmp                  | SalEmp     | Primero            | UltimoMal               | UltimoBien          |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- +-------------------------+------------+--------------------+-------------------------+---------------------+</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- | Mando Correa, Rosa      | 3100000.00 | Mando Correa, Rosa | Mando Correa, Rosa      | Mosc Amuerta, Mario |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- | Forzado López, Galeote  | 1600000.00 | Mando Correa, Rosa | Forzado López, Galeote  | Mosc Amuerta, Mario |</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- | Mascullas Alto, Eloísa  | 1600000.00 | Mando Correa, Rosa | Mascullas Alto, Eloísa  | Mosc Amuerta, Mario |</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- | Mosc Amuerta, Mario     | 1300000.00 | Mando Correa, Rosa | Mosc Amuerta, Mario     | Mosc Amuerta, Mario |</span>
+<span class="linenos" data-linenos="15 "></span><span class="c1">-- +-------------------------+------------+--------------------+-------------------------+---------------------+</span>
+</code></pre></div>
+</div>
+<p>Las funciones ventana son un aspecto avanzado a la hora de realizar consultas. Si quieres profundizar más en su aprendizaje, te recomiendo comenzar por el siguiente artículo: <a href="https://hackernoon.com/lang/es/una-guia-para-principiantes-para-comprender-las-funciones-de-ventana-sql-y-sus-capacidades"><em>Una guía para principiantes para comprender las funciones de la ventana SQL y sus capacidades</em></a>.</p>
 <h2 id="07sql-group-vistas">Vistas<a class="headerlink" href="#07sql-group-vistas" title="Permanent link">&para;</a></h2>
 <p>Si retomamos la <a href="#01intro-arquitectura-de-3-niveles">arquitectura de tres niveles</a> que estudiamos en la primera unidad, un esquema externo, que es a lo que accede el usuario final, se compone de un conjunto de tablas y vistas que luego se transforman en formularios y/o informes.</p>
 <p>Dicho esto, una vista es un objeto que se define con una consulta y que se comporta como una tabla virtual. Cuando un usuario accede a una vista, es como si accediera a una tabla.</p>
@@ -16630,6 +16805,7 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <li>¿Es mejor hacer un <code>JOIN</code> o realizar una subconsulta?</li>
 <li>¿Qué diferencia una subconsulta anidada de una correlacionada?</li>
 <li>¿Puede ser una subconsulta anidada y correlacionada?</li>
+<li>¿Por qué un <code>NOT IN</code> puede no devolver ninguna fila aunque haya datos que cumplan la condición?</li>
 <li>¿Qué es una CTE?</li>
 <li>¿En qué se diferencia una CTE de una vista?</li>
 <li>¿Podemos emplear CTEs en operaciones DML?</li>
@@ -16744,12 +16920,12 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 </span><span class="hll"><span class="linenos" data-linenos="4 "></span><span class="w">    </span><span class="k">WHERE</span><span class="w"> </span><span class="n">condición</span><span class="p">)</span>
 </span><span class="linenos" data-linenos="5 "></span><span class="p">[</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">col</span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="p">[,</span><span class="n">col</span><span class="o">-</span><span class="mi">2</span><span class="p">]...];</span>
 </code></pre></div>
-<p>Tenemos cuatro tipos de subconsultas:</p>
+<p>Según lo que devuelven, tenemos cuatro tipos de subconsultas:</p>
 <ul>
-<li>Escalares: devuelven una columna y una fila.</li>
-<li>De columna: devuelven una única columna y cero o varias filas.</li>
-<li>De fila: devuelven más de una columna pero una única fila.</li>
-<li>De tabla: devuelven una o varias columnas y cero o varias filas.</li>
+<li><strong>Escalares</strong>: devuelven una única columna y una única fila, es decir, un valor. Se comparan con los operadores relacionales (<code>=</code>, <code>&lt;</code>, <code>&gt;</code>...).</li>
+<li><strong>De columna</strong> (o multifila): devuelven una única columna con cero, una o varias filas. Se comparan con <code>IN</code>, <code>ANY</code>, <code>ALL</code> y <code>EXISTS</code>.</li>
+<li><strong>De fila</strong>: devuelven una única fila con varias columnas. Se comparan con un constructor de fila, como <code>(col1, col2) = (subconsulta)</code>.</li>
+<li><strong>De tabla</strong>: devuelven varias columnas y varias filas. Se utilizan dentro del <code>FROM</code> (tablas derivadas).</li>
 </ul>
 <p>Al escribir <a href="https://mariadb.com/kb/en/subqueries/">subconsultas</a> debemos tener en cuenta que:</p>
 <ul>
@@ -16837,7 +17013,7 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 </span><span class="hll"><span class="linenos" data-linenos="4 "></span><span class="w">                </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">PreAnu</span><span class="w"> </span><span class="k">desc</span><span class="w"> </span><span class="k">limit</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
 </span></code></pre></div>
 <h3 id="08sql-subquerys-de-columna">De columna<a class="headerlink" href="#08sql-subquerys-de-columna" title="Permanent link">&para;</a></h3>
-<p>Las <a href="https://mariadb.com/kb/en/subqueries/">subconsultas de columna</a> son aquellas que devuelven una única columna de cero o más filas.</p>
+<p>Las <a href="https://mariadb.com/kb/en/subqueries/">subconsultas de columna</a> (también llamadas multifila) son aquellas que devuelven una única columna de cero o más filas.</p>
 <p>Para trabajar con ellas, emplearemos los operadores <code>IN</code>, <code>ANY</code> y <code>ALL</code>. También veremos el operador <code>EXISTS</code>, que solo comprueba si la subconsulta devuelve alguna fila, sin importar el número de columnas.</p>
 <h4 id="08sql-subquerys-in"><code>IN</code><a class="headerlink" href="#08sql-subquerys-in" title="Permanent link">&para;</a></h4>
 <p>Si quisiéramos recuperar los departamentos que hay en Murcia podríamos hacer un <em>join</em> para recuperar la información. Si queremos utilizar una subconsulta, podríamos pensar que podríamos por un lado recuperar los códigos de centro de <code>Murcia</code>, y luego obtener los nombres de sus departamentos:</p>
@@ -16861,33 +17037,27 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <p>¿Y si queremos obtener los departamentos que no están en Murcia? ¿Podemos realizarlo del mismo modo con <em>join</em> que mediante subconsultas?</p>
 </div>
 <div class="admonition warning">
-<p class="admonition-title">Cuidado con NOT IN</p>
-<p>Si la subconsulta que va tras el <code>NOT IN</code> puede devolver algún valor nulo, la condición nunca se cumple (al comparar con <code>NULL</code> el resultado es <em>desconocido</em>, no verdadero) y, por tanto, la consulta no devuelve ninguna fila.</p>
-<p>Por ejemplo, si queremos recuperar los departamentos de los que no depende ningún otro, la siguiente consulta no obtiene nada, ya que los departamentos que no dependen de otro tienen <code>CodDepDep</code> a <code>NULL</code>:</p>
+<p class="admonition-title">Cuidado con <code>NOT IN</code></p>
+<p>Si la subconsulta que hay tras un <code>NOT IN</code> devuelve algún valor nulo, la consulta no devuelve ninguna fila. Por ejemplo, si queremos recuperar los departamentos de los que no depende ningún otro:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NomDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span>
-<span class="linenos" data-linenos="2 "></span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">IN</span>
-<span class="hll"><span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodDepDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="p">);</span>
-</span><span class="linenos" data-linenos="4 "></span><span class="c1">-- Empty set</span>
+<span class="linenos" data-linenos="2 "></span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodDepDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="p">);</span>
+<span class="linenos" data-linenos="3 "></span><span class="c1">-- Empty set (0.001 sec)</span>
 </code></pre></div>
-<p>Para solucionarlo, podemos descartar los nulos dentro de la subconsulta:</p>
+<p>El resultado está vacío porque <code>CodDepDep</code> contiene nulos (los departamentos principales). Comparar con <code>NULL</code> nunca es verdadero, así que <code>'ADMZS' NOT IN ('DIRGE', NULL)</code> se evalúa a <code>NULL</code> y la fila se descarta.</p>
+<p>La solución es eliminar los nulos de la subconsulta, o utilizar <code>NOT EXISTS</code>, que no tiene este problema:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NomDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span>
-<span class="linenos" data-linenos=" 2 "></span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">IN</span>
-<span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodDepDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span>
-<span class="hll"><span class="linenos" data-linenos=" 4 "></span><span class="w">        </span><span class="k">where</span><span class="w"> </span><span class="n">CodDepDep</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">);</span>
-</span><span class="linenos" data-linenos=" 5 "></span><span class="c1">-- +--------+--------------------------+</span>
-<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- | CodDep | NomDep                   |</span>
-<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- +--------+--------------------------+</span>
-<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | IN&amp;DI  | Investigación y Diseño   |</span>
-<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | PROZS  | Producción Zona Sur      |</span>
-<span class="linenos" data-linenos="10 "></span><span class="c1">-- | VENZS  | Ventas Zona Sur          |</span>
-<span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------+--------------------------+</span>
-<span class="linenos" data-linenos="12 "></span><span class="c1">-- 3 rows in set</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="k">where</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodDepDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodDepDep</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">);</span>
+<span class="linenos" data-linenos=" 3 "></span>
+<span class="linenos" data-linenos=" 4 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NomDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="k">where</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">h</span><span class="p">.</span><span class="n">CodDepDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span><span class="p">);</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- +--------+--------------------------+</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | CodDep | NomDep                   |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- +--------+--------------------------+</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | IN&amp;DI  | Investigación y Diseño   |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | PROZS  | Producción Zona Sur      |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- | VENZS  | Ventas Zona Sur          |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- +--------+--------------------------+</span>
 </code></pre></div>
-<p>O utilizar <a href="#08sql-subquerys-exists"><code>NOT EXISTS</code></a>, que veremos más adelante y al que no le afectan los nulos:</p>
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NomDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span>
-<span class="hll"><span class="linenos" data-linenos="2 "></span><span class="k">where</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span>
-</span><span class="hll"><span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodDepDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span><span class="p">);</span>
-</span></code></pre></div>
 </div>
 <h4 id="08sql-subquerys-any"><code>ANY</code><a class="headerlink" href="#08sql-subquerys-any" title="Permanent link">&para;</a></h4>
 <p>También podemos emplear el operador <code>ANY</code>, el cual devuelve verdadero si la comparación se cumple para alguno de los valores resultantes de la subconsulta.</p>
@@ -17079,6 +17249,32 @@ TODO: Explicar el uso de select 1 al usar EXISTS, ya que no importa lo que se re
 
 -->
 
+<h3 id="08sql-subquerys-de-fila">De fila<a class="headerlink" href="#08sql-subquerys-de-fila" title="Permanent link">&para;</a></h3>
+<p>Las <a href="https://mariadb.com/kb/en/subqueries-row-subqueries/">subconsultas de fila</a> devuelven una única fila con varias columnas, y se comparan con un <strong>constructor de fila</strong>, escribiendo entre paréntesis las columnas de la consulta externa.</p>
+<p>Por ejemplo, para recuperar los empleados que trabajan en el mismo departamento y tienen los mismos hijos que el empleado <code>10</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NumHi</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
+<span class="hll"><span class="linenos" data-linenos="2 "></span><span class="k">where</span><span class="w"> </span><span class="p">(</span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NumHi</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NumHi</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
+</span><span class="linenos" data-linenos="3 "></span><span class="c1">-- +-------------------------+--------+-------+</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- | NomEmp                  | CodDep | NumHi |</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- +-------------------------+--------+-------+</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- | Forzado López, Galeote  | PROZS  |     0 |</span>
+<span class="linenos" data-linenos="7 "></span><span class="c1">-- | Mosc Amuerta, Mario     | PROZS  |     0 |</span>
+<span class="linenos" data-linenos="8 "></span><span class="c1">-- +-------------------------+--------+-------+</span>
+</code></pre></div>
+<p>Si la subconsulta puede devolver varias filas, la combinaremos con <code>IN</code>. Por ejemplo, los empleados que más hijos tienen de cada departamento:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NumHi</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
+<span class="hll"><span class="linenos" data-linenos=" 2 "></span><span class="k">where</span><span class="w"> </span><span class="p">(</span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NumHi</span><span class="p">)</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="k">MAX</span><span class="p">(</span><span class="n">NumHi</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodDep</span><span class="p">);</span>
+</span><span class="linenos" data-linenos=" 3 "></span><span class="c1">-- +-----------------------------+--------+-------+</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="c1">-- | NomEmp                      | CodDep | NumHi |</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- +-----------------------------+--------+-------+</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- | Saladino Mandamás, Augusto  | DIRGE  |     1 |</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | Manrique Bacterio, Luisa    | IN&amp;DI  |     0 |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Monforte Cid, Roldán        | VENZS  |     1 |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Alada Veraz, Juana          | ADMZS  |     1 |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | Gozque Altanero, Cándido    | JEFZS  |     1 |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- | Mando Correa, Rosa          | PROZS  |     2 |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- +-----------------------------+--------+-------+</span>
+</code></pre></div>
 <h3 id="08sql-subquerys-de-tabla">De tabla<a class="headerlink" href="#08sql-subquerys-de-tabla" title="Permanent link">&para;</a></h3>
 <p>Las <strong>tablas derivadas</strong>, también conocidas como subconsultas de tabla, se localizan dentro de la cláusula <code>FROM</code> de la consulta externa.</p>
 <p>Si retomamos la consulta que recupera aquellos empleados que más ganan en cada departamento, la podemos definir mediante una subconsulta correlacionada:</p>
@@ -17121,28 +17317,22 @@ TODO: Explicar el uso de select 1 al usar EXISTS, ya que no importa lo que se re
 <span class="linenos" data-linenos="3 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">;</span>
 </code></pre></div>
 <p>Y a continuación, utilizar una tabla derivada con ese resultado para quedarnos con aquellos que más tienen. Como hemos de comparar con la cantidad máxima, necesitamos repetir la tabla derivada:</p>
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CantHab</span><span class="w"> </span>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CantHab</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="k">from</span><span class="w"> </span><span class="p">(</span>
 <span class="hll"><span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">CantHab</span>
-</span><span class="hll"><span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">habemp</span><span class="w"> </span><span class="n">he</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">habemp</span>
 </span><span class="hll"><span class="linenos" data-linenos=" 5 "></span><span class="w">    </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodEmp</span>
 </span><span class="linenos" data-linenos=" 6 "></span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CodEmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span>
-<span class="linenos" data-linenos=" 7 "></span><span class="k">where</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CantHab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span>
-<span class="linenos" data-linenos=" 8 "></span><span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="k">MAX</span><span class="p">(</span><span class="n">CantHab</span><span class="p">)</span>
-<span class="linenos" data-linenos=" 9 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="p">(</span>
-<span class="hll"><span class="linenos" data-linenos="10 "></span><span class="w">        </span><span class="k">select</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">CantHab</span>
-</span><span class="hll"><span class="linenos" data-linenos="11 "></span><span class="w">        </span><span class="k">from</span><span class="w"> </span><span class="n">habemp</span><span class="w"> </span><span class="n">he</span>
-</span><span class="hll"><span class="linenos" data-linenos="12 "></span><span class="w">        </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodEmp</span>
-</span><span class="linenos" data-linenos="13 "></span><span class="w">    </span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">m</span>
-<span class="linenos" data-linenos="14 "></span><span class="p">);</span>
-<span class="linenos" data-linenos="15 "></span><span class="c1">-- +--------+-----------------------------+---------+</span>
-<span class="linenos" data-linenos="16 "></span><span class="c1">-- | CodEmp | NomEmp                      | CantHab |</span>
-<span class="linenos" data-linenos="17 "></span><span class="c1">-- +--------+-----------------------------+---------+</span>
-<span class="linenos" data-linenos="18 "></span><span class="c1">-- |      1 | Saladino Mandamás, Augusto  |       2 |</span>
-<span class="linenos" data-linenos="19 "></span><span class="c1">-- |      5 | Alada Veraz, Juana          |       2 |</span>
-<span class="linenos" data-linenos="20 "></span><span class="c1">-- +--------+-----------------------------+---------+</span>
-<span class="linenos" data-linenos="21 "></span><span class="c1">-- 2 rows in set</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="k">where</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CantHab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="k">MAX</span><span class="p">(</span><span class="n">CantHab</span><span class="p">)</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="w">                   </span><span class="k">from</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">CantHab</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">habemp</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">m</span><span class="p">);</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- +--------+-----------------------------+---------+</span>
+<span class="hll"><span class="linenos" data-linenos="10 "></span><span class="c1">-- | CodEmp | NomEmp                      | CantHab |</span>
+</span><span class="hll"><span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------+-----------------------------+---------+</span>
+</span><span class="hll"><span class="linenos" data-linenos="12 "></span><span class="c1">-- |      1 | Saladino Mandamás, Augusto  |       2 |</span>
+</span><span class="linenos" data-linenos="13 "></span><span class="c1">-- |      5 | Alada Veraz, Juana          |       2 |</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- +--------+-----------------------------+---------+</span>
 </code></pre></div>
+<p>Fíjate que hemos tenido que repetir la tabla derivada para calcular el máximo, ya que no podemos anidar funciones de agregación (<code>MAX(COUNT(*))</code>). Esta repetición es justo uno de los problemas que resuelven las CTE.</p>
 <p>Si utilizas un SGBD antiguo, por ejemplo, anterior a <em>MySQL 8</em> (abril 2018), <em>MariaDB 10.2</em> (mayo 2017), <em>PostgreSQL 8.4</em>  (julio 2009) o <em>SQL Server 2005</em> (noviembre 2005), puedes llegar a necesitar subconsultas de tabla. Si no, es mucho mejor emplear CTEs.</p>
 <h2 id="08sql-subquerys-cte">CTE<a class="headerlink" href="#08sql-subquerys-cte" title="Permanent link">&para;</a></h2>
 <p>Desde SQL:1999 (también conocido como SQL3), podemos emplear CTEs. Una CTE (<em>Common Table Expression</em>), o expresión de tabla común, es una construcción en SQL que permite definir una consulta temporal cuyo resultado puede ser referenciado en la consulta principal o en otras subconsultas. Se introdujo para mejorar la legibilidad y modularidad de las consultas, especialmente cuando son complejas.</p>
@@ -17189,24 +17379,33 @@ TODO: Explicar el uso de select 1 al usar EXISTS, ya que no importa lo que se re
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="08sql-subquerys-__tabbed_1_1" name="08sql-subquerys-__tabbed_1" type="radio" /><input id="08sql-subquerys-__tabbed_1_2" name="08sql-subquerys-__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="08sql-subquerys-__tabbed_1_1">CTE</label><label for="08sql-subquerys-__tabbed_1_2">Tabla derivada</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos="1 "></span><span class="k">WITH</span><span class="w"> </span><span class="n">maxSalarios</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
-</span><span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="k">max</span><span class="p">(</span><span class="n">SalEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">MaxSalEmp</span>
-<span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
-<span class="linenos" data-linenos="4 "></span><span class="w">    </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodDep</span>
-<span class="linenos" data-linenos="5 "></span><span class="p">)</span>
-<span class="linenos" data-linenos="6 "></span><span class="k">select</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">SalEmp</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span>
-<span class="hll"><span class="linenos" data-linenos="7 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">maxSalarios</span><span class="w"> </span><span class="n">ms</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ms</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span>
-</span><span class="linenos" data-linenos="8 "></span><span class="k">where</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">SalEmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ms</span><span class="p">.</span><span class="n">MaxSalEmp</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">WITH</span><span class="w"> </span><span class="n">cantHabEmp</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+</span><span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">CantHab</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">habemp</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodEmp</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="p">)</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="k">select</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CantHab</span>
+<span class="hll"><span class="linenos" data-linenos=" 7 "></span><span class="k">from</span><span class="w"> </span><span class="n">cantHabEmp</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CodEmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 8 "></span><span class="k">where</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CantHab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="k">MAX</span><span class="p">(</span><span class="n">CantHab</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">cantHabEmp</span><span class="p">);</span>
+</span><span class="linenos" data-linenos=" 9 "></span><span class="c1">-- +--------+-----------------------------+---------+</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- | CodEmp | NomEmp                      | CantHab |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------+-----------------------------+---------+</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- |      1 | Saladino Mandamás, Augusto  |       2 |</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- |      5 | Alada Veraz, Juana          |       2 |</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- +--------+-----------------------------+---------+</span>
 </code></pre></div>
+<p>Fíjate cómo, mediante la CTE, podemos referenciar <code>cantHabEmp</code> dos veces (en el <code>FROM</code> y en la subconsulta del <code>WHERE</code>) sin repetir su definición.</p>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">SalEmp</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span>
-<span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">join</span>
-<span class="hll"><span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="k">max</span><span class="p">(</span><span class="n">SalEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">MaxSalEmp</span>
-</span><span class="hll"><span class="linenos" data-linenos="4 "></span><span class="w">        </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodDep</span><span class="p">)</span><span class="w"> </span><span class="n">empmax</span>
-</span><span class="linenos" data-linenos="5 "></span><span class="w">    </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="o">=</span><span class="n">empmax</span><span class="p">.</span><span class="n">CodDep</span>
-<span class="linenos" data-linenos="6 "></span><span class="k">where</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">SalEmp</span><span class="o">=</span><span class="n">empmax</span><span class="p">.</span><span class="n">MaxSalEmp</span><span class="p">;</span>
-</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CantHab</span>
+<span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="p">(</span>
+<span class="hll"><span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">CantHab</span>
+</span><span class="hll"><span class="linenos" data-linenos="4 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">habemp</span>
+</span><span class="hll"><span class="linenos" data-linenos="5 "></span><span class="w">    </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodEmp</span>
+</span><span class="linenos" data-linenos="6 "></span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CodEmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span>
+<span class="hll"><span class="linenos" data-linenos="7 "></span><span class="k">where</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">CantHab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="k">MAX</span><span class="p">(</span><span class="n">CantHab</span><span class="p">)</span>
+</span><span class="hll"><span class="linenos" data-linenos="8 "></span><span class="w">                   </span><span class="k">from</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">CantHab</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">habemp</span><span class="w"> </span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">m</span><span class="p">);</span>
+</span></code></pre></div>
 </div>
 </div>
 </div>
@@ -17713,6 +17912,57 @@ EXPLAIN.
 <p>Además de reorganizar los datos, actualiza y reordena los índices, aunque depende del motor de almacenamiento. En el caso de <em>InnoDB</em>, vuelve a crear la tabla y actualiza sus estadísticas (por eso muestra el mensaje <code>Table does not support optimize, doing recreate + analyze instead</code>).</p>
 </li>
 </ul>
+<h3 id="08sql-subquerys-subconsultas-frente-a-joins">Subconsultas frente a <em>joins</em><a class="headerlink" href="#08sql-subquerys-subconsultas-frente-a-joins" title="Permanent link">&para;</a></h3>
+<p>Muchas consultas se pueden resolver tanto con subconsultas como con <em>joins</em>. ¿Cuál es mejor? No hay una respuesta única: el optimizador de <em>MariaDB</em> reescribe internamente muchas subconsultas, así que lo que debemos hacer es <strong>comparar los planes de ejecución</strong>.</p>
+<p>Por ejemplo, para recuperar cuántos hijos registrados tiene cada empleado, podemos utilizar una subconsulta correlacionada en el <code>SELECT</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">EXPLAIN</span><span class="w"> </span><span class="k">select</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span>
+<span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">hijo</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">h</span><span class="p">.</span><span class="n">CodEmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumHijos</span>
+<span class="linenos" data-linenos="3 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="p">;</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- +------+--------------------+-------+------+---------------+---------+---------+------------------+------+-------------+</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- | id   | select_type        | table | type | possible_keys | key     | key_len | ref              | rows | Extra       |</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- +------+--------------------+-------+------+---------------+---------+---------+------------------+------+-------------+</span>
+<span class="linenos" data-linenos="7 "></span><span class="c1">-- |    1 | PRIMARY            | e     | ALL  | NULL          | NULL    | NULL    | NULL             | 10   |             |</span>
+<span class="linenos" data-linenos="8 "></span><span class="c1">-- |    2 | DEPENDENT SUBQUERY | h     | ref  | PRIMARY       | PRIMARY | 4       | empresa.e.CodEmp | 1    | Using index |</span>
+<span class="linenos" data-linenos="9 "></span><span class="c1">-- +------+--------------------+-------+------+---------------+---------+---------+------------------+------+-------------+</span>
+</code></pre></div>
+<p>El tipo <code>DEPENDENT SUBQUERY</code> indica que la subconsulta se ejecuta una vez por cada fila de la consulta externa (10 veces). En cambio, con un <em>join</em> externo y una agrupación, el plan es una única consulta (<code>SIMPLE</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">EXPLAIN</span><span class="w"> </span><span class="k">select</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">h</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumHijos</span>
+<span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">hijo</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">h</span><span class="p">.</span><span class="n">CodEmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span>
+<span class="linenos" data-linenos="3 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">;</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- +------+-------------+-------+------+---------------+---------+---------+------------------+------+---------------------------------+</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- | id   | select_type | table | type | possible_keys | key     | key_len | ref              | rows | Extra                           |</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- +------+-------------+-------+------+---------------+---------+---------+------------------+------+---------------------------------+</span>
+<span class="linenos" data-linenos="7 "></span><span class="c1">-- |    1 | SIMPLE      | e     | ALL  | NULL          | NULL    | NULL    | NULL             | 10   | Using temporary; Using filesort |</span>
+<span class="linenos" data-linenos="8 "></span><span class="c1">-- |    1 | SIMPLE      | h     | ref  | PRIMARY       | PRIMARY | 4       | empresa.e.CodEmp | 1    | Using index                     |</span>
+<span class="linenos" data-linenos="9 "></span><span class="c1">-- +------+-------------+-------+------+---------------+---------+---------+------------------+------+---------------------------------+</span>
+</code></pre></div>
+<p>Con 10 empleados la diferencia es inapreciable (e incluso el <em>join</em> necesita una tabla temporal para agrupar), pero con millones de filas, ejecutar una subconsulta por fila puede ser muy costoso.</p>
+<p>En cambio, otras subconsultas no penalizan, porque el optimizador las transforma. Por ejemplo, una subconsulta con <code>IN</code> se <strong>materializa</strong> (se ejecuta una sola vez y se guarda su resultado en una tabla temporal), y un <code>LEFT JOIN ... WHERE ... IS NULL</code> (el <em>antijoin</em> que vimos en la <a href="#06sql-antijoin">UT6</a>) se ejecuta con la optimización <code>Not exists</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">EXPLAIN</span><span class="w"> </span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">hijo</span><span class="p">);</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="c1">-- +------+--------------+-------------+--------+---------------+--------------+---------+------+------+-------------+</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="c1">-- | id   | select_type  | table       | type   | possible_keys | key          | key_len | ref  | rows | Extra       |</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="c1">-- +------+--------------+-------------+--------+---------------+--------------+---------+------+------+-------------+</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- |    1 | PRIMARY      | empleado    | ALL    | PRIMARY       | NULL         | NULL    | NULL | 10   |             |</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- |    1 | PRIMARY      | &lt;subquery2&gt; | eq_ref | distinct_key  | distinct_key | 4       | func | 1    |             |</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- |    2 | MATERIALIZED | hijo        | index  | PRIMARY       | PRIMARY      | 8       | NULL | 6    | Using index |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- +------+--------------+-------------+--------+---------------+--------------+---------+------+------+-------------+</span>
+<span class="linenos" data-linenos=" 9 "></span>
+<span class="linenos" data-linenos="10 "></span><span class="k">EXPLAIN</span><span class="w"> </span><span class="k">select</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span>
+<span class="linenos" data-linenos="11 "></span><span class="k">where</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="p">;</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- +------+-------------+-------+-------+---------------+------------+---------+------------------+------+--------------------------------------+</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- | id   | select_type | table | type  | possible_keys | key        | key_len | ref              | rows | Extra                                |</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- +------+-------------+-------+-------+---------------+------------+---------+------------------+------+--------------------------------------+</span>
+<span class="linenos" data-linenos="15 "></span><span class="c1">-- |    1 | SIMPLE      | d     | index | NULL          | fk_dep_emp | 5       | NULL             | 6    | Using index                          |</span>
+<span class="linenos" data-linenos="16 "></span><span class="c1">-- |    1 | SIMPLE      | e     | ref   | fk_emp_dep    | fk_emp_dep | 16      | empresa.d.CodDep | 1    | Using where; Using index; Not exists |</span>
+<span class="linenos" data-linenos="17 "></span><span class="c1">-- +------+-------------+-------+-------+---------------+------------+---------+------------------+------+--------------------------------------+</span>
+</code></pre></div>
+<p>Como regla general:</p>
+<ul>
+<li>Revisa el plan de ejecución y busca <code>DEPENDENT SUBQUERY</code>: es la señal de una subconsulta que se ejecuta por cada fila y que conviene reescribir con un <em>join</em> o una CTE.</li>
+<li>Si la misma subconsulta aparece varias veces en una consulta, extráela a una CTE.</li>
+<li>Para comprobar la no existencia, prefiere <code>NOT EXISTS</code> o el <em>antijoin</em> a <code>NOT IN</code>, por el <a href="#08sql-subquerys-in">problema de los nulos</a>.</li>
+<li>Entre dos consultas equivalentes con un plan similar, elige la más legible.</li>
+</ul>
 <h3 id="08sql-subquerys-buenas-practicas">Buenas prácticas<a class="headerlink" href="#08sql-subquerys-buenas-practicas" title="Permanent link">&para;</a></h3>
 <p>Algunos consejos que debes tener en cuenta a la hora de hacer consultas son:</p>
 <ul>
@@ -18188,6 +18438,7 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <p class="admonition-title">Cuestionario inicial</p>
 <ol>
 <li>¿Qué mecanismos de control de acceso implementan los <abbr title="Sistema gestor de bases de datos">SGBD</abbr>?</li>
+<li>¿Qué es la inyección SQL y cómo podemos evitarla?</li>
 <li>¿Qué sublenguaje de SQL se encarga de gestionar el control de acceso de los usuarios?</li>
 <li>¿Cómo podemos crear un usuario en <em>MariaDB</em>?</li>
 <li>A la hora de crear un usuario, ¿Podemos indicar desde qué <em>hosts</em> se puede conectar? ¿De qué manera?</li>
@@ -18308,6 +18559,59 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 TODO: Sacar a un anexo y crear una nueva sección de seguridad en el curso, donde se explique cómo almacenar contraseñas de forma segura, y se explique el uso de *salt* y *hash* con algoritmos más seguros como *bcrypt*, *scrypt* o *argon2*, poniendo ejemplos mediante Python y Java
 -->
 
+<h3 id="09dcl-tcl-inyeccion-sql">Inyección SQL<a class="headerlink" href="#09dcl-tcl-inyeccion-sql" title="Permanent link">&para;</a></h3>
+<p>La vulnerabilidad más conocida, y una de las más explotadas, de las aplicaciones que acceden a una base de datos es la <strong>inyección SQL</strong>. Se produce cuando la aplicación construye una sentencia SQL concatenando los datos que introduce el usuario, de manera que un usuario malintencionado puede escribir un fragmento de SQL que cambie el significado de la sentencia.</p>
+<p>Supongamos que el <em>login</em> de nuestra aplicación, desarrollada en <em>Java</em>, comprueba las credenciales contra la tabla <code>usuarios</code> del apartado anterior concatenando los datos del formulario:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="c1">// ¡Código vulnerable!</span>
+<span class="linenos" data-linenos="2 "></span><span class="n">String</span><span class="w"> </span><span class="n">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"SELECT id, username FROM usuarios WHERE username = '"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">usuario</span><span class="w"> </span><span class="o">+</span>
+<span class="linenos" data-linenos="3 "></span><span class="w">             </span><span class="s">"' AND password_hash = SHA2(CONCAT('"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">password</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"', salt), 256)"</span><span class="p">;</span>
+</code></pre></div>
+<p>Si en el campo usuario alguien escribe <code>usuario1' --</code> (con un espacio final) y cualquier contraseña, la sentencia que llega al <abbr title="Sistema gestor de bases de datos">SGBD</abbr> es:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">username</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">usuarios</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'usuario1'</span><span class="w"> </span><span class="c1">-- ' AND password_hash = SHA2(CONCAT('otra', salt), 256);</span>
+<span class="linenos" data-linenos="2 "></span><span class="c1">-- +----+----------+</span>
+<span class="linenos" data-linenos="3 "></span><span class="c1">-- | id | username |</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- +----+----------+</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- |  1 | usuario1 |</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- +----+----------+</span>
+</code></pre></div>
+<p>La comilla cierra el texto y <code>--</code> convierte el resto de la sentencia en un comentario, de manera que la comprobación de la contraseña desaparece y el atacante entra sin conocerla. Con la misma técnica (por ejemplo, <code>' OR '1'='1</code>) se pueden recuperar todos los registros de una tabla o, según los permisos del usuario de conexión, modificar o borrar datos.</p>
+<p>Para protegernos, debemos aplicar varias medidas de seguridad:</p>
+<ul>
+<li>
+<p><strong>Consultas parametrizadas</strong> (<em>prepared statements</em>): es la defensa principal. La sentencia se envía al <abbr title="Sistema gestor de bases de datos">SGBD</abbr> con marcadores <code>?</code> y los valores se envían por separado, de manera que el <abbr title="Sistema gestor de bases de datos">SGBD</abbr> nunca los interpreta como SQL, sino siempre como datos:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="09dcl-tcl-__tabbed_1_1" name="09dcl-tcl-__tabbed_1" type="radio" /><input id="09dcl-tcl-__tabbed_1_2" name="09dcl-tcl-__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="09dcl-tcl-__tabbed_1_1">Java</label><label for="09dcl-tcl-__tabbed_1_2">Python</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="n">String</span><span class="w"> </span><span class="n">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"SELECT id, username FROM usuarios "</span><span class="w"> </span><span class="o">+</span>
+<span class="linenos" data-linenos="2 "></span><span class="w">             </span><span class="s">"WHERE username = ? AND password_hash = SHA2(CONCAT(?, salt), 256)"</span><span class="p">;</span>
+<span class="linenos" data-linenos="3 "></span><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">PreparedStatement</span><span class="w"> </span><span class="n">ps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">conexion</span><span class="p">.</span><span class="na">prepareStatement</span><span class="p">(</span><span class="n">sql</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos" data-linenos="4 "></span><span class="w">    </span><span class="n">ps</span><span class="p">.</span><span class="na">setString</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">usuario</span><span class="p">);</span>
+<span class="linenos" data-linenos="5 "></span><span class="w">    </span><span class="n">ps</span><span class="p">.</span><span class="na">setString</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">password</span><span class="p">);</span>
+<span class="linenos" data-linenos="6 "></span><span class="w">    </span><span class="n">ResultSet</span><span class="w"> </span><span class="n">rs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ps</span><span class="p">.</span><span class="na">executeQuery</span><span class="p">();</span>
+<span class="linenos" data-linenos="7 "></span><span class="w">    </span><span class="c1">// ...</span>
+<span class="linenos" data-linenos="8 "></span><span class="p">}</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="n">sql</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"SELECT id, username FROM usuarios "</span>
+<span class="linenos" data-linenos="2 "></span>       <span class="s2">"WHERE username = ? AND password_hash = SHA2(CONCAT(?, salt), 256)"</span><span class="p">)</span>
+<span class="linenos" data-linenos="3 "></span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql</span><span class="p">,</span> <span class="p">(</span><span class="n">usuario</span><span class="p">,</span> <span class="n">password</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Dentro del propio <abbr title="Sistema gestor de bases de datos">SGBD</abbr>, la misma técnica la aplicaremos en la <a href="#10plsql-sql-dinamico">próxima unidad</a> mediante <code>PREPARE</code> y <code>EXECUTE ... USING</code>.</p>
+</li>
+<li>
+<p><strong>Principio de mínimos privilegios</strong>: la aplicación debe conectarse con un usuario que solo tenga los <a href="#09dcl-tcl-permisos">permisos</a> imprescindibles (por ejemplo, <code>SELECT</code>, <code>INSERT</code> y <code>UPDATE</code> sobre sus tablas, pero nunca <code>DROP</code> ni <code>GRANT OPTION</code>, y nunca como <code>root</code>). Así, aunque haya una inyección, el daño queda limitado.</p>
+</li>
+<li><strong>Validar las entradas</strong>: comprobar el tipo, la longitud y el formato de los datos, y utilizar listas blancas cuando la entrada deba ser uno de unos valores conocidos (por ejemplo, el nombre de una columna por la que ordenar).</li>
+<li><strong>No mostrar los errores del <abbr title="Sistema gestor de bases de datos">SGBD</abbr></strong> al usuario final, ya que revelan información sobre la estructura de la base de datos (nombres de tablas, columnas, restricciones...).</li>
+</ul>
+<div class="admonition info">
+<p class="admonition-title">OWASP</p>
+<p>La inyección forma parte, desde hace años, del <a href="https://owasp.org/www-project-top-ten/"><em>OWASP Top 10</em></a>, la lista de los riesgos de seguridad más críticos de las aplicaciones web. Su <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"><em>SQL Injection Prevention Cheat Sheet</em></a> resume todas las defensas.</p>
+</div>
 <h2 id="09dcl-tcl-dcl"><abbr title="Data Control Language">DCL</abbr><a class="headerlink" href="#09dcl-tcl-dcl" title="Permanent link">&para;</a></h2>
 <p>El <em>Data Control Language</em> (<abbr title="Data Control Language">DCL</abbr> - Lenguaje de control de datos) se emplea para gestionar los permisos y privilegios de acceso a los objetos dentro de una base de datos, estableciendo políticas de seguridad que determinan qué usuarios o roles pueden interactuar con los datos y de qué manera.</p>
 <p>A través del <abbr title="Data Control Language">DCL</abbr>, los administradores de bases de datos pueden otorgar o revocar permisos, asegurando que cada usuario solo pueda realizar las acciones que le han sido expresamente autorizadas. Este control es esencial para proteger la información sensible, evitar accesos no autorizados y mantener la integridad de los datos.</p>
@@ -19668,6 +19972,7 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <li>Si el cuerpo del bucle se debe ejecutar al menos una vez, ¿qué bucle sería más apropiado?</li>
 <li>¿Una función puede devolver más de un valor?</li>
 <li>¿Cómo puedo averiguar las funciones existentes?</li>
+<li>¿Qué es el SQL dinámico y qué riesgo tiene si se construye concatenando cadenas?</li>
 </ol>
 </div>
 <h3 id="10plsql-programacion-de-aula-10h">Programación de Aula (10h)<a class="headerlink" href="#10plsql-programacion-de-aula-10h" title="Permanent link">&para;</a></h3>
@@ -20626,6 +20931,99 @@ $$ LANGUAGE sql;
 </div>
 </div>
 </div>
+<h2 id="10plsql-sql-dinamico">SQL dinámico<a class="headerlink" href="#10plsql-sql-dinamico" title="Permanent link">&para;</a></h2>
+<p>Hasta ahora, todas las sentencias de nuestros procedimientos eran <strong>estáticas</strong>: las escribimos completas al crear el procedimiento. En ocasiones, parte de la sentencia no se conoce hasta el momento de la ejecución, por ejemplo, el nombre de la tabla sobre la que trabajar o un filtro que elige el usuario. Para ello, utilizaremos <strong>SQL dinámico</strong>: construiremos la sentencia como una cadena de texto y la ejecutaremos mediante <a href="https://mariadb.com/kb/en/prepare-statement/">sentencias preparadas</a>:</p>
+<ul>
+<li><code>PREPARE nombre FROM cadena</code>: analiza la sentencia contenida en la cadena (que puede ser un literal o una variable de usuario <code>@variable</code>). Los valores que cambian se indican mediante marcadores <code>?</code>.</li>
+<li><code>EXECUTE nombre [USING valor1, valor2, ...]</code>: ejecuta la sentencia, sustituyendo cada <code>?</code> por un valor.</li>
+<li><code>DEALLOCATE PREPARE nombre</code>: libera la sentencia preparada.</li>
+</ul>
+<p>Las sentencias preparadas también se pueden utilizar fuera de los procedimientos, directamente desde el cliente:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">PREPARE</span><span class="w"> </span><span class="n">consulta</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="s1">'SELECT NomEmp FROM empleado WHERE CodDep = ?'</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="k">SET</span><span class="w"> </span><span class="o">@</span><span class="n">dep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'VENZS'</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="k">EXECUTE</span><span class="w"> </span><span class="n">consulta</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="o">@</span><span class="n">dep</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="c1">-- +-----------------------+</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- | NomEmp                |</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- +-----------------------+</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | Monforte Cid, Roldán  |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Topaz Illán, Carlos   |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- +-----------------------+</span>
+<span class="linenos" data-linenos="10 "></span><span class="k">EXECUTE</span><span class="w"> </span><span class="n">consulta</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="s1">'ADMZS'</span><span class="p">;</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------------------+</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- | NomEmp             |</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- +--------------------+</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- | Alada Veraz, Juana |</span>
+<span class="linenos" data-linenos="15 "></span><span class="c1">-- +--------------------+</span>
+<span class="linenos" data-linenos="16 "></span><span class="k">DEALLOCATE</span><span class="w"> </span><span class="k">PREPARE</span><span class="w"> </span><span class="n">consulta</span><span class="p">;</span>
+</code></pre></div>
+<p>Dentro de un procedimiento, podemos pasar los parámetros directamente al <code>EXECUTE ... USING</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">DELIMITER</span><span class="w"> </span><span class="o">//</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="k">CREATE</span><span class="w"> </span><span class="k">PROCEDURE</span><span class="w"> </span><span class="n">empleadosFiltro</span><span class="p">(</span><span class="k">IN</span><span class="w"> </span><span class="n">pDep</span><span class="w"> </span><span class="nb">CHAR</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="n">pSalMin</span><span class="w"> </span><span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="mi">2</span><span class="p">))</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="k">BEGIN</span>
+<span class="hll"><span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="k">PREPARE</span><span class="w"> </span><span class="n">stmt</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="s1">'SELECT NomEmp, SalEmp FROM empleado WHERE CodDep = ? AND SalEmp &gt;= ?'</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 5 "></span><span class="w">    </span><span class="k">EXECUTE</span><span class="w"> </span><span class="n">stmt</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">pDep</span><span class="p">,</span><span class="w"> </span><span class="n">pSalMin</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 6 "></span><span class="w">    </span><span class="k">DEALLOCATE</span><span class="w"> </span><span class="k">PREPARE</span><span class="w"> </span><span class="n">stmt</span><span class="p">;</span>
+</span><span class="linenos" data-linenos=" 7 "></span><span class="k">END</span><span class="w"> </span><span class="o">//</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="k">DELIMITER</span><span class="w"> </span><span class="p">;</span>
+<span class="linenos" data-linenos=" 9 "></span>
+<span class="linenos" data-linenos="10 "></span><span class="k">CALL</span><span class="w"> </span><span class="n">empleadosFiltro</span><span class="p">(</span><span class="s1">'PROZS'</span><span class="p">,</span><span class="w"> </span><span class="mi">1500000</span><span class="p">);</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- +-------------------------+------------+</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- | NomEmp                  | SalEmp     |</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- +-------------------------+------------+</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- | Forzado López, Galeote  | 1600000.00 |</span>
+<span class="linenos" data-linenos="15 "></span><span class="c1">-- | Mascullas Alto, Eloísa  | 1600000.00 |</span>
+<span class="linenos" data-linenos="16 "></span><span class="c1">-- | Mando Correa, Rosa      | 3100000.00 |</span>
+<span class="linenos" data-linenos="17 "></span><span class="c1">-- +-------------------------+------------+</span>
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Nunca concatenes valores</p>
+<p>Si en vez de usar <code>?</code> construimos la sentencia concatenando los parámetros, el procedimiento queda expuesto a la <a href="#09dcl-tcl-inyeccion-sql">inyección SQL</a> que estudiamos en la unidad anterior:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="c1">-- ¡Procedimiento vulnerable!</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="k">DELIMITER</span><span class="w"> </span><span class="o">//</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="k">CREATE</span><span class="w"> </span><span class="k">PROCEDURE</span><span class="w"> </span><span class="n">empleadosDepInseguro</span><span class="p">(</span><span class="k">IN</span><span class="w"> </span><span class="n">pDep</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">))</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="k">BEGIN</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="w">    </span><span class="k">SET</span><span class="w"> </span><span class="o">@</span><span class="k">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CONCAT</span><span class="p">(</span><span class="s1">'SELECT NomEmp, SalEmp FROM empleado WHERE CodDep = '''</span><span class="p">,</span><span class="w"> </span><span class="n">pDep</span><span class="p">,</span><span class="w"> </span><span class="s1">''''</span><span class="p">);</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="w">    </span><span class="k">PREPARE</span><span class="w"> </span><span class="n">stmt</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">@</span><span class="k">sql</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="w">    </span><span class="k">EXECUTE</span><span class="w"> </span><span class="n">stmt</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="w">    </span><span class="k">DEALLOCATE</span><span class="w"> </span><span class="k">PREPARE</span><span class="w"> </span><span class="n">stmt</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="k">END</span><span class="w"> </span><span class="o">//</span>
+<span class="linenos" data-linenos="10 "></span><span class="k">DELIMITER</span><span class="w"> </span><span class="p">;</span>
+<span class="linenos" data-linenos="11 "></span>
+<span class="linenos" data-linenos="12 "></span><span class="k">CALL</span><span class="w"> </span><span class="n">empleadosDepInseguro</span><span class="p">(</span><span class="s1">'x'' OR ''1''=''1'</span><span class="p">);</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- Devuelve los 10 empleados de la empresa</span>
+</code></pre></div>
+<p>En cambio, si el mismo valor se pasa mediante <code>EXECUTE ... USING</code>, se trata como un texto: se buscan los empleados cuyo departamento sea literalmente <code>x' OR '1'='1</code>, y la consulta no devuelve ninguna fila.</p>
+</div>
+<p>Los marcadores <code>?</code> solo pueden sustituir <strong>valores</strong>, no identificadores. Por ello, si lo que cambia es el nombre de una tabla o una columna, no nos queda más remedio que concatenar, pero antes debemos <strong>validarlo</strong>, por ejemplo, comprobando en el diccionario de datos que la tabla existe:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">DELIMITER</span><span class="w"> </span><span class="o">//</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="k">CREATE</span><span class="w"> </span><span class="k">PROCEDURE</span><span class="w"> </span><span class="n">contarFilas</span><span class="p">(</span><span class="k">IN</span><span class="w"> </span><span class="n">pTabla</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">64</span><span class="p">))</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="k">BEGIN</span>
+<span class="hll"><span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">TABLES</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 5 "></span><span class="w">                   </span><span class="k">WHERE</span><span class="w"> </span><span class="n">TABLE_SCHEMA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">DATABASE</span><span class="p">()</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">TABLE_NAME</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pTabla</span><span class="p">)</span><span class="w"> </span><span class="k">THEN</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 6 "></span><span class="w">        </span><span class="n">SIGNAL</span><span class="w"> </span><span class="k">SQLSTATE</span><span class="w"> </span><span class="s1">'45000'</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="k">MESSAGE_TEXT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'La tabla no existe'</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 7 "></span><span class="w">    </span><span class="k">END</span><span class="w"> </span><span class="k">IF</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos" data-linenos=" 8 "></span><span class="w">    </span><span class="k">SET</span><span class="w"> </span><span class="o">@</span><span class="k">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CONCAT</span><span class="p">(</span><span class="s1">'SELECT COUNT(*) AS filas FROM `'</span><span class="p">,</span><span class="w"> </span><span class="n">pTabla</span><span class="p">,</span><span class="w"> </span><span class="s1">'`'</span><span class="p">);</span>
+</span><span class="linenos" data-linenos=" 9 "></span><span class="w">    </span><span class="k">PREPARE</span><span class="w"> </span><span class="n">stmt</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">@</span><span class="k">sql</span><span class="p">;</span>
+<span class="linenos" data-linenos="10 "></span><span class="w">    </span><span class="k">EXECUTE</span><span class="w"> </span><span class="n">stmt</span><span class="p">;</span>
+<span class="linenos" data-linenos="11 "></span><span class="w">    </span><span class="k">DEALLOCATE</span><span class="w"> </span><span class="k">PREPARE</span><span class="w"> </span><span class="n">stmt</span><span class="p">;</span>
+<span class="linenos" data-linenos="12 "></span><span class="k">END</span><span class="w"> </span><span class="o">//</span>
+<span class="linenos" data-linenos="13 "></span><span class="k">DELIMITER</span><span class="w"> </span><span class="p">;</span>
+<span class="linenos" data-linenos="14 "></span>
+<span class="linenos" data-linenos="15 "></span><span class="k">CALL</span><span class="w"> </span><span class="n">contarFilas</span><span class="p">(</span><span class="s1">'empleado'</span><span class="p">);</span>
+<span class="linenos" data-linenos="16 "></span><span class="c1">-- +-------+</span>
+<span class="linenos" data-linenos="17 "></span><span class="c1">-- | filas |</span>
+<span class="linenos" data-linenos="18 "></span><span class="c1">-- +-------+</span>
+<span class="linenos" data-linenos="19 "></span><span class="c1">-- |    10 |</span>
+<span class="linenos" data-linenos="20 "></span><span class="c1">-- +-------+</span>
+<span class="linenos" data-linenos="21 "></span>
+<span class="linenos" data-linenos="22 "></span><span class="k">CALL</span><span class="w"> </span><span class="n">contarFilas</span><span class="p">(</span><span class="s1">'empleado; DROP TABLE hijo'</span><span class="p">);</span>
+<span class="linenos" data-linenos="23 "></span><span class="c1">-- ERROR 1644 (45000): La tabla no existe</span>
+</code></pre></div>
+<p>Del mismo modo, podemos utilizar el SQL dinámico para ejecutar sentencias DDL cuyo nombre se decide en tiempo de ejecución, como crear una tabla de copia de seguridad con la fecha del día.</p>
+<div class="admonition warning">
+<p class="admonition-title">Limitaciones</p>
+<p>El SQL dinámico solo se puede utilizar en procedimientos y desde el cliente. En las funciones y los disparadores no está permitido: si lo intentamos, al crearlos obtendremos el error <code>ERROR 1336 (0A000): Dynamic SQL is not allowed in stored function or trigger</code>.</p>
+</div>
 <h2 id="10plsql-referencias">Referencias<a class="headerlink" href="#10plsql-referencias" title="Permanent link">&para;</a></h2>
 <ul>
 <li>
@@ -20857,67 +21255,6 @@ $$ LANGUAGE sql;
 <ul>
 <li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 3c3.88 0 7 3.14 7 7 0 2.8-1.63 5.19-4 6.31V21H9v-3H8c-1.11 0-2-.89-2-2v-3H4.5c-.42 0-.66-.5-.42-.81L6 9.66A7.003 7.003 0 0 1 13 3m-2.68 4.39h1.93c.01-.3.1-.53.28-.69a1 1 0 0 1 .66-.23c.31 0 .57.1.75.28.18.19.26.45.26.75 0 .32-.07.59-.23.82-.14.23-.35.43-.61.59-.51.34-.86.64-1.05.91-.2.26-.31.68-.31 1.18h2c0-.31.04-.56.13-.74.09-.19.26-.36.51-.52.45-.24.82-.53 1.11-.93s.44-.81.44-1.31c0-.76-.27-1.37-.81-1.82-.53-.45-1.26-.68-2.19-.68-.87 0-1.57.2-2.11.59-.52.41-.78.98-.77 1.77zM12 14h2v-2h-2zm1-13C8.41 1 4.61 4.42 4.06 8.9L2.5 11h-.03l-.02.03c-.55.76-.62 1.76-.19 2.59.36.69 1 1.17 1.74 1.32V16c0 1.85 1.28 3.42 3 3.87V23h11v-5.5c2.5-1.67 4-4.44 4-7.5 0-4.97-4.04-9-9-9"/></svg></span> <strong>AR1013</strong>. (<abbr title="Desarrolla procedimientos almacenados evaluando y utilizando las sentencias del lenguaje incorporado en el sistema gestor de bases de datos.">RABD.5</abbr> // <abbr title="Se han identificado las diversas formas de automatizar tareas.">CE5a</abbr>, <abbr title="Se han reconocido los métodos de ejecución de guiones.">CE5b</abbr>, <abbr title="Se han identificado las herramientas disponibles para editar guiones.">CE5c</abbr>, <abbr title="Se han definido y utilizado guiones para automatizar tareas.">CE5d</abbr>, <abbr title="Se ha hecho uso de las funciones proporcionadas por el sistema gestor.">CE5e</abbr>, <abbr title="Se han definido procedimientos y funciones de usuario.">CE5f</abbr>, <abbr title="Se han utilizado estructuras de control de flujo.">CE5g</abbr> // 3p) Una vez finalizada la unidad, responde todas las preguntas del cuestionario inicial, con al menos un par de líneas para cada una de las cuestiones.</li>
 </ul>
-<!--
-https://www.w3resource.com/plsql-exercises/fundamentals/index.php
-
-FIXME: Usar DDL dentro de PL/SQL
-
-En MariaDB, también puedes crear tablas dinámicamente desde procedimientos almacenados, pero la sintaxis es ligeramente diferente a PL/SQL de Oracle.
-
-Para crear tablas dentro de un procedimiento almacenado en MariaDB, utilizas la sentencia `PREPARE` y `EXECUTE`:
-
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">DELIMITER</span><span class="w"> </span><span class="o">//</span>
-<span class="linenos" data-linenos=" 2 "></span>
-<span class="linenos" data-linenos=" 3 "></span><span class="k">CREATE</span><span class="w"> </span><span class="k">PROCEDURE</span><span class="w"> </span><span class="n">crear_tabla</span><span class="p">()</span>
-<span class="linenos" data-linenos=" 4 "></span><span class="k">BEGIN</span>
-<span class="linenos" data-linenos=" 5 "></span><span class="w">    </span><span class="k">SET</span><span class="w"> </span><span class="o">@</span><span class="k">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'CREATE TABLE empleados (</span>
-<span class="linenos" data-linenos=" 6 "></span><span class="s1">        id INT PRIMARY KEY AUTO_INCREMENT,</span>
-<span class="linenos" data-linenos=" 7 "></span><span class="s1">        nombre VARCHAR(100),</span>
-<span class="linenos" data-linenos=" 8 "></span><span class="s1">        departamento VARCHAR(50),</span>
-<span class="linenos" data-linenos=" 9 "></span><span class="s1">        salario DECIMAL(10,2)</span>
-<span class="linenos" data-linenos="10 "></span><span class="s1">    )'</span><span class="p">;</span>
-<span class="linenos" data-linenos="11 "></span>
-<span class="linenos" data-linenos="12 "></span><span class="w">    </span><span class="k">PREPARE</span><span class="w"> </span><span class="n">stmt</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">@</span><span class="k">sql</span><span class="p">;</span>
-<span class="linenos" data-linenos="13 "></span><span class="w">    </span><span class="k">EXECUTE</span><span class="w"> </span><span class="n">stmt</span><span class="p">;</span>
-<span class="linenos" data-linenos="14 "></span><span class="w">    </span><span class="k">DEALLOCATE</span><span class="w"> </span><span class="k">PREPARE</span><span class="w"> </span><span class="n">stmt</span><span class="p">;</span>
-<span class="linenos" data-linenos="15 "></span>
-<span class="linenos" data-linenos="16 "></span><span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="s1">'Tabla creada exitosamente'</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">mensaje</span><span class="p">;</span>
-<span class="linenos" data-linenos="17 "></span><span class="k">END</span><span class="w"> </span><span class="o">//</span>
-<span class="linenos" data-linenos="18 "></span>
-<span class="linenos" data-linenos="19 "></span><span class="k">DELIMITER</span><span class="w"> </span><span class="p">;</span>
-<span class="linenos" data-linenos="20 "></span>
-<span class="linenos" data-linenos="21 "></span><span class="c1">-- Para ejecutar el procedimiento</span>
-<span class="linenos" data-linenos="22 "></span><span class="k">CALL</span><span class="w"> </span><span class="n">crear_tabla</span><span class="p">();</span>
-</code></pre></div>
-
-También puedes usar directamente sentencias dinámicas:
-
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">DELIMITER</span><span class="w"> </span><span class="o">//</span>
-<span class="linenos" data-linenos=" 2 "></span>
-<span class="linenos" data-linenos=" 3 "></span><span class="k">CREATE</span><span class="w"> </span><span class="k">PROCEDURE</span><span class="w"> </span><span class="n">crear_tabla_dinamica</span><span class="p">(</span><span class="k">IN</span><span class="w"> </span><span class="n">nombre_tabla</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">))</span>
-<span class="linenos" data-linenos=" 4 "></span><span class="k">BEGIN</span>
-<span class="linenos" data-linenos=" 5 "></span><span class="w">    </span><span class="k">SET</span><span class="w"> </span><span class="o">@</span><span class="k">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CONCAT</span><span class="p">(</span><span class="s1">'CREATE TABLE '</span><span class="p">,</span><span class="w"> </span><span class="n">nombre_tabla</span><span class="p">,</span><span class="w"> </span><span class="s1">' (</span>
-<span class="linenos" data-linenos=" 6 "></span><span class="s1">        id INT PRIMARY KEY AUTO_INCREMENT,</span>
-<span class="linenos" data-linenos=" 7 "></span><span class="s1">        nombre VARCHAR(100),</span>
-<span class="linenos" data-linenos=" 8 "></span><span class="s1">        departamento VARCHAR(50),</span>
-<span class="linenos" data-linenos=" 9 "></span><span class="s1">        salario DECIMAL(10,2)</span>
-<span class="linenos" data-linenos="10 "></span><span class="s1">    )'</span><span class="p">);</span>
-<span class="linenos" data-linenos="11 "></span>
-<span class="linenos" data-linenos="12 "></span><span class="w">    </span><span class="k">PREPARE</span><span class="w"> </span><span class="n">stmt</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">@</span><span class="k">sql</span><span class="p">;</span>
-<span class="linenos" data-linenos="13 "></span><span class="w">    </span><span class="k">EXECUTE</span><span class="w"> </span><span class="n">stmt</span><span class="p">;</span>
-<span class="linenos" data-linenos="14 "></span><span class="w">    </span><span class="k">DEALLOCATE</span><span class="w"> </span><span class="k">PREPARE</span><span class="w"> </span><span class="n">stmt</span><span class="p">;</span>
-<span class="linenos" data-linenos="15 "></span><span class="k">END</span><span class="w"> </span><span class="o">//</span>
-<span class="linenos" data-linenos="16 "></span>
-<span class="linenos" data-linenos="17 "></span><span class="k">DELIMITER</span><span class="w"> </span><span class="p">;</span>
-<span class="linenos" data-linenos="18 "></span>
-<span class="linenos" data-linenos="19 "></span><span class="c1">-- Para ejecutar con un nombre de tabla específico</span>
-<span class="linenos" data-linenos="20 "></span><span class="k">CALL</span><span class="w"> </span><span class="n">crear_tabla_dinamica</span><span class="p">(</span><span class="s1">'mis_empleados'</span><span class="p">);</span>
-</code></pre></div>
-
-Esta funcionalidad es útil cuando necesitas crear estructuras de base de datos dinámicamente como parte de algún proceso automatizado.
-
--->
-
 <!--
 Contenidos básicos:
 
