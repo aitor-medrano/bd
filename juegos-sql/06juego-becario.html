@@ -675,7 +675,9 @@ function ticket(){const r=reto(),t=E.tur;$('#tk-t').textContent=`Incidencia ${10
  $('#tk').innerHTML=`<p class="ses">${bloque(r.s)} · dificultad ${r.n} de 3</p><h2>${r.t}</h2><div class="ped"><b>Lo que se pidió</b>${r.p}</div><p class="sin">La consulta del becario ya está en el editor. Ejecútala para ver qué hace.</p>${t.pis?`<p class="pis">${esc(r.pista)}</p>`:''}`;
  $('#pista').hidden=t.pis||hecho;$('#run').hidden=hecho;$('#cambia').hidden=false;$('#orig').hidden=$('#rinde').hidden=hecho}
 function todo(pon){barra();escena();if(E.tur){$('#pant').innerHTML='';$('#juego').hidden=false;ticket();if(pon){$('#salida').innerHTML='';ed.set(E.tur.borr)}}else if(E.ult)final();else inicio()}
-function prueba(){const s=$('#salida');try{const r=ejecutar(ed.get(),hasta(E.nivel));pintarRes(s,r);pintarAviso(s,'info','Resultado en local. Compáralo con lo que se pidió antes de desplegar.')}catch(e){pintarError(s,e)}}
+/* Si la incidencia ya está cerrada, probar en local no debe borrar el botón para seguir */
+function prueba(){const a=hecho&&$('#salida [data-x=sig]')?.closest('.aviso');prueba0();if(a){$('#salida').prepend(a);$('[data-x=sig]',a).focus({preventScroll:true})}}
+function prueba0(){const s=$('#salida');try{const r=ejecutar(ed.get(),hasta(E.nivel));pintarRes(s,r);pintarAviso(s,'info','Resultado en local. Compáralo con lo que se pidió antes de desplegar.')}catch(e){pintarError(s,e)}}
 const limpia=q=>q.replace(/\s+/g,' ').replace(/;\s*$/,'').trim().toLowerCase();
 function despliega(){const r=reto(),t=E.tur,s=$('#salida');if(hecho)return;
  if(limpia(ed.get())===limpia(r.mal)){s.innerHTML='';pintarAviso(s,'info','Es la misma consulta que dejó el becario. Cámbiala antes de desplegar.');return}

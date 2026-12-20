@@ -16927,32 +16927,32 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <tr>
 <td>6</td>
 <td><a href="#08sql-subquerys-consultas-y-ddldml">SELECT y DDL/DML</a></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Supuesto DDL y DML</td>
 <td><a href="#08sql-subquerys-AC807">AC807</a></td>
 <td><abbr title="Se ha incluido en una tabla la información resultante de la ejecución de una consulta.">CE4c</abbr></td>
 </tr>
 <tr>
-<td>7</td>
+<td>8</td>
 <td><a href="#08sql-subquerys-optimizacion">Optimización de consultas</a></td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td>8</td>
+<td>9</td>
 <td>Supuesto optimización</td>
 <td><a href="#08sql-subquerys-AC809">AC809</a></td>
 <td><abbr title="Se han aplicado criterios de optimización de consultas.">CE3h</abbr></td>
 </tr>
 <tr>
-<td>9</td>
+<td>10</td>
 <td>Simulacro examen</td>
 <td><a href="#08sql-subquerys-PR812">PR812</a></td>
 <td><abbr title="Se han identificado las herramientas y sentencias para realizar consultas.">CE3a</abbr>, <abbr title="Se han realizado consultas simples sobre una tabla.">CE3b</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones internas.">CE3c</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones externas.">CE3d</abbr>, <abbr title="Se han realizado consultas resumen.">CE3e</abbr>, <abbr title="Se han realizado consultas con subconsultas.">CE3f</abbr>, <abbr title="Se han realizado consultas que implican múltiples selecciones.">CE3g</abbr></td>
-</tr>
-<tr>
-<td>10</td>
-<td>Exposición del Reto</td>
-<td><a href="#08sql-subquerys-PY813">PY813</a></td>
-<td><abbr title="Se han realizado consultas con subconsultas.">CE3f</abbr>, <abbr title="Se han realizado consultas que implican múltiples selecciones.">CE3g</abbr>, <abbr title="Se han aplicado criterios de optimización de consultas.">CE3h</abbr></td>
 </tr>
 <tr>
 <td>11</td>
@@ -17080,25 +17080,28 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <p>Las <a href="https://mariadb.com/kb/en/subqueries/">subconsultas de columna</a> (también llamadas multifila) son aquellas que devuelven una única columna de cero o más filas.</p>
 <p>Para trabajar con ellas, emplearemos los operadores <code>IN</code>, <code>ANY</code> y <code>ALL</code>. También veremos el operador <code>EXISTS</code>, que solo comprueba si la subconsulta devuelve alguna fila, sin importar el número de columnas.</p>
 <h4 id="08sql-subquerys-in"><code>IN</code><a class="headerlink" href="#08sql-subquerys-in" title="Permanent link">&para;</a></h4>
-<p>Si quisiéramos recuperar los departamentos que hay en Murcia podríamos hacer un <em>join</em> para recuperar la información. Si queremos utilizar una subconsulta, podríamos pensar que podríamos por un lado recuperar los códigos de centro de <code>Murcia</code>, y luego obtener los nombres de sus departamentos:</p>
+<p>Si quisiéramos recuperar los departamentos que hay en Cartagena podríamos hacer un <em>join</em> para recuperar la información. Si queremos utilizar una subconsulta, podríamos pensar que podríamos por un lado recuperar los códigos de centro de <code>Cartagena</code>, y luego obtener los nombres de sus departamentos:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="o">=</span>
-<span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">PobCen</span><span class="o">=</span><span class="s1">'Murcia'</span><span class="p">);</span>
+<span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">PobCen</span><span class="o">=</span><span class="s1">'Cartagena'</span><span class="p">);</span>
+<span class="linenos" data-linenos="3 "></span><span class="c1">-- ERROR 1242 (21000): Subquery returns more than 1 row</span>
 </code></pre></div>
-<p>El problema es que la subconsulta devuelve más de un valor, ya que podemos tener más de un centro en Murcia, y por ende, el resultado obtenido bien nos puede dar un error (dependiendo del SGBD) u obtener unos datos incorrectos.</p>
+<p>El problema es que la subconsulta devuelve más de un valor, ya que podemos tener más de un centro en Cartagena, y por ende, el resultado obtenido bien nos puede dar un error (dependiendo del SGBD) u obtener unos datos incorrectos.</p>
 <p>Cuando la subconsulta devuelve más de un posible valor, en vez de comparar mediante el operador de igualdad, usaremos el operador <code>[NOT] IN</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="k">IN</span>
-<span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">PobCen</span><span class="o">=</span><span class="s1">'Murcia'</span><span class="p">);</span>
-<span class="linenos" data-linenos="3 "></span><span class="c1">-- +--------------------------+</span>
-<span class="linenos" data-linenos="4 "></span><span class="c1">-- | NomDep                   |</span>
-<span class="linenos" data-linenos="5 "></span><span class="c1">-- +--------------------------+</span>
-<span class="linenos" data-linenos="6 "></span><span class="c1">-- | Dirección General        |</span>
-<span class="linenos" data-linenos="7 "></span><span class="c1">-- | Investigación y Diseño   |</span>
-<span class="linenos" data-linenos="8 "></span><span class="c1">-- +--------------------------+</span>
-<span class="linenos" data-linenos="9 "></span><span class="c1">-- 2 rows in set (0.002 sec)</span>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="k">IN</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">PobCen</span><span class="o">=</span><span class="s1">'Cartagena'</span><span class="p">);</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="c1">-- +----------------------------+</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="c1">-- | NomDep                     |</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- +----------------------------+</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- | Administración Zona Sur    |</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | Jefatura Fábrica Zona Sur  |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Producción Zona Sur        |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Ventas Zona Sur            |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- +----------------------------+</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- 4 rows in set (0.002 sec)</span>
 </code></pre></div>
 <div class="admonition question">
 <p class="admonition-title">Autoevaluación</p>
-<p>¿Y si queremos obtener los departamentos que no están en Murcia? ¿Podemos realizarlo del mismo modo con <em>join</em> que mediante subconsultas?</p>
+<p>¿Y si queremos obtener los departamentos que no están en Cartagena? ¿Podemos realizarlo del mismo modo con <em>join</em> que mediante subconsultas?</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Cuidado con <code>NOT IN</code></p>
@@ -17126,15 +17129,17 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <h4 id="08sql-subquerys-any"><code>ANY</code><a class="headerlink" href="#08sql-subquerys-any" title="Permanent link">&para;</a></h4>
 <p>También podemos emplear el operador <code>ANY</code>, el cual devuelve verdadero si la comparación se cumple para alguno de los valores resultantes de la subconsulta.</p>
 <p>Podemos reescribir la consulta anterior mediante <code>ANY</code> (anteponiendo el operador relacional que necesitemos):</p>
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ANY</span>
-<span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">PobCen</span><span class="o">=</span><span class="s1">'Murcia'</span><span class="p">);</span>
-<span class="linenos" data-linenos="3 "></span><span class="c1">-- +--------------------------+</span>
-<span class="linenos" data-linenos="4 "></span><span class="c1">-- | NomDep                   |</span>
-<span class="linenos" data-linenos="5 "></span><span class="c1">-- +--------------------------+</span>
-<span class="linenos" data-linenos="6 "></span><span class="c1">-- | Dirección General        |</span>
-<span class="linenos" data-linenos="7 "></span><span class="c1">-- | Investigación y Diseño   |</span>
-<span class="linenos" data-linenos="8 "></span><span class="c1">-- +--------------------------+</span>
-<span class="linenos" data-linenos="9 "></span><span class="c1">-- 2 rows in set (0.002 sec)</span>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ANY</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodCen</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">centro</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">PobCen</span><span class="o">=</span><span class="s1">'Cartagena'</span><span class="p">);</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="c1">-- +----------------------------+</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="c1">-- | NomDep                     |</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- +----------------------------+</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- | Administración Zona Sur    |</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | Jefatura Fábrica Zona Sur  |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | Producción Zona Sur        |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | Ventas Zona Sur            |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- +----------------------------+</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- 4 rows in set (0.001 sec)</span>
 </code></pre></div>
 <p>Otro ejemplo de su uso. La siguiente consulta recupera los nombres y departamentos de los empleados cuyo sueldo es superior al de alguno de sus compañeros de departamento:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span>
@@ -17151,7 +17156,7 @@ La formación del módulo contribuye a alcanzar los objetivos generales c), e), 
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- 4 rows in set (0.002 sec)</span>
 </code></pre></div>
 <p>Cabe destacar que estamos enlazando la consulta interna (la subconsulta) con la consulta externa para que muestre los empleados que tienen el mismo departamento.</p>
-<p>Si comparamos el resultado con todos los empleados, podemos ver que únicamente ha seleccionado a aquellos empleados que tienen algún compañero que cobra menos que ellos, descartando aquellos departamentos que sólo tienen un empleado:</p>
+<p>Si comparamos el resultado con todos los empleados, podemos ver que únicamente ha seleccionado a aquellos empleados que tienen algún compañero que cobra menos que ellos, descartando aquellos departamentos que solo tienen un empleado:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">SalEmp</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="p">;</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="c1">-- +-----------------------------+--------+------------+</span>
 <span class="linenos" data-linenos=" 3 "></span><span class="c1">-- | NomEmp                      | CodDep | SalEmp     |</span>
@@ -17315,7 +17320,7 @@ TODO: Explicar el uso de select 1 al usar EXISTS, ya que no importa lo que se re
 
 <h3 id="08sql-subquerys-de-fila">De fila<a class="headerlink" href="#08sql-subquerys-de-fila" title="Permanent link">&para;</a></h3>
 <p>Las <a href="https://mariadb.com/kb/en/subqueries-row-subqueries/">subconsultas de fila</a> devuelven una única fila con varias columnas, y se comparan con un <strong>constructor de fila</strong>, escribiendo entre paréntesis las columnas de la consulta externa.</p>
-<p>Por ejemplo, para recuperar los empleados que trabajan en el mismo departamento y tienen los mismos hijos que el empleado <code>10</code>:</p>
+<p>Por ejemplo, para recuperar los empleados que trabajan en el mismo departamento y tienen el mismo número de hijos que el empleado <code>10</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NumHi</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span>
 <span class="hll"><span class="linenos" data-linenos="2 "></span><span class="k">where</span><span class="w"> </span><span class="p">(</span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NumHi</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NumHi</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span>
 </span><span class="linenos" data-linenos="3 "></span><span class="c1">-- +-------------------------+--------+-------+</span>
@@ -17339,6 +17344,7 @@ TODO: Explicar el uso de select 1 al usar EXISTS, ya que no importa lo que se re
 <span class="linenos" data-linenos="11 "></span><span class="c1">-- | Mando Correa, Rosa          | PROZS  |     2 |</span>
 <span class="linenos" data-linenos="12 "></span><span class="c1">-- +-----------------------------+--------+-------+</span>
 </code></pre></div>
+<p>En este caso, la subconsulta devuelve varias filas, por lo que, en rigor, es una subconsulta de tabla que comparamos fila a fila mediante el constructor de fila.</p>
 <h3 id="08sql-subquerys-de-tabla">De tabla<a class="headerlink" href="#08sql-subquerys-de-tabla" title="Permanent link">&para;</a></h3>
 <p>Las <strong>tablas derivadas</strong>, también conocidas como subconsultas de tabla, se localizan dentro de la cláusula <code>FROM</code> de la consulta externa.</p>
 <p>Si retomamos la consulta que recupera aquellos empleados que más ganan en cada departamento, la podemos definir mediante una subconsulta correlacionada:</p>
@@ -17524,8 +17530,8 @@ TODO: Explicar el uso de select 1 al usar EXISTS, ya que no importa lo que se re
 <span class="linenos" data-linenos="17 "></span><span class="c1">-- 6 rows in set (0.001 sec)</span>
 </code></pre></div>
 <div class="admonition tip">
-<p class="admonition-title">CTE cíclicas</p>
-<p>Cuando tenemos datos jerárquicos es muy útil crear CTE cíclicas o recursivas mediante <code>WITH RECURSIVE</code>. Por ejemplo, si queremos calcular la jerarquía de los departamentos de la empresa podemos realizar:</p>
+<p class="admonition-title">CTE recursivas</p>
+<p>Cuando tenemos datos jerárquicos es muy útil crear CTEs recursivas mediante <code>WITH RECURSIVE</code>. Por ejemplo, si queremos calcular la jerarquía de los departamentos de la empresa podemos realizar:</p>
 <div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos=" 1 "></span><span class="k">WITH</span><span class="w"> </span><span class="k">RECURSIVE</span><span class="w"> </span><span class="n">jerarquiaDepartamento</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="p">(</span>
 </span><span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="c1">-- Parte no recursiva: departamento raíz, que no depende de ningún otro</span>
 <span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NomDep</span><span class="p">,</span><span class="w"> </span><span class="n">CodDepDep</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NivDep</span>
@@ -17553,11 +17559,12 @@ TODO: Explicar el uso de select 1 al usar EXISTS, ya que no importa lo que se re
 <span class="linenos" data-linenos="25 "></span><span class="c1">-- +--------+----------------------------+-----------+--------+</span>
 <span class="linenos" data-linenos="26 "></span><span class="c1">-- 6 rows in set (0.002 sec)</span>
 </code></pre></div>
+<p>Puedes ver más ejemplos de CTEs recursivas en la unidad extra sobre <a href="#anexos-jerarquicas-cte-recursivo">Consultas jerárquicas</a>.</p>
 </div>
 <h2 id="08sql-subquerys-consultas-y-ddldml">Consultas y DDL/DML<a class="headerlink" href="#08sql-subquerys-consultas-y-ddldml" title="Permanent link">&para;</a></h2>
 <p>Ahora que ya sabemos realizar consultas para obtener todo tipo de información, podemos emplearlas también para insertar, modificar o eliminar los datos que cumplen con los resultados obtenidos de una consulta.</p>
 <h3 id="08sql-subquerys-ddl">DDL<a class="headerlink" href="#08sql-subquerys-ddl" title="Permanent link">&para;</a></h3>
-<p>Podemos crear tablas a partir del resultado de una consulta mediante <a href="https://mariadb.com/kb/en/create-table/#create-table-select"><code>CREATE TABLE .... AS SELECT</code></a>, almacenando en estático los datos obtenidos, con los mismos nombres y tipos de datos que las columnas de origen, pero sin sus claves (primarias y ajenas) ni sus índices.</p>
+<p>Podemos crear tablas a partir del resultado de una consulta mediante <a href="https://mariadb.com/kb/en/create-table/#create-table-select"><code>CREATE TABLE .... AS SELECT</code></a> (operación también conocida como CTAS), almacenando en estático los datos obtenidos, con los mismos nombres y tipos de datos que las columnas de origen, pero sin sus claves (primarias y ajenas) ni sus índices.</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">CREATE</span><span class="w"> </span><span class="p">[</span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="p">]</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">nombreTabla</span><span class="w"> </span><span class="p">[</span><span class="k">AS</span><span class="p">]</span><span class="w"> </span><span class="k">SELECT</span><span class="err">…</span>
 </code></pre></div>
 <p>Por ejemplo, vamos a crear una tabla para almacenar los directivos de los departamentos (pero solo los de tipo <code>P</code>)</p>
@@ -17566,7 +17573,7 @@ TODO: Explicar el uso de select 1 al usar EXISTS, ya que no importa lo que se re
 <span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodEmpDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span>
 <span class="linenos" data-linenos="4 "></span><span class="w">    </span><span class="k">where</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">TiDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">"P"</span><span class="p">;</span>
 </code></pre></div>
-<p>Aunque a nivel funcional sea similar a una vista, de este modo los datos son una instantánea que se crea en tiempo de creación de la tabla. Mediante la vista, en cada consulta a la vista se ejecuta la consulta original, mientras que de este modo, sólo se realiza la consulta original cuando se crea la tabla.</p>
+<p>Aunque a nivel funcional sea similar a una vista, de este modo los datos son una instantánea que se crea en tiempo de creación de la tabla. Mediante la vista, en cada consulta a la vista se ejecuta la consulta original, mientras que de este modo, solo se realiza la consulta original cuando se crea la tabla.</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">directivo</span><span class="p">;</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="c1">-- +--------+-----------------------------+--------+--------------------------+-------+</span>
 <span class="linenos" data-linenos=" 3 "></span><span class="c1">-- | CodEmp | NomEmp                      | CodDep | NomDep                   | TiDir |</span>
@@ -17600,7 +17607,20 @@ TODO: Explicar el uso de select 1 al usar EXISTS, ya que no importa lo que se re
 <span class="linenos" data-linenos="2 "></span><span class="k">SELECT</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">TiDir</span>
 <span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodEmpDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span>
 <span class="linenos" data-linenos="4 "></span><span class="w">    </span><span class="k">where</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">TiDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">"F"</span><span class="p">;</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- Query OK, 2 rows affected (0.001 sec)</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- Records: 2  Duplicates: 0  Warnings: 0</span>
 </code></pre></div>
+<p>En este caso, la consulta devuelve las mismas columnas que tiene la tabla destino y en el mismo orden, ya que la tabla se creó a partir de una consulta casi idéntica. Cuando no sea así, indicaremos tras el nombre de la tabla las columnas que vamos a rellenar, y en la consulta podremos combinar columnas de varias tablas, valores literales o <code>NULL</code>, siempre que cada valor coincida en posición y tipo con su columna de destino.</p>
+<p>Por ejemplo, vamos a añadir como candidatos a directivo a los empleados de <code>PROZS</code> que no dirigen ningún departamento. Su nombre y su departamento los tomamos de <code>empleado</code>, el nombre del departamento de <code>departamento</code>, y como todavía no sabemos si serán directivos en propiedad o en funciones, dejamos el tipo a <code>NULL</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos="1 "></span><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">directivo</span><span class="w"> </span><span class="p">(</span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NomDep</span><span class="p">,</span><span class="w"> </span><span class="n">TiDir</span><span class="p">)</span>
+</span><span class="hll"><span class="linenos" data-linenos="2 "></span><span class="k">SELECT</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">NomDep</span><span class="p">,</span><span class="w"> </span><span class="k">NULL</span>
+</span><span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span>
+<span class="linenos" data-linenos="4 "></span><span class="w">    </span><span class="k">where</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PROZS'</span>
+<span class="linenos" data-linenos="5 "></span><span class="w">      </span><span class="k">and</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodEmpDir</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="p">);</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- Query OK, 3 rows affected (0.001 sec)</span>
+<span class="linenos" data-linenos="7 "></span><span class="c1">-- Records: 3  Duplicates: 0  Warnings: 0</span>
+</code></pre></div>
+<p>Si una columna no aparece en la lista, tomará su valor por defecto. En este caso, también podríamos haber omitido <code>TiDir</code> y el <code>NULL</code> de la consulta.</p>
 <p>De manera que ahora ya los tenemos a todos:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">directivo</span><span class="p">;</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="c1">-- +--------+-----------------------------+--------+----------------------------+-------+</span>
@@ -17612,37 +17632,102 @@ TODO: Explicar el uso de select 1 al usar EXISTS, ya que no importa lo que se re
 <span class="linenos" data-linenos=" 8 "></span><span class="c1">-- |      9 | Mando Correa, Rosa          | PROZS  | Producción Zona Sur        | P     |</span>
 <span class="linenos" data-linenos=" 9 "></span><span class="c1">-- |      6 | Gozque Altanero, Cándido    | JEFZS  | Jefatura Fábrica Zona Sur  | F     |</span>
 <span class="linenos" data-linenos="10 "></span><span class="c1">-- |      3 | Monforte Cid, Roldán        | VENZS  | Ventas Zona Sur            | F     |</span>
-<span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------+-----------------------------+--------+----------------------------+-------+</span>
-<span class="linenos" data-linenos="12 "></span><span class="c1">-- 6 rows in set (0.001 sec)</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- |      7 | Forzado López, Galeote      | PROZS  | Producción Zona Sur        | NULL  |</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- |      8 | Mascullas Alto, Eloísa      | PROZS  | Producción Zona Sur        | NULL  |</span>
+<span class="linenos" data-linenos="13 "></span><span class="c1">-- |     10 | Mosc Amuerta, Mario         | PROZS  | Producción Zona Sur        | NULL  |</span>
+<span class="linenos" data-linenos="14 "></span><span class="c1">-- +--------+-----------------------------+--------+----------------------------+-------+</span>
+<span class="linenos" data-linenos="15 "></span><span class="c1">-- 9 rows in set (0.000 sec)</span>
 </code></pre></div>
-<!-- TODO: 
-El apartado d) requería un INSERT INTO ... SELECT que combinase columnas de dos tablas diferentes (hijo + empleado) mapeándolas a la estructura de la tabla destino. En los apuntes, el ejemplo de INSERT ... SELECT es directo: la consulta devuelve exactamente las mismas columnas que la tabla destino porque se creó con esa misma consulta. No hay ningún ejemplo donde las columnas de origen y destino sean distintas y haya que "traducir" (poner NULLs, literales, mezclar campos de varias tablas). Ese es exactamente el escenario que les ha costado tanto, y tiene sentido: no lo habían visto.
-Yo añadiría un ejemplo del tipo:
-sql-- Insertar en directivo registros nuevos combinando datos
--- de diferentes tablas y añadiendo valores literales/NULL
-INSERT INTO directivo (CodEmp, NomEmp, CodDep, NomDep, TiDir)
-SELECT e.CodEmp, e.NomEmp, d.CodDep, d.NomDep, 'F'
-    FROM empleado e 
-    JOIN departamento d ON e.CodDep = d.CodDep
-    WHERE e.NumHi = 0;
--->
-
-<p>De forma semejante, podemos modificar o borrar datos a partir de una consulta utilizando una subconsulta dentro de la cláusula <code>WHERE</code>. Por ejemplo, si queremos eliminar los directivos que no tienen hijos, podemos hacer:</p>
+<div class="admonition warning">
+<p class="admonition-title">¿Qué hereda una tabla creada con <code>CREATE TABLE ... AS SELECT</code>?</p>
+<p>La nueva tabla copia de cada columna su tipo de datos y si admite nulos, pero <strong>no</strong> copia las claves primarias y ajenas, los índices ni el <code>AUTO_INCREMENT</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">DESCRIBE</span><span class="w"> </span><span class="n">directivo</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="c1">-- +--------+---------------+------+-----+---------+-------+</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="c1">-- | Field  | Type          | Null | Key | Default | Extra |</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="c1">-- +--------+---------------+------+-----+---------+-------+</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- | CodEmp | int(10)       | NO   |     | 0       |       |</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- | NomEmp | varchar(40)   | YES  |     | NULL    |       |</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- | CodDep | char(5)       | NO   |     | NULL    |       |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- | NomDep | varchar(40)   | NO   |     | NULL    |       |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- | TiDir  | enum('F','P') | YES  |     | NULL    |       |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- +--------+---------------+------+-----+---------+-------+</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- 5 rows in set (0.001 sec)</span>
+</code></pre></div>
+<p>Así pues, <code>CodEmp</code> ya no es clave primaria, pero sigue sin admitir nulos (era la clave primaria de <code>empleado</code>). Si intentamos añadir un directivo externo que aún no tiene código de empleado, obtendremos un error:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">directivo</span><span class="w"> </span><span class="p">(</span><span class="n">CodEmp</span><span class="p">,</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">CodDep</span><span class="p">,</span><span class="w"> </span><span class="n">NomDep</span><span class="p">)</span>
+<span class="linenos" data-linenos="2 "></span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="s1">'Ortega Sanz, Lucía'</span><span class="p">,</span><span class="w"> </span><span class="s1">'VENZS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Ventas Zona Sur'</span><span class="p">);</span>
+<span class="linenos" data-linenos="3 "></span><span class="c1">-- ERROR 1048 (23000): Column 'CodEmp' cannot be null</span>
+</code></pre></div>
+<p>Si necesitamos que la columna admita nulos, antes de insertar deberemos modificarla:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">directivo</span><span class="w"> </span><span class="k">MODIFY</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="nb">int</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
+</code></pre></div>
+</div>
+<p>De forma semejante, podemos modificar o borrar datos a partir de una consulta utilizando una subconsulta. Por ejemplo, si queremos eliminar los directivos que no tienen hijos, podemos hacerlo con una subconsulta en el <code>WHERE</code> o mediante un <em>join</em> con la tabla <code>empleado</code>. En este caso, tras <code>DELETE</code> indicamos de qué tabla (o alias) se borran las filas:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="08sql-subquerys-__tabbed_3_1" name="08sql-subquerys-__tabbed_3" type="radio" /><input id="08sql-subquerys-__tabbed_3_2" name="08sql-subquerys-__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="08sql-subquerys-__tabbed_3_1">Subconsulta</label><label for="08sql-subquerys-__tabbed_3_2">Join</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">DELETE</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">directivo</span>
 <span class="linenos" data-linenos="2 "></span><span class="k">WHERE</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="k">in</span>
 <span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodEmp</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">NumHi</span><span class="o">=</span><span class="mi">0</span><span class="p">);</span>
-<span class="linenos" data-linenos="4 "></span><span class="c1">-- Query OK, 1 row affected (0.006 sec)</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- Query OK, 3 rows affected (0.001 sec)</span>
 </code></pre></div>
-<!--
-TODO: Falta un ejemplo de UPDATE ... SET campo = (SELECT ...) WHERE ... con subconsulta, para modificar datos a partir de una consulta. Por ejemplo, si queremos cambiar el tipo de directivo de `F` a `P` en la tabla `directivo` a aquellos empleados que siendo `F` tengan hijos, podríamos hacer:
-
-<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">UPDATE</span><span class="w"> </span><span class="n">directivo</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">TiDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'P'</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">in</span>
-<span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">directivo</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TiDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'F'</span><span class="p">);</span>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">DELETE</span><span class="w"> </span><span class="n">dir</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">directivo</span><span class="w"> </span><span class="n">dir</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodEmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dir</span><span class="p">.</span><span class="n">CodEmp</span>
+<span class="linenos" data-linenos="2 "></span><span class="k">WHERE</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">NumHi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="linenos" data-linenos="3 "></span><span class="c1">-- Query OK, 3 rows affected (0.001 sec)</span>
 </code></pre></div>
-
--->
-
-<p>Es importante tener en cuenta que algunos SGBD no permiten modificar/eliminar los datos que se están leyendo en la subconsulta.</p>
+</div>
+</div>
+</div>
+<p>En un <code>UPDATE</code> también podemos utilizar una subconsulta para calcular el nuevo valor de una columna. En ese caso, la subconsulta debe ser <strong>escalar</strong> (devolver un único valor) y normalmente estará correlacionada con la fila que se modifica. Por ejemplo, al candidato que nos queda le asignamos el tipo de director de su departamento:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="08sql-subquerys-__tabbed_4_1" name="08sql-subquerys-__tabbed_4" type="radio" /><input id="08sql-subquerys-__tabbed_4_2" name="08sql-subquerys-__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="08sql-subquerys-__tabbed_4_1">Subconsulta</label><label for="08sql-subquerys-__tabbed_4_2">Join</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">UPDATE</span><span class="w"> </span><span class="n">directivo</span><span class="w"> </span><span class="n">dir</span>
+<span class="hll"><span class="linenos" data-linenos="2 "></span><span class="k">SET</span><span class="w"> </span><span class="n">TiDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">TiDir</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dir</span><span class="p">.</span><span class="n">CodDep</span><span class="p">)</span>
+</span><span class="linenos" data-linenos="3 "></span><span class="k">WHERE</span><span class="w"> </span><span class="n">TiDir</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- Query OK, 1 row affected (0.001 sec)</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- Rows matched: 1  Changed: 1  Warnings: 0</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="hll"><span class="linenos" data-linenos="1 "></span><span class="k">UPDATE</span><span class="w"> </span><span class="n">directivo</span><span class="w"> </span><span class="n">dir</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dir</span><span class="p">.</span><span class="n">CodDep</span>
+</span><span class="hll"><span class="linenos" data-linenos="2 "></span><span class="k">SET</span><span class="w"> </span><span class="n">dir</span><span class="p">.</span><span class="n">TiDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">TiDir</span>
+</span><span class="linenos" data-linenos="3 "></span><span class="k">WHERE</span><span class="w"> </span><span class="n">dir</span><span class="p">.</span><span class="n">TiDir</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
+<span class="linenos" data-linenos="4 "></span><span class="c1">-- Query OK, 1 row affected (0.001 sec)</span>
+<span class="linenos" data-linenos="5 "></span><span class="c1">-- Rows matched: 1  Changed: 1  Warnings: 0</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Por supuesto, la subconsulta también puede ir en el <code>WHERE</code> para decidir qué filas se modifican. Por ejemplo, para pasar a <code>F</code> los directivos cuyo departamento tiene un presupuesto inferior a la media:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">UPDATE</span><span class="w"> </span><span class="n">directivo</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">TiDir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'F'</span>
+<span class="hll"><span class="linenos" data-linenos="2 "></span><span class="k">WHERE</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">IN</span>
+</span><span class="hll"><span class="linenos" data-linenos="3 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="n">CodDep</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span>
+</span><span class="hll"><span class="linenos" data-linenos="4 "></span><span class="w">     </span><span class="k">where</span><span class="w"> </span><span class="n">PreAnu</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="k">avg</span><span class="p">(</span><span class="n">PreAnu</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">departamento</span><span class="p">));</span>
+</span><span class="linenos" data-linenos="5 "></span><span class="c1">-- Query OK, 2 rows affected (0.001 sec)</span>
+<span class="linenos" data-linenos="6 "></span><span class="c1">-- Rows matched: 4  Changed: 2  Warnings: 0</span>
+</code></pre></div>
+<p>Fíjate en la última línea: la condición la cumplen 4 filas, pero solo cambian 2, porque las otras dos ya eran de tipo <code>F</code>. Así queda la tabla:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">directivo</span><span class="p">;</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="c1">-- +--------+-----------------------------+--------+----------------------------+-------+</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="c1">-- | CodEmp | NomEmp                      | CodDep | NomDep                     | TiDir |</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="c1">-- +--------+-----------------------------+--------+----------------------------+-------+</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="c1">-- |      5 | Alada Veraz, Juana          | ADMZS  | Administración Zona Sur    | F     |</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="c1">-- |      1 | Saladino Mandamás, Augusto  | DIRGE  | Dirección General          | F     |</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="c1">-- |      9 | Mando Correa, Rosa          | PROZS  | Producción Zona Sur        | P     |</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="c1">-- |      6 | Gozque Altanero, Cándido    | JEFZS  | Jefatura Fábrica Zona Sur  | F     |</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="c1">-- |      3 | Monforte Cid, Roldán        | VENZS  | Ventas Zona Sur            | F     |</span>
+<span class="linenos" data-linenos="10 "></span><span class="c1">-- |      8 | Mascullas Alto, Eloísa      | PROZS  | Producción Zona Sur        | P     |</span>
+<span class="linenos" data-linenos="11 "></span><span class="c1">-- +--------+-----------------------------+--------+----------------------------+-------+</span>
+<span class="linenos" data-linenos="12 "></span><span class="c1">-- 6 rows in set (0.000 sec)</span>
+</code></pre></div>
+<div class="admonition info">
+<p class="admonition-title">Modificar la tabla que lee la subconsulta</p>
+<p><em>MariaDB</em> permite que la subconsulta de un <code>UPDATE</code> o un <code>DELETE</code> lea la misma tabla que se está modificando (por ejemplo, <code>DELETE from directivo where CodEmp = (select max(CodEmp) from directivo);</code>). Otros SGBD no lo permiten. Por ejemplo, <em>MySQL</em> devuelve el error <code>1093 (HY000): You can't specify target table 'directivo' for update in FROM clause</code>.</p>
+<p>En <em>PostgreSQL</em>, en lugar de <code>JOIN</code>, el <code>UPDATE</code> utiliza <code>FROM</code> (<code>UPDATE directivo dir SET "TiDir" = d."TiDir" FROM departamento d WHERE d."CodDep" = dir."CodDep" AND ...</code>) y el <code>DELETE</code> utiliza <code>USING</code>.</p>
+</div>
 <div class="admonition warning">
 <p class="admonition-title">CTE y modificaciones</p>
 <p>Cabe destacar que <em>MariaDB</em> permite emplear una CTE delante de un <a href="https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/changing-deleting-data/update"><code>UPDATE</code></a> o un <a href="https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/changing-deleting-data/delete"><code>DELETE</code></a> a partir de la versión 12.3. En las versiones anteriores, tras el <code>WITH</code> solo podemos hacer un <code>SELECT</code>.</p>
@@ -17721,6 +17806,7 @@ EXPLAIN.
 <li><code>ALL</code> (<em>full scan</em>): a evitar, lee todos los registros.</li>
 <li><code>index</code> (<em>full index scan</em>): aunque es mejor que un escaneo completo, si es posible, debemos evitarlo, ya que recorre un índice completo, no la tabla entera, lo cual es mejor pero no lo más eficiente.</li>
 <li><code>ref</code>: utiliza un índice con referencia a otra tabla para filtrar datos (específicamente útil en <em>joins</em>).</li>
+<li><code>eq_ref</code>: para cada fila de la tabla anterior, lee una única fila mediante una clave primaria o única.</li>
 </ul>
 </li>
 <li>
@@ -17833,7 +17919,7 @@ EXPLAIN.
 <h4 id="08sql-subquerys-tipos">Tipos<a class="headerlink" href="#08sql-subquerys-tipos" title="Permanent link">&para;</a></h4>
 <p>Dependiendo del tipo de los campos, podemos crear diferentes índices sobre una o más columnas. En <em>MariaDB</em> existen los siguientes tipos de índices:</p>
 <ul>
-<li><code>PRIMARY KEY</code>: índice primario que no admite nulos ni valores repetidos. Sólo puede haber uno por tabla y se crea automáticamente al definir la clave primaria de una tabla.</li>
+<li><code>PRIMARY KEY</code>: índice primario que no admite nulos ni valores repetidos. Solo puede haber uno por tabla y se crea automáticamente al definir la clave primaria de una tabla.</li>
 <li><code>UNIQUE</code>: índice único que no permite valores repetidos pero sí nulos.</li>
 <li><code>INDEX</code>: índices normales que mejoran el rendimiento de las consultas (se pueden usar con columnas que admiten valores duplicados).</li>
 <li>
@@ -17879,7 +17965,7 @@ EXPLAIN.
 <p>Por ejemplo, vamos a crear un índice sobre el tipo de directivo:</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">idx_dep_tidir</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">departamento</span><span class="p">(</span><span class="n">TiDir</span><span class="p">);</span>
 </code></pre></div>
-<p>Si volvemos a ejecutar la consulta anterior, vemos cómo ahora utiliza el índice recién creado, y sólo accede a 4 filas (antes accedía a las diez filas de los empleados):</p>
+<p>Si volvemos a ejecutar la consulta anterior, vemos cómo ahora utiliza el índice recién creado, y solo accede a 4 filas (antes accedía a las diez filas de los empleados):</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="k">EXPLAIN</span><span class="w"> </span><span class="k">select</span><span class="w"> </span><span class="n">NomEmp</span><span class="p">,</span><span class="w"> </span><span class="n">NomDep</span>
 <span class="linenos" data-linenos=" 2 "></span><span class="w">    </span><span class="k">from</span><span class="w"> </span><span class="n">empleado</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">departamento</span><span class="w"> </span><span class="n">d</span>
 <span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="k">on</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">CodDep</span><span class="o">=</span><span class="n">d</span><span class="p">.</span><span class="n">CodDep</span>
@@ -18031,7 +18117,7 @@ EXPLAIN.
 <p>Optimizar <code>ORDER BY</code> con índices: Puesto que la cláusula ORDER BY es uno de los últimos pasos ejecutados, asegurarse de que las columnas ordenadas están indexadas acelerará el rendimiento de la consulta al ayudar a la base de datos a gestionar las operaciones de ordenación con mayor eficacia.</p>
 </li>
 <li>
-<p>Evitar <code>SELECT *</code> en las consultas de producción: La cláusula <code>SELECT</code> se ejecuta después de filtrar, agrupar y agregar, por lo que especificar sólo las columnas necesarias minimiza la cantidad de datos recuperados, reduciendo la sobrecarga innecesaria.</p>
+<p>Evitar <code>SELECT *</code> en las consultas de producción: La cláusula <code>SELECT</code> se ejecuta después de filtrar, agrupar y agregar, por lo que especificar solo las columnas necesarias minimiza la cantidad de datos recuperados, reduciendo la sobrecarga innecesaria.</p>
 </li>
 </ul>
 <!--
@@ -18062,7 +18148,7 @@ FIXME: Revisar y completar
 <div class="admonition tip">
 <p class="admonition-title">Bases de datos empleadas</p>
 <p>Recuerda que estas actividades se basan en las siguientes bases de datos</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="08sql-subquerys-__tabbed_3_1" name="08sql-subquerys-__tabbed_3" type="radio" /><input id="08sql-subquerys-__tabbed_3_2" name="08sql-subquerys-__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="08sql-subquerys-__tabbed_3_1">empresa</label><label for="08sql-subquerys-__tabbed_3_2">retail</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="08sql-subquerys-__tabbed_5_1" name="08sql-subquerys-__tabbed_5" type="radio" /><input id="08sql-subquerys-__tabbed_5_2" name="08sql-subquerys-__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="08sql-subquerys-__tabbed_5_1">empresa</label><label for="08sql-subquerys-__tabbed_5_2">retail</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <ul>
@@ -18094,6 +18180,7 @@ FIXME: Revisar y completar
 <li>Recupera el nombre y el salario de aquellos empleados que cobran más que el salario medio de los empleados del departamento <code>PROZS</code>.</li>
 <li>Recupera el nombre y el salario de aquellos empleados que cobran más que el salario medio de los empleados del departamento <code>Investigación y Diseño</code>.</li>
 <li>Recupera el nombre y el salario de aquellos empleados que cobran más que el salario medio de los empleados de su departamento.</li>
+<li>Recupera los empleados que trabajan en el mismo departamento y tienen el mismo número de hijos que <code>Mosc Amuerta, Mario</code> (sin incluirle a él).</li>
 <li>Recupera el nombre de los departamentos cuyo presupuesto anual sea superior al presupuesto medio de todos los departamentos.</li>
 <li>Recupera el nombre de los departamentos cuyo presupuesto anual sea superior al presupuesto medio de todos los centros (el presupuesto de un centro se obtiene a partir de la suma de los presupuestos de sus departamentos).</li>
 <li>Recupera las habilidades que no tienen empleados asignados (sin subconsultas).</li>
@@ -18141,11 +18228,11 @@ FIXME: Revisar y completar
 </ul>
 <p><a name="AR804"></a></p>
 <ul>
-<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 3c3.88 0 7 3.14 7 7 0 2.8-1.63 5.19-4 6.31V21H9v-3H8c-1.11 0-2-.89-2-2v-3H4.5c-.42 0-.66-.5-.42-.81L6 9.66A7.003 7.003 0 0 1 13 3m-2.68 4.39h1.93c.01-.3.1-.53.28-.69a1 1 0 0 1 .66-.23c.31 0 .57.1.75.28.18.19.26.45.26.75 0 .32-.07.59-.23.82-.14.23-.35.43-.61.59-.51.34-.86.64-1.05.91-.2.26-.31.68-.31 1.18h2c0-.31.04-.56.13-.74.09-.19.26-.36.51-.52.45-.24.82-.53 1.11-.93s.44-.81.44-1.31c0-.76-.27-1.37-.81-1.82-.53-.45-1.26-.68-2.19-.68-.87 0-1.57.2-2.11.59-.52.41-.78.98-.77 1.77zM12 14h2v-2h-2zm1-13C8.41 1 4.61 4.42 4.06 8.9L2.5 11h-.03l-.02.03c-.55.76-.62 1.76-.19 2.59.36.69 1 1.17 1.74 1.32V16c0 1.85 1.28 3.42 3 3.87V23h11v-5.5c2.5-1.67 4-4.44 4-7.5 0-4.97-4.04-9-9-9"/></svg></span> <strong>AR804</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han realizado consultas resumen.">CE3e</abbr> // 3p) Realiza todas las consultas de los apartados 1.1.7 y 1.1.8 de <em>Subconsultas</em> de la base de datos de <em>Tienda de informática</em>, que podemos encontrar en las <a href="https://josejuansanchez.org/bd/ejercicios-consultas-sql/index.html">actividades propuestas</a> en los apuntes del docente <em>José Juan Sánchez</em>. Puedes comprobarlas en <a href="https://sql-playground.com/">https://sql-playground.com/</a>.</li>
+<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 3c3.88 0 7 3.14 7 7 0 2.8-1.63 5.19-4 6.31V21H9v-3H8c-1.11 0-2-.89-2-2v-3H4.5c-.42 0-.66-.5-.42-.81L6 9.66A7.003 7.003 0 0 1 13 3m-2.68 4.39h1.93c.01-.3.1-.53.28-.69a1 1 0 0 1 .66-.23c.31 0 .57.1.75.28.18.19.26.45.26.75 0 .32-.07.59-.23.82-.14.23-.35.43-.61.59-.51.34-.86.64-1.05.91-.2.26-.31.68-.31 1.18h2c0-.31.04-.56.13-.74.09-.19.26-.36.51-.52.45-.24.82-.53 1.11-.93s.44-.81.44-1.31c0-.76-.27-1.37-.81-1.82-.53-.45-1.26-.68-2.19-.68-.87 0-1.57.2-2.11.59-.52.41-.78.98-.77 1.77zM12 14h2v-2h-2zm1-13C8.41 1 4.61 4.42 4.06 8.9L2.5 11h-.03l-.02.03c-.55.76-.62 1.76-.19 2.59.36.69 1 1.17 1.74 1.32V16c0 1.85 1.28 3.42 3 3.87V23h11v-5.5c2.5-1.67 4-4.44 4-7.5 0-4.97-4.04-9-9-9"/></svg></span> <strong>AR804</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han realizado consultas con subconsultas.">CE3f</abbr> // 3p) Realiza todas las consultas de los apartados 1.1.7 y 1.1.8 de <em>Subconsultas</em> de la base de datos de <em>Tienda de informática</em>, que podemos encontrar en las <a href="https://josejuansanchez.org/bd/ejercicios-consultas-sql/index.html">actividades propuestas</a> en los apuntes del docente <em>José Juan Sánchez</em>. Puedes comprobarlas en <a href="https://sql-playground.com/">https://sql-playground.com/</a>.</li>
 </ul>
 <p><a name="AP805"></a></p>
 <ul>
-<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.1 1.81-2.83 2.83c-.77.78-.77 2.05 0 2.83l1.41 1.41-4.55 4.55-2.82-2.83L4.89 12c-4.95 5-1.39 8.5-1.39 8.5S7 24 12 19.09l1.41-1.41-2.8-2.8 4.54-4.54 1.39 1.39c.78.77 2.05.77 2.83 0L22.2 8.9zm2.83 8.47L16.55 8.9l-1.44-1.44-1.4-1.4 1.41-1.41 4.23 4.23z"/></svg></span> <strong>AP805</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han realizado consultas resumen.">CE3e</abbr> // 3p) Realiza todas las consultas del apartado 1.2.7 de <em>Subconsultas</em> de la base de datos de <em>Gestión de empleados</em>, que podemos encontrar en las <a href="https://josejuansanchez.org/bd/ejercicios-consultas-sql/index.html">actividades propuestas</a> en los apuntes del docente <em>José Juan Sánchez</em>. Puedes comprobarlas en <a href="https://sql-playground.com/">https://sql-playground.com/</a>.</li>
+<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.1 1.81-2.83 2.83c-.77.78-.77 2.05 0 2.83l1.41 1.41-4.55 4.55-2.82-2.83L4.89 12c-4.95 5-1.39 8.5-1.39 8.5S7 24 12 19.09l1.41-1.41-2.8-2.8 4.54-4.54 1.39 1.39c.78.77 2.05.77 2.83 0L22.2 8.9zm2.83 8.47L16.55 8.9l-1.44-1.44-1.4-1.4 1.41-1.41 4.23 4.23z"/></svg></span> <strong>AP805</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han realizado consultas con subconsultas.">CE3f</abbr> // 3p) Realiza todas las consultas del apartado 1.2.7 de <em>Subconsultas</em> de la base de datos de <em>Gestión de empleados</em>, que podemos encontrar en las <a href="https://josejuansanchez.org/bd/ejercicios-consultas-sql/index.html">actividades propuestas</a> en los apuntes del docente <em>José Juan Sánchez</em>. Puedes comprobarlas en <a href="https://sql-playground.com/">https://sql-playground.com/</a>.</li>
 </ul>
 <p><a name="PR806"></a></p>
 <ul>
@@ -18156,12 +18243,12 @@ FIXME: Revisar y completar
 <li>Obtener el total de productos no vendidos.</li>
 <li>Obtener el cliente con el mayor gasto total.</li>
 <li>Listar los departamentos que no tienen productos vendidos.</li>
-<li>Listar los departamentos que tienen más de 5 categorías.</li>
+<li>Listar los departamentos que tienen más de 8 categorías.</li>
 <li>Obtener el promedio de gasto por cliente en cada estado.</li>
 <li>Obtener los 5 productos más vendidos en cada categoría.</li>
-<li>Obtener las categorías donde el producto más barato es más caro que el promedio general.</li>
-<li>Muestra las categorías donde cada producto ha sido vendido al menos una vez.</li>
-<li>Listar los productos con al menos 3 departamentos diferentes asociados a sus ventas.</li>
+<li>Obtener las categorías cuyo precio medio es superior al precio medio de todos los productos.</li>
+<li>Muestra las categorías que tienen productos, pero de las que no se ha vendido ninguno.</li>
+<li>Listar los productos que se han vendido a clientes de al menos 30 estados diferentes.</li>
 <li>Listar el producto más vendido de cada categoría.</li>
 <li>Mostrar los pedidos con ingresos mayores al promedio de los ingresos (campo <code>order_item_subtotal</code>).</li>
 </ol>
@@ -18183,11 +18270,11 @@ FIXME: Revisar y completar
 <li>El departamento (<code>CodDep</code>) será el mismo que el de su padre/madre en la tabla empleado.</li>
 <li>La fecha de incorporación (<code>FecInEmp</code>) será <code>2025-01-01</code>.</li>
 <li>Tanto el salario (<code>SalEmp</code>) como el número de hijos (<code>NumHi</code>) será 0 (no tienen hijos propios).</li>
-<li>El resto de campos serán <code>NULL</code> (no tienen teléfono, ni NIF, ni código de empleado).</li>
+<li>El resto de campos serán <code>NULL</code> (no tienen teléfono ni NIF), salvo el código de empleado (<code>CodEmp</code>), que no admite nulos y quedará a <code>0</code>.</li>
 </ul>
 </li>
 <li>
-<p>Asigna al becario más mayor el mismo salario que el empleado que menos cobre.</p>
+<p>Asigna al becario de mayor edad el mismo salario que el empleado que menos cobre de la tabla <code>empleado</code>.</p>
 </li>
 <li>Elimina a todos los empleados en <code>empleadosConHijos</code> que sean del tipo <code>Ordinario</code>.</li>
 </ol>
@@ -18196,7 +18283,7 @@ FIXME: Revisar y completar
 <p><a name="AP808"></a></p>
 <ul>
 <li>
-<p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.1 1.81-2.83 2.83c-.77.78-.77 2.05 0 2.83l1.41 1.41-4.55 4.55-2.82-2.83L4.89 12c-4.95 5-1.39 8.5-1.39 8.5S7 24 12 19.09l1.41-1.41-2.8-2.8 4.54-4.54 1.39 1.39c.78.77 2.05.77 2.83 0L22.2 8.9zm2.83 8.47L16.55 8.9l-1.44-1.44-1.4-1.4 1.41-1.41 4.23 4.23z"/></svg></span> <strong>AP808</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se ha incluido en una tabla la información resultante de la ejecución de una consulta.">CE4c</abbr> // 3p)  Sobre la base de datos <code>retail</code>, a partir de la siguiente consulta que recupera la categoría y cantidad económica de los productos de pedidos pendientes de clientes que viven en el estado de California (<code>CA</code>):</p>
+<p><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.1 1.81-2.83 2.83c-.77.78-.77 2.05 0 2.83l1.41 1.41-4.55 4.55-2.82-2.83L4.89 12c-4.95 5-1.39 8.5-1.39 8.5S7 24 12 19.09l1.41-1.41-2.8-2.8 4.54-4.54 1.39 1.39c.78.77 2.05.77 2.83 0L22.2 8.9zm2.83 8.47L16.55 8.9l-1.44-1.44-1.4-1.4 1.41-1.41 4.23 4.23z"/></svg></span> <strong>AP808</strong>. (<abbr title="Modifica la información almacenada en la base de datos utilizando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.4</abbr> // <abbr title="Se ha incluido en una tabla la información resultante de la ejecución de una consulta.">CE4c</abbr> // 3p)  Sobre la base de datos <code>retail</code>, a partir de la siguiente consulta que recupera la categoría y cantidad económica de los productos de pedidos pendientes de clientes que viven en el estado de California (<code>CA</code>):</p>
 <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="n">ca</span><span class="p">.</span><span class="n">category_name</span><span class="p">,</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">product_price</span><span class="p">)</span>
 <span class="linenos" data-linenos="2 "></span><span class="k">from</span><span class="w"> </span><span class="n">categories</span><span class="w"> </span><span class="n">ca</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">ca</span><span class="p">.</span><span class="n">category_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">product_category_id</span>
 <span class="linenos" data-linenos="3 "></span><span class="k">join</span><span class="w"> </span><span class="n">order_items</span><span class="w"> </span><span class="n">oi</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">product_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">oi</span><span class="p">.</span><span class="n">order_item_product_id</span>
@@ -18214,7 +18301,7 @@ FIXME: Revisar y completar
 <p>A continuación, realiza una consulta sobre la nueva tabla y la nueva vista, anotando sus tiempos de ejecución ¿Cuál ha tardado más y por qué?</p>
 </li>
 <li>
-<p>Inserta un nuevo pedido en estado pendiente asociado a un cliente de California.</p>
+<p>Inserta un nuevo pedido en estado pendiente, con al menos una línea de pedido, asociado a un cliente de California.</p>
 </li>
 <li>
 <p>Analiza si el nuevo dato repercute en la vista y/o en la tabla ¿Por qué?</p>
@@ -18267,6 +18354,19 @@ FIXME: Revisar y completar
 <!-- TODO: revisar pq ponía order by en vez de group by - índice para ordenar??? -->
 <p>Analiza el plan de ejecución y compáralo con la consulta anterior. A continuación, crea los índices que consideres oportunos para mejorar la consulta todo lo que se pueda. Vuelve a ejecutar la consulta y compara el resultado.</p>
 </li>
+<li>
+<p>Número de pedidos de los clientes que viven en <code>Brownsville</code>, resuelto de dos formas:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_id</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_fname</span><span class="p">,</span>
+<span class="linenos" data-linenos="2 "></span><span class="w">    </span><span class="p">(</span><span class="k">select</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">order_customer_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_id</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumPedidos</span>
+<span class="linenos" data-linenos="3 "></span><span class="k">from</span><span class="w"> </span><span class="n">customers</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Brownsville'</span><span class="p">;</span>
+<span class="linenos" data-linenos="4 "></span>
+<span class="linenos" data-linenos="5 "></span><span class="k">select</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_id</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_fname</span><span class="p">,</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="n">o</span><span class="p">.</span><span class="n">order_id</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">NumPedidos</span>
+<span class="linenos" data-linenos="6 "></span><span class="k">from</span><span class="w"> </span><span class="n">customers</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">left</span><span class="w"> </span><span class="k">join</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">order_customer_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_id</span>
+<span class="linenos" data-linenos="7 "></span><span class="k">where</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Brownsville'</span>
+<span class="linenos" data-linenos="8 "></span><span class="k">group</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_id</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">customer_fname</span><span class="p">;</span>
+</code></pre></div>
+<p>Compara sus planes de ejecución. ¿En cuál aparece <code>DEPENDENT SUBQUERY</code> y qué significa? ¿Qué indica <code>Using temporary; Using filesort</code> en el otro? ¿Cambia algún plan si antes has creado el índice sobre <code>customer_city</code>?</p>
+</li>
 </ol>
 </li>
 </ul>
@@ -18274,15 +18374,15 @@ FIXME: Revisar y completar
 </ul>
 <p><a name="AR810"></a></p>
 <ul>
-<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 3c3.88 0 7 3.14 7 7 0 2.8-1.63 5.19-4 6.31V21H9v-3H8c-1.11 0-2-.89-2-2v-3H4.5c-.42 0-.66-.5-.42-.81L6 9.66A7.003 7.003 0 0 1 13 3m-2.68 4.39h1.93c.01-.3.1-.53.28-.69a1 1 0 0 1 .66-.23c.31 0 .57.1.75.28.18.19.26.45.26.75 0 .32-.07.59-.23.82-.14.23-.35.43-.61.59-.51.34-.86.64-1.05.91-.2.26-.31.68-.31 1.18h2c0-.31.04-.56.13-.74.09-.19.26-.36.51-.52.45-.24.82-.53 1.11-.93s.44-.81.44-1.31c0-.76-.27-1.37-.81-1.82-.53-.45-1.26-.68-2.19-.68-.87 0-1.57.2-2.11.59-.52.41-.78.98-.77 1.77zM12 14h2v-2h-2zm1-13C8.41 1 4.61 4.42 4.06 8.9L2.5 11h-.03l-.02.03c-.55.76-.62 1.76-.19 2.59.36.69 1 1.17 1.74 1.32V16c0 1.85 1.28 3.42 3 3.87V23h11v-5.5c2.5-1.67 4-4.44 4-7.5 0-4.97-4.04-9-9-9"/></svg></span> <strong>AR810</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han realizado consultas resumen.">CE3e</abbr> // 3p) Realiza todas las consultas del apartado 1.3.7 sobre la base de datos de <em>Gestión de ventas</em>, que podemos encontrar en las <a href="https://josejuansanchez.org/bd/ejercicios-consultas-sql/index.html">actividades propuestas</a> en los apuntes del docente <em>José Juan Sánchez</em>.</li>
+<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 3c3.88 0 7 3.14 7 7 0 2.8-1.63 5.19-4 6.31V21H9v-3H8c-1.11 0-2-.89-2-2v-3H4.5c-.42 0-.66-.5-.42-.81L6 9.66A7.003 7.003 0 0 1 13 3m-2.68 4.39h1.93c.01-.3.1-.53.28-.69a1 1 0 0 1 .66-.23c.31 0 .57.1.75.28.18.19.26.45.26.75 0 .32-.07.59-.23.82-.14.23-.35.43-.61.59-.51.34-.86.64-1.05.91-.2.26-.31.68-.31 1.18h2c0-.31.04-.56.13-.74.09-.19.26-.36.51-.52.45-.24.82-.53 1.11-.93s.44-.81.44-1.31c0-.76-.27-1.37-.81-1.82-.53-.45-1.26-.68-2.19-.68-.87 0-1.57.2-2.11.59-.52.41-.78.98-.77 1.77zM12 14h2v-2h-2zm1-13C8.41 1 4.61 4.42 4.06 8.9L2.5 11h-.03l-.02.03c-.55.76-.62 1.76-.19 2.59.36.69 1 1.17 1.74 1.32V16c0 1.85 1.28 3.42 3 3.87V23h11v-5.5c2.5-1.67 4-4.44 4-7.5 0-4.97-4.04-9-9-9"/></svg></span> <strong>AR810</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han realizado consultas con subconsultas.">CE3f</abbr> // 3p) Realiza todas las consultas del apartado 1.3.7 sobre la base de datos de <em>Gestión de ventas</em>, que podemos encontrar en las <a href="https://josejuansanchez.org/bd/ejercicios-consultas-sql/index.html">actividades propuestas</a> en los apuntes del docente <em>José Juan Sánchez</em>.</li>
 </ul>
 <p><a name="AP811"></a></p>
 <ul>
-<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.1 1.81-2.83 2.83c-.77.78-.77 2.05 0 2.83l1.41 1.41-4.55 4.55-2.82-2.83L4.89 12c-4.95 5-1.39 8.5-1.39 8.5S7 24 12 19.09l1.41-1.41-2.8-2.8 4.54-4.54 1.39 1.39c.78.77 2.05.77 2.83 0L22.2 8.9zm2.83 8.47L16.55 8.9l-1.44-1.44-1.4-1.4 1.41-1.41 4.23 4.23z"/></svg></span> <strong>AP811</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han realizado consultas resumen.">CE3e</abbr> // 3p) Realiza todas las consultas del apartado 1.4.8 sobre la base de datos de <em>Jardinería</em>, que podemos encontrar en las <a href="https://josejuansanchez.org/bd/ejercicios-consultas-sql/index.html">actividades propuestas</a> en los apuntes del docente <em>José Juan Sánchez</em>.</li>
+<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m15.1 1.81-2.83 2.83c-.77.78-.77 2.05 0 2.83l1.41 1.41-4.55 4.55-2.82-2.83L4.89 12c-4.95 5-1.39 8.5-1.39 8.5S7 24 12 19.09l1.41-1.41-2.8-2.8 4.54-4.54 1.39 1.39c.78.77 2.05.77 2.83 0L22.2 8.9zm2.83 8.47L16.55 8.9l-1.44-1.44-1.4-1.4 1.41-1.41 4.23 4.23z"/></svg></span> <strong>AP811</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han realizado consultas con subconsultas.">CE3f</abbr> // 3p) Realiza todas las consultas del apartado 1.4.8 sobre la base de datos de <em>Jardinería</em>, que podemos encontrar en las <a href="https://josejuansanchez.org/bd/ejercicios-consultas-sql/index.html">actividades propuestas</a> en los apuntes del docente <em>José Juan Sánchez</em>.</li>
 </ul>
 <p><a name="PR812"></a></p>
 <ul>
-<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.563 1.396a.95.95 0 0 0-.534.184c-.404.307-.501.9-.425 1.654.075.755.335 1.704.751 2.8.357.937.835 1.984 1.407 3.095-1.17.146-2.24.338-3.158.57-1.08.274-1.958.6-2.583.973C.397 11.045 0 11.484 0 12s.397.955 1.021 1.328c.55.33 1.308.618 2.217.87a1 1 0 0 0-.006.097c0 .485.365.887.82.887.368 0 .678-.26.784-.616q.89.171 1.898.297a31 31 0 0 0-1.408 3.067c-.421 1.093-.686 2.04-.765 2.795-.08.754.016 1.347.42 1.656.201.154.46.208.734.181s.572-.125.896-.287c.649-.323 1.407-.894 2.244-1.67.962-.89 2.026-2.058 3.118-3.421 1.086 1.37 2.146 2.543 3.103 3.439.834.78 1.588 1.355 2.235 1.682.323.163.62.265.894.293s.534-.025.736-.178c.405-.307.502-.9.426-1.654-.054-.54-.206-1.18-.437-1.9a.91.91 0 0 0 .343-.72.92.92 0 0 0-.238-.625.8.8 0 0 0-.701-.251c-.312-.75-.69-1.557-1.125-2.4a27 27 0 0 0 3.187-.575c1.08-.273 1.958-.597 2.583-.97.624-.374 1.021-.813 1.021-1.329s-.397-.957-1.021-1.33c-.625-.373-1.503-.696-2.583-.969a27 27 0 0 0-3.156-.568 31 31 0 0 0 1.406-3.063c.422-1.093.687-2.04.766-2.795.08-.754-.017-1.347-.42-1.656a.95.95 0 0 0-.531-.185 1.3 1.3 0 0 0-.203.004c-.274.026-.57.127-.895.289-.51.254-1.092.665-1.722 1.205a.8.8 0 0 0-.418-.123c-.456 0-.82.4-.82.886q0 .178.06.334a35 35 0 0 0-2.465 2.791c-1.086-1.37-2.146-2.543-3.103-3.439-.834-.78-1.588-1.355-2.235-1.682-.323-.163-.62-.265-.894-.293a1.3 1.3 0 0 0-.204-.006zm.021.385a1 1 0 0 1 .143.004c.205.02.462.105.757.254.592.298 1.33.855 2.147 1.62.955.893 2.022 2.077 3.119 3.466-.428.544-.859 1.12-1.29 1.72a42 42 0 0 0-3.29.235 31 31 0 0 1-1.453-3.184c-.409-1.075-.658-2.002-.729-2.7-.07-.7.05-1.136.276-1.307a.55.55 0 0 1 .32-.108m12.854.033a.55.55 0 0 1 .32.108c.225.172.343.61.27 1.308s-.33 1.624-.743 2.698a31 31 0 0 1-1.455 3.15 42 42 0 0 0-3.312-.234 49 49 0 0 0-1.274-1.717 35 35 0 0 1 2.436-2.772.78.78 0 0 0 .543.223c.456 0 .82-.401.82-.887a.94.94 0 0 0-.133-.484c.61-.519 1.163-.909 1.625-1.139.297-.147.555-.23.76-.25a1 1 0 0 1 .142-.004zm-6.442 5.622c.344.443.69.913 1.035 1.394q-.51-.012-1.031-.014-.532.001-1.05.014c.35-.481.699-.95 1.046-1.394M12 9.203q.668.001 1.314.02.398.563.793 1.154c.366.55.71 1.093 1.041 1.633a54 54 0 0 1-1.046 1.623q-.395.584-.791 1.138-.646.02-1.311.022-.684-.001-1.348-.022a53 53 0 0 1-.789-1.148 52 52 0 0 1-1.04-1.633 53 53 0 0 1 1.84-2.765q.658-.02 1.337-.022m-1.824.04q-.315.444-.625.905c-.334.496-.647.988-.953 1.477a47 47 0 0 1-1.239-2.178 41 41 0 0 1 2.817-.205zm3.625 0a41 41 0 0 1 2.838.202 47 47 0 0 1-1.264 2.198 53 53 0 0 0-1.574-2.4m3.248.251c1.213.146 2.317.34 3.252.576 1.057.268 1.907.587 2.478.928s.834.689.834.998-.263.655-.834.996c-.57.342-1.421.662-2.478.93-.943.239-2.056.433-3.281.58a47 47 0 0 0-1.416-2.492 47 47 0 0 0 1.445-2.516M6.95 9.496c.424.805.899 1.64 1.418 2.494a47 47 0 0 0-1.443 2.508 30 30 0 0 1-2.059-.318.9.9 0 0 0-.23-.508.8.8 0 0 0-.584-.262.8.8 0 0 0-.696.418c-.894-.247-1.63-.53-2.136-.832C.65 12.655.387 12.31.387 12s.263-.654.834-.996c.57-.342 1.421-.662 2.478-.93.935-.237 2.039-.431 3.252-.578zm4.34.8c-.576 0-1.041.5-1.041 1.112 0 .484.29.897.695 1.049v.063c0 .612.466 1.109 1.041 1.109.576 0 1.041-.497 1.041-1.11q0-.025-.002-.05c.424-.141.73-.565.73-1.063 0-.294-.107-.575-.302-.783a1.01 1.01 0 0 0-.738-.326 1 1 0 0 0-.711.3 1 1 0 0 0-.713-.3zm-2.695 2.061a51 51 0 0 0 1.572 2.397c-.99-.04-1.941-.108-2.832-.205q.573-1.067 1.26-2.192m6.779.02c.448.743.862 1.472 1.236 2.176a42 42 0 0 1-2.814.199q.313-.443.625-.902c.333-.495.647-.986.953-1.473m-8.23 2.537c1.033.117 2.141.198 3.304.236.427.6.854 1.179 1.278 1.723-1.103 1.382-2.176 2.561-3.135 3.45-.821.76-1.562 1.31-2.155 1.605-.296.147-.554.23-.76.25s-.35-.018-.462-.104c-.225-.172-.343-.61-.27-1.308s.329-1.624.742-2.698c.366-.948.861-2.018 1.458-3.154m9.656.004c.459.884.854 1.727 1.178 2.504a.91.91 0 0 0-.348.724c0 .486.364.887.82.887a1 1 0 0 0 .123-.01c.218.686.36 1.293.408 1.782.07.698-.05 1.135-.275 1.306-.113.086-.258.124-.463.104s-.462-.105-.758-.254c-.59-.298-1.329-.855-2.146-1.62-.955-.893-2.023-2.077-3.12-3.466.43-.545.862-1.123 1.294-1.725a42 42 0 0 0 3.287-.232m-3.776.246a49 49 0 0 1-1.05 1.4 49 49 0 0 1-1.04-1.398 47 47 0 0 0 2.09-.002"/></svg></span> <strong>PR812</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han identificado las herramientas y sentencias para realizar consultas.">CE3a</abbr>, <abbr title="Se han realizado consultas simples sobre una tabla.">CE3b</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones internas.">CE3c</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones externas.">CE3d</abbr>, <abbr title="Se han realizado consultas resumen.">CE3e</abbr>, <abbr title="Se han realizado consultas con subconsultas.">CE3f</abbr>, <abbr title="Se han realizado consultas que implican múltiples selecciones.">CE3g</abbr> // 10p) Realiza todas las consultas del apartado 1.5 sobre la base de datos de <em>Universidad A</em>, que podemos encontrar en las <a href="https://josejuansanchez.org/bd/ejercicios-consultas-sql/index.html">actividades propuestas</a> en los apuntes del docente <em>José Juan Sánchez</em>.</li>
+<li><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.563 1.396a.95.95 0 0 0-.534.184c-.404.307-.501.9-.425 1.654.075.755.335 1.704.751 2.8.357.937.835 1.984 1.407 3.095-1.17.146-2.24.338-3.158.57-1.08.274-1.958.6-2.583.973C.397 11.045 0 11.484 0 12s.397.955 1.021 1.328c.55.33 1.308.618 2.217.87a1 1 0 0 0-.006.097c0 .485.365.887.82.887.368 0 .678-.26.784-.616q.89.171 1.898.297a31 31 0 0 0-1.408 3.067c-.421 1.093-.686 2.04-.765 2.795-.08.754.016 1.347.42 1.656.201.154.46.208.734.181s.572-.125.896-.287c.649-.323 1.407-.894 2.244-1.67.962-.89 2.026-2.058 3.118-3.421 1.086 1.37 2.146 2.543 3.103 3.439.834.78 1.588 1.355 2.235 1.682.323.163.62.265.894.293s.534-.025.736-.178c.405-.307.502-.9.426-1.654-.054-.54-.206-1.18-.437-1.9a.91.91 0 0 0 .343-.72.92.92 0 0 0-.238-.625.8.8 0 0 0-.701-.251c-.312-.75-.69-1.557-1.125-2.4a27 27 0 0 0 3.187-.575c1.08-.273 1.958-.597 2.583-.97.624-.374 1.021-.813 1.021-1.329s-.397-.957-1.021-1.33c-.625-.373-1.503-.696-2.583-.969a27 27 0 0 0-3.156-.568 31 31 0 0 0 1.406-3.063c.422-1.093.687-2.04.766-2.795.08-.754-.017-1.347-.42-1.656a.95.95 0 0 0-.531-.185 1.3 1.3 0 0 0-.203.004c-.274.026-.57.127-.895.289-.51.254-1.092.665-1.722 1.205a.8.8 0 0 0-.418-.123c-.456 0-.82.4-.82.886q0 .178.06.334a35 35 0 0 0-2.465 2.791c-1.086-1.37-2.146-2.543-3.103-3.439-.834-.78-1.588-1.355-2.235-1.682-.323-.163-.62-.265-.894-.293a1.3 1.3 0 0 0-.204-.006zm.021.385a1 1 0 0 1 .143.004c.205.02.462.105.757.254.592.298 1.33.855 2.147 1.62.955.893 2.022 2.077 3.119 3.466-.428.544-.859 1.12-1.29 1.72a42 42 0 0 0-3.29.235 31 31 0 0 1-1.453-3.184c-.409-1.075-.658-2.002-.729-2.7-.07-.7.05-1.136.276-1.307a.55.55 0 0 1 .32-.108m12.854.033a.55.55 0 0 1 .32.108c.225.172.343.61.27 1.308s-.33 1.624-.743 2.698a31 31 0 0 1-1.455 3.15 42 42 0 0 0-3.312-.234 49 49 0 0 0-1.274-1.717 35 35 0 0 1 2.436-2.772.78.78 0 0 0 .543.223c.456 0 .82-.401.82-.887a.94.94 0 0 0-.133-.484c.61-.519 1.163-.909 1.625-1.139.297-.147.555-.23.76-.25a1 1 0 0 1 .142-.004zm-6.442 5.622c.344.443.69.913 1.035 1.394q-.51-.012-1.031-.014-.532.001-1.05.014c.35-.481.699-.95 1.046-1.394M12 9.203q.668.001 1.314.02.398.563.793 1.154c.366.55.71 1.093 1.041 1.633a54 54 0 0 1-1.046 1.623q-.395.584-.791 1.138-.646.02-1.311.022-.684-.001-1.348-.022a53 53 0 0 1-.789-1.148 52 52 0 0 1-1.04-1.633 53 53 0 0 1 1.84-2.765q.658-.02 1.337-.022m-1.824.04q-.315.444-.625.905c-.334.496-.647.988-.953 1.477a47 47 0 0 1-1.239-2.178 41 41 0 0 1 2.817-.205zm3.625 0a41 41 0 0 1 2.838.202 47 47 0 0 1-1.264 2.198 53 53 0 0 0-1.574-2.4m3.248.251c1.213.146 2.317.34 3.252.576 1.057.268 1.907.587 2.478.928s.834.689.834.998-.263.655-.834.996c-.57.342-1.421.662-2.478.93-.943.239-2.056.433-3.281.58a47 47 0 0 0-1.416-2.492 47 47 0 0 0 1.445-2.516M6.95 9.496c.424.805.899 1.64 1.418 2.494a47 47 0 0 0-1.443 2.508 30 30 0 0 1-2.059-.318.9.9 0 0 0-.23-.508.8.8 0 0 0-.584-.262.8.8 0 0 0-.696.418c-.894-.247-1.63-.53-2.136-.832C.65 12.655.387 12.31.387 12s.263-.654.834-.996c.57-.342 1.421-.662 2.478-.93.935-.237 2.039-.431 3.252-.578zm4.34.8c-.576 0-1.041.5-1.041 1.112 0 .484.29.897.695 1.049v.063c0 .612.466 1.109 1.041 1.109.576 0 1.041-.497 1.041-1.11q0-.025-.002-.05c.424-.141.73-.565.73-1.063 0-.294-.107-.575-.302-.783a1.01 1.01 0 0 0-.738-.326 1 1 0 0 0-.711.3 1 1 0 0 0-.713-.3zm-2.695 2.061a51 51 0 0 0 1.572 2.397c-.99-.04-1.941-.108-2.832-.205q.573-1.067 1.26-2.192m6.779.02c.448.743.862 1.472 1.236 2.176a42 42 0 0 1-2.814.199q.313-.443.625-.902c.333-.495.647-.986.953-1.473m-8.23 2.537c1.033.117 2.141.198 3.304.236.427.6.854 1.179 1.278 1.723-1.103 1.382-2.176 2.561-3.135 3.45-.821.76-1.562 1.31-2.155 1.605-.296.147-.554.23-.76.25s-.35-.018-.462-.104c-.225-.172-.343-.61-.27-1.308s.329-1.624.742-2.698c.366-.948.861-2.018 1.458-3.154m9.656.004c.459.884.854 1.727 1.178 2.504a.91.91 0 0 0-.348.724c0 .486.364.887.82.887a1 1 0 0 0 .123-.01c.218.686.36 1.293.408 1.782.07.698-.05 1.135-.275 1.306-.113.086-.258.124-.463.104s-.462-.105-.758-.254c-.59-.298-1.329-.855-2.146-1.62-.955-.893-2.023-2.077-3.12-3.466.43-.545.862-1.123 1.294-1.725a42 42 0 0 0 3.287-.232m-3.776.246a49 49 0 0 1-1.05 1.4 49 49 0 0 1-1.04-1.398 47 47 0 0 0 2.09-.002"/></svg></span> <strong>PR812</strong>. (<abbr title="Consulta la información almacenada en una base de datos empleando asistentes, herramientas gráficas y el lenguaje de manipulación de datos.">RABD.3</abbr> // <abbr title="Se han identificado las herramientas y sentencias para realizar consultas.">CE3a</abbr>, <abbr title="Se han realizado consultas simples sobre una tabla.">CE3b</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones internas.">CE3c</abbr>, <abbr title="Se han realizado consultas sobre el contenido de varias tablas mediante composiciones externas.">CE3d</abbr>, <abbr title="Se han realizado consultas resumen.">CE3e</abbr>, <abbr title="Se han realizado consultas con subconsultas.">CE3f</abbr>, <abbr title="Se han realizado consultas que implican múltiples selecciones.">CE3g</abbr> // 5p)  Sobre la base de datos de <em>Universidad A</em> del apartado 1.5 de las <a href="https://josejuansanchez.org/bd/ejercicios-consultas-sql/index.html">actividades propuestas</a> del docente <em>José Juan Sánchez</em> (cárgala antes de la sesión a partir del <em>script</em> de su apartado 1.5.3), dispones de una sesión de clase para resolver el mayor número posible de sus consultas (apartados 1.5.4 a 1.5.8). Al terminar, anota cuántas has resuelto y cuáles te han costado más, para saber qué repasar antes de la prueba objetiva.</li>
 </ul>
 <p><a name="PY813"></a></p>
 <ul>
@@ -18331,7 +18431,7 @@ FIXME: Revisar y completar
 <li><a href="#juegos-sql-08juego-auditoria">Auditoría en la empresa 3</a>: resuelve los doce indicios y descubre quién se ha llevado la cafetera.</li>
 <li><a href="#juegos-sql-08juego-escape">Escape room 3: el apagón</a>: abre los doce candados antes de que se acabe el tiempo. Puedes jugarlo en pareja.</li>
 <li><a href="#juegos-sql-08juego-mazo">El mazo de cláusulas 3</a>: gana las doce manos gastando las menos cartas posibles.</li>
-<li><a href="#juegos-sql-08juego-becario">El becario mago</a>: corrige las seis consultas de un turno, eligiendo <em>Hasta la sesión 4</em>.</li>
+<li><a href="#juegos-sql-08juego-becario">El becario mago</a>: corrige todas las consultas de los turnos disponibles.</li>
 </ul>
 <p>Se pide entregar:</p>
 <ol>
