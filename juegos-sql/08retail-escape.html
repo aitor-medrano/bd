@@ -703,7 +703,9 @@ function tecla(k){const era=document.activeElement?.dataset?.k;if(k==='B')pin=''
  puerta();if(era)$(`[data-k="${era}"]`)?.focus()}
 addEventListener('keydown',e=>{if(E.ini&&!E.fin&&!E.sel&&$('.teclado')&&!document.querySelector('dialog[open]')){if(/^\d$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('X')}});
 function todo(){edificio();hora();panel()}
-function ejecuta(){const r=reto(),s=$('#salida');if(!r)return;let res;
+/* Si el reto ya está resuelto, el botón para seguir no desaparece aunque se ejecute otra consulta */
+function ejecuta(){const a=$('#salida [data-x=sig],#salida [data-x=puerta]')?.closest('.aviso');ejecuta0();if(a&&!$('#salida [data-x=sig],#salida [data-x=puerta]')){$('#salida').prepend(a)}}
+function ejecuta0(){const r=reto(),s=$('#salida');if(!r)return;let res;
  try{res=ejecutar(ed.get(),hasta([2,3,4][r.pl]))}catch(e){pintarError(s,e);return}
  pintarRes(s,res);const c=corregir(res,r);
  if(c.ok){const nuevo=!E.ok[r.id];E.ok[r.id]={sql:ed.get().trim(),t:nuevo?E.t:E.ok[r.id].t,h:nuevo?Date.now():E.ok[r.id].h};G.guardar();edificio();$('#pista').hidden=true;

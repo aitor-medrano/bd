@@ -689,7 +689,9 @@ function pinta(){muro();carpetas();caso();const c=$('#carpetas'),a=$('[aria-curr
 function abre(i){ver=i;const r=RETOS[i];$('#salida').innerHTML='';ed.set(E.ok[r.id]?E.ok[r.id].sql:i===E.i?E.borr:'');pinta();if(E.ok[r.id])hallazgo(r)}
 function hallazgo(r,nuevo){const s=$('#salida'),d=document.createElement('div');d.className='hallazgo';const fin=ver===11;
  d.innerHTML=`<p><b>${nuevo?`Indicio resuelto: +${E.ok[r.id].p}`:'Lo que descubriste'}</b></p><p>${r.r}</p><div class="botones">${fin?(E.fin?'<button class="pri" data-h="cierre">Ver el cierre del caso</button>':'<button class="pri" data-h="acusa">Señalar al responsable</button>'):`<button class="pri" data-h="sig">Siguiente indicio</button>`}</div>`;s.prepend(d)}
-function ejecuta(){
+/* Si el reto ya está resuelto, el botón para seguir no desaparece aunque se ejecute otra consulta */
+function ejecuta(){const a=$('#salida .hallazgo');ejecuta0();if(a&&!$('#salida .hallazgo')){$('#salida').prepend(a)}}
+function ejecuta0(){
  const r=RETOS[ver],s=$('#salida');let res;
  try{res=ejecutar(ed.get(),hasta(r.s))}catch(e){pintarError(s,e);return}
  pintarRes(s,res);const c=corregir(res,r);

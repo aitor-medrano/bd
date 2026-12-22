@@ -16,8 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Juegos de SQL</title>
 <link rel="icon" type="image/png" href="../images/favicon.png">
-<meta name="claude:search" content="Portada en español de los juegos para practicar consultas SQL: se elige entre dos bases de datos, empresa y retail, y cada una lleva a sus cuatro juegos y a la explicación de sus tablas.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Courier+Prime:wght@400;700&family=Lilita+One&family=Nunito:wght@500;700;900&family=Yeseva+One&family=Work+Sans:wght@400;600;700&family=Pixelify+Sans:wght@400;700&family=Bungee&family=Rubik:wght@400;500;700&family=Titan+One&family=Outfit:wght@500;700&family=Alfa+Slab+One&family=Barlow:wght@400;600;700&family=Jersey+15&family=Karla:wght@400;500;700&display=swap">
+<meta name="claude:search" content="Portada en español de los juegos para practicar consultas SQL: se elige entre dos bases de datos, empresa y retail, y cada una lleva a sus cuatro juegos y a la explicación de sus tablas. Incluye además un juego de detectives aparte, El robo del Zafiro.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Courier+Prime:wght@400;700&family=Lilita+One&family=Nunito:wght@500;700;900&family=Yeseva+One&family=Work+Sans:wght@400;600;700&family=Pixelify+Sans:wght@400;700&family=Bungee&family=Rubik:wght@400;500;700&family=Titan+One&family=Outfit:wght@500;700&family=Alfa+Slab+One&family=Barlow:wght@400;600;700&family=Jersey+15&family=Bangers&family=Karla:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#17130d}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Karla,Verdana,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
@@ -32,6 +32,8 @@ main{flex:1}.rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(
 .base{--foco:#17130d;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--fb);color:#fff}.base .mos{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--fb);flex:none}.base .cel{height:clamp(96px,11vw,132px);overflow:hidden;position:relative}.mini{width:200%;height:200%;transform:scale(.5);transform-origin:0 0;background:var(--f)}.mini .arte{height:100%}
 .base .inf{padding:24px clamp(20px,2.400vw,34px) 32px;display:flex;flex-direction:column;gap:12px;flex:1}.base h2{font:var(--h);font-size:clamp(34px,4vw,54px)}.base p{font-size:18px;max-width:56ch}.base .acc{margin-top:auto;padding-top:12px}.base .acc a:first-child{background:var(--ac);color:#17130d}.base .acc a:first-child:hover{filter:brightness(1.1)}.base a:focus-visible{outline-color:#fff}.base b.pr{font-size:16px}
 #b-empresa{--fb:#0e4f57;--ac:#f5b81c;--h:400 50px/1 "Bowlby One","Arial Black",sans-serif}#b-retail{--fb:#17402a;--ac:#c5dd3c;--h:400 50px/1 Bungee,"Arial Black",sans-serif}
+#b-zafiro{--fb:#1b2a5c;--ac:#ffc93c;--h:400 50px/1 Bangers,Impact,sans-serif}#b-zafiro h2{letter-spacing:.03em}.esc{height:calc(2 * clamp(96px,11vw,132px) + 6px)}.esc svg{display:block;width:100%;height:100%}
+@media(min-width:1100px){#b-zafiro{grid-column:1/-1;flex-direction:row}#b-zafiro>div{flex:1 1 0}#b-zafiro .esc{height:auto;min-height:290px;position:relative}#b-zafiro .esc svg{position:absolute;inset:0}#b-zafiro .inf{justify-content:center}#b-zafiro .acc{margin-top:0}}
 .cab,main,.pie{width:100%;max-width:1480px;margin-inline:auto}
 </style></head><body>
 <header class="cab" id="cab"></header>
@@ -93,6 +95,12 @@ const UNIDADES={6:'Consultas sencillas y joins',7:'Grupos, ventanas y vistas',8:
 const BASES={
  empresa:{t:'Empresa',p:'La base de datos de los apuntes: centros, departamentos y empleados de una empresa murciana. Seis tablas con pocas filas y muy conectadas.',pag:'empresa.html',tab:'empresa-tablas.html'},
  retail:{t:'Retail',p:'Una tienda de deportes por internet: catálogo, clientes y pedidos. Otras seis tablas, con muchos más datos y alguna trampa.',pag:'retail.html',tab:'retail-tablas.html'}};
+/* Juegos sueltos: no usan empresa ni retail y salen con su propia tarjeta en la portada.
+   guarda: clave con la que el juego guarda el progreso en el navegador */
+const SUELTOS=[
+ {id:'zafiro',t:'El robo del Zafiro',pag:'06juego-zafiro.html',guarda:'zafiro-invierno-v1',
+  p:'Nochevieja, un hotel y cinco sospechosos. Traduce las pistas a condiciones del WHERE hasta que solo quede una solución posible.',
+  nivel:'Un caso de 4 capítulos, para la UT6'}];
 const JUEGOS=[
  {id:'auditoria',bd:'empresa',tipo:'auditoria',que:'indicios',t:'Auditoría en la empresa',
   p:'Una nómina rara, una factura sin dueño y una cafetera que desaparece. Sigue los indicios, descarta sospechosos y señala a quien ha sido.',
@@ -300,6 +308,14 @@ function escena(){const v=3,q=cuadro;
 setInterval(()=>{if(quieto()||document.hidden)return;cuadro++;escena()},420);
 escena()}
 
+{let o='<rect width="600" height="270" fill="#1b2a5c"/><circle cx="515" cy="55" r="30" fill="#fdf3c4"/><circle cx="502" cy="49" r="27" fill="#1b2a5c"/>';
+ for(let i=0;i<60;i++)o+=`<circle cx="${(i*137)%600}" cy="${(i*71)%180}" r="${1+i%3*.5}" fill="#fff" opacity=".8"/>`;
+ for(const [x,y,c] of [[75,60,'#ffc93c'],[160,100,'#ff6b8b'],[450,120,'#5ee0c0']])for(let i=0;i<12;i++){const a=i*Math.PI/6;o+=`<path d="M${x+9*Math.cos(a)} ${y+9*Math.sin(a)}L${x+30*Math.cos(a)} ${y+30*Math.sin(a)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`}
+ o+='<path d="M0 270V225h90v-35h80v45h50V105h40V65l40-26 40 26v40h40v130h60v-60h80v25h80v70z" fill="#0e1430" stroke="#0b0b12" stroke-width="4"/><g fill="#ffd86b">';
+ for(let x=235;x<360;x+=28)for(let y=130;y<250;y+=30)if((x*7+y)%5)o+=`<rect x="${x}" y="${y}" width="13" height="18"/>`;
+ o+='</g><g stroke="#0b0b12" stroke-width="3.5" stroke-linejoin="round"><path d="M272 80l14-18h28l14 18-28 34z" fill="#3fa9ff"/><path d="M272 80h56M286 62l5 18 9 34 9-34 5-18" fill="none"/></g>';
+ ARTE.zafiro=`<svg viewBox="0 0 600 270" preserveAspectRatio="xMidYMid slice">${o}</svg>`}
+
 /* Progreso: lo guardan los propios juegos; solo se puede leer si comparten web con esta página */
 function progreso(j,u){let e;try{e=JSON.parse(localStorage.getItem(`bd-${j.id}-ut${u}`))}catch(x){}if(!e||typeof e!=='object')return null;
  if(j.tipo==='becario'){const m=Math.max(0,...Object.values(e.mejor||{}).map(Number).filter(isFinite));return m?{w:100,t:`Mejor turno: ${m} puntos`,fin:true}:e.tur?{w:Math.round((e.tur.n||0)/6*100),t:'Turno a medias'}:null}
@@ -311,9 +327,11 @@ function pinta(){let hechos=0,hay=0,algo=false;
 const ficha=j=>`<section class="j ${j.tipo||''} ${j.bd==='retail'?'tienda':''}" id="${j.id}" data-arte="${j.id}" aria-labelledby="t-${j.id}"${j.color?` style="--b:${j.color}"`:''}>${ARTE[j.id]||j.img?`<div class="arte" aria-hidden="true">${ARTE[j.id]||`<img src="${j.img}" alt="">`}</div>`:''}<div class="txt"><h2 id="t-${j.id}">${j.t}</h2><p>${j.p}</p><ul class="niv"></ul></div></section>`;
 const mios=b=>JUEGOS.filter(j=>(j.bd||'empresa')===b),FUERA=WEB?'':' target="_blank" rel="noopener"';
 /* VISTA: 'portada' para elegir base de datos, o el nombre de una base de datos para ver sus juegos */
-if(VISTA==='portada'){$('#cab').innerHTML='<h1>Juegos de SQL</h1><p>Elige la base de datos con la que quieres practicar. Cada una tiene sus propios juegos, con un nivel por unidad.</p>';
- $('#m').innerHTML=`<div class="rej">${Object.entries(BASES).map(([b,d])=>`<section class="base" id="b-${b}" aria-labelledby="t-${b}"><div class="mos" aria-hidden="true">${mios(b).slice(0,4).map(j=>`<div class="cel"><div class="mini ${j.tipo||''} ${b==='retail'?'tienda':''}" data-arte="${j.id}"><div class="arte">${ARTE[j.id]||''}</div></div></div>`).join('')}</div><div class="inf"><h2 id="t-${b}">${d.t}</h2><p>${d.p}</p><b class="pr"></b><div class="acc"><a href="${d.pag}"${FUERA}>Ver los juegos</a><a href="${d.tab}"${FUERA}>Conocer sus tablas</a></div></div></section>`).join('')}</div>`}
+if(VISTA==='portada'){$('#cab').innerHTML='<h1>Juegos de SQL</h1><p>Elige la base de datos con la que quieres practicar. Cada una tiene sus propios juegos, con un nivel por unidad. Y aparte hay un caso de detectives.</p>';
+ $('#m').innerHTML=`<div class="rej">${Object.entries(BASES).map(([b,d])=>`<section class="base" id="b-${b}" aria-labelledby="t-${b}"><div class="mos" aria-hidden="true">${mios(b).slice(0,4).map(j=>`<div class="cel"><div class="mini ${j.tipo||''} ${b==='retail'?'tienda':''}" data-arte="${j.id}"><div class="arte">${ARTE[j.id]||''}</div></div></div>`).join('')}</div><div class="inf"><h2 id="t-${b}">${d.t}</h2><p>${d.p}</p><b class="pr"></b><div class="acc"><a href="${d.pag}"${FUERA}>Ver los juegos</a><a href="${d.tab}"${FUERA}>Conocer sus tablas</a></div></div></section>`).join('')+SUELTOS.map(j=>`<section class="base" id="b-${j.id}" aria-labelledby="t-${j.id}"><div class="esc" aria-hidden="true">${ARTE[j.id]||''}</div><div class="inf"><h2 id="t-${j.id}">${j.t}</h2><p>${j.p}</p><b class="pr"></b><div class="acc"><a href="${j.pag}"${FUERA}>Resolver el caso</a></div></div></section>`).join('')}</div>`}
 else{const d=BASES[VISTA];$('#cab').innerHTML=`<h1>Juegos con ${VISTA}</h1><p>${d.p}</p><b id="tot" hidden></b><div class="acc"><a href="${d.tab}"${FUERA}>Conocer sus tablas</a><a href="index.html"${FUERA}>Cambiar de base de datos</a></div>`;$('#m').innerHTML=`<div class="rej">${mios(VISTA).map(ficha).join('')}</div>`}
-function todo(){if(VISTA!=='portada')return pinta();for(const b in BASES){let n=0,f=0;for(const j of mios(b))for(const u in j.niveles){n++;if(WEB&&progreso(j,u)?.fin)f++}$(`#b-${b} .pr`).textContent=`${mios(b).length} juegos, ${n} niveles${f?`. Llevas ${f} ${f===1?'terminado':'terminados'}`:''}`}}
+function suelto(j){let e;try{e=WEB&&JSON.parse(localStorage.getItem(j.guarda))}catch(x){}
+ return e&&e.ok?'Caso resuelto':e&&e.cap?`Llevas ${e.cap} de 4 capítulos`:j.nivel}
+function todo(){if(VISTA!=='portada')return pinta();for(const j of SUELTOS)$(`#b-${j.id} .pr`).textContent=suelto(j);for(const b in BASES){let n=0,f=0;for(const j of mios(b))for(const u in j.niveles){n++;if(WEB&&progreso(j,u)?.fin)f++}$(`#b-${b} .pr`).textContent=`${mios(b).length} juegos, ${n} niveles${f?`. Llevas ${f} ${f===1?'terminado':'terminados'}`:''}`}}
 todo();$('#pie').hidden=!WEB;if($('[data-arte=becario] canvas'))becarioArte();if($('[data-arte=retail-becario] canvas'))tiendaArte();addEventListener('pageshow',todo);
 </script></body></html>

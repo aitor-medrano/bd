@@ -691,7 +691,9 @@ function sobre(n){const [s,t]=SOB[n];let d=$('#sobre');if(!d){d=document.createE
  d.innerHTML=`<form method="dialog"><h2>Sobre: ${t}</h2><p>${n?'Cartas nuevas para tu mano.':'Vuelves a la mesa con todas las cartas de las unidades 6 y 7, y una nueva. El número es lo que cuesta cada una: gana la mano con la consulta correcta y gasta el par o menos para llevarte las 3 fichas.'}</p><div class="abre">${CARTAS.filter(c=>HERR[c[0]].s===s).map((c,i)=>carta(c).replace('<button','<div').replace('</button>','</div>').replace('class=',`style="animation-delay:${i*.12}s" class=`)).join('')}</div><div class="botones"><button class="pri">A la mesa</button></div></form>`;
  E.sb=Math.max(E.sb,n);G.guardar();if(!d.open)d.showModal()}
 function abre(i){ver=i;const r=RETOS[i];$('#salida').innerHTML='';$('#jugadas').innerHTML='';cabeza();rival();abanico();ed.set(E.ok[r.id]?E.ok[r.id].sql:i===E.i?E.borr:'');if(r.sb>E.sb)sobre(r.sb)}
-function juega(){const r=RETOS[ver],s=$('#salida');let res;try{res=ejecutar(ed.get(),hasta(r.s))}catch(e){pintarError(s,e);return}
+/* Si el reto ya está resuelto, el botón para seguir no desaparece aunque se ejecute otra consulta */
+function juega(){const a=$('#salida [data-x=sig],#salida [data-x=inf]')?.closest('.aviso');juega0();if(a&&!$('#salida [data-x=sig],#salida [data-x=inf]')){$('#salida').prepend(a)}}
+function juega0(){const r=RETOS[ver],s=$('#salida');let res;try{res=ejecutar(ed.get(),hasta(r.s))}catch(e){pintarError(s,e);return}
  pintarRes(s,res);const c=corregir(res,r);if(!c.ok){pintarAviso(s,c.casi?'casi':'info',c.msg);return}
  const t=coste(res.usa),n=E.pis[r.id]||0,f=n>2?0:Math.max(1,(t<=r.par?3:t===r.par+1?2:1)-(n?1:0)),ant=E.ok[r.id];
  if(!ant||f>ant.f||(f===ant.f&&t<ant.c))E.ok[r.id]={sql:ed.get().trim(),f:ant&&n>2?ant.f:f,c:t,h:Date.now()};if(E.i===ver){E.i=Math.min(E.i+1,12);E.borr=''}G.guardar();cabeza();rival();
